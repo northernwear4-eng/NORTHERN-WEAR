@@ -1,0 +1,167 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  transition: background-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out),
+    border-color var(--dur-slow) var(--ease-out), backdrop-filter var(--dur-slow) var(--ease-out);
+  border-bottom: 1px solid transparent;
+  /* Scrim behind white links on a hero photo. Dark enough at the text line to keep
+     about 4.5:1 over a pale sky, and long enough to fade out without a visible edge.
+     It fades with the header instead of vanishing when the header turns solid. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -70% 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+    background: linear-gradient(to bottom, rgb(8 10 8 / 0.62) 0%, rgb(8 10 8 / 0.46) 45%, rgb(8 10 8 / 0.16) 78%, transparent);
+  }
+}
+/* Overlay headers sit on top of the hero instead of pushing it down. */
+.overlay {
+  margin-bottom: calc(var(--header-h) * -1);
+}
+.solid {
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom-color: var(--color-line);
+  color: var(--color-ink);
+}
+.transparent {
+  color: #fff;
+  &::before {
+    opacity: 1;
+  }
+  --logo-accent: #e6cf9f;
+}
+.inner {
+  @include container(1440px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-h);
+  gap: var(--s-4);
+  @include down(lg) {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.menuBtn {
+  margin-left: -10px;
+  @include up(lg) {
+    display: none !important;
+  }
+}
+.logoLink {
+  display: inline-flex;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 4px;
+  @include down(lg) {
+    justify-self: center;
+  }
+  @include down(sm) {
+    :global(svg) + span > span:last-child {
+      display: none;
+    }
+  }
+}
+.nav {
+  @include down(lg) {
+    display: none;
+  }
+  ul {
+    display: flex;
+    gap: var(--s-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--tap);
+  padding: 0 var(--s-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  &::after {
+    content: '';
+    position: absolute;
+    left: var(--s-3);
+    right: var(--s-3);
+    bottom: 8px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  @include hover {
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+.active::after {
+  transform: scaleX(1);
+}
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.cart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: inherit;
+  @include hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+}
+.book {
+  margin-left: var(--s-2);
+  @include down(lg) {
+    display: none !important;
+  }
+}
+.hideSm {
+  @include down(md) {
+    display: none !important;
+  }
+}
+
+.cartCount {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold);
+  color: #1c1c1c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

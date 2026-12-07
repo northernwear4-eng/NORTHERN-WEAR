@@ -1,0 +1,24 @@
+.check {
+  stroke: var(--color-accent);
+  circle {
+    stroke: var(--color-accent);
+    opacity: 0.35;
+  }
+}
+.spinner {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--color-line);
+  border-top-color: var(--color-accent);
+  animation: spin 0.9s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 3s;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

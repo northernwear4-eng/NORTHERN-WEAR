@@ -1,0 +1,75 @@
+.svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+.figure {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  circle {
+    fill: var(--color-bg-alt);
+  }
+}
+.tape {
+  fill: none;
+  stroke-linecap: round;
+}
+.draw {
+  stroke: var(--color-gold);
+  stroke-width: 3.2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: tape 10s var(--ease-out) infinite;
+}
+.ticks {
+  stroke: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 0.6 3.4;
+  opacity: 0;
+  animation: ticks 10s linear infinite;
+}
+/* draw (2.5s) → hold → fade, then again */
+@keyframes tape {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  25% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes ticks {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  30%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ticks {
+    animation: none;
+    opacity: 1;
+  }
+}

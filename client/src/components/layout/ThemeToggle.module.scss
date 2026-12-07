@@ -1,0 +1,14 @@
+/* Show the icon for the mode you'd switch to: the sun in dark mode, the moon in light. */
+.toggle {
+  .sun {
+    display: none;
+  }
+}
+:global([data-theme='dark']) .toggle {
+  .sun {
+    display: block;
+  }
+  .moon {
+    display: none;
+  }
+}

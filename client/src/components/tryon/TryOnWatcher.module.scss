@@ -1,0 +1,62 @@
+.pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: calc(var(--z-drawer) - 1);
+  display: flex;
+  align-items: center;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-2);
+  @include up(md) {
+    left: 24px;
+    translate: 0 0;
+  }
+}
+.main {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 0 18px 0 14px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: inherit;
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+}
+.iconReady {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: #fff;
+}
+.spark {
+  color: var(--color-gold-ink);
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+.dismiss {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: var(--tap);
+  margin-right: 4px;
+  opacity: 0.7;
+  @include hover {
+    opacity: 1;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

@@ -1,0 +1,221 @@
+.panel {
+  margin-top: var(--s-5);
+}
+.loading {
+  display: grid;
+  gap: var(--s-4);
+}
+.range {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-alt);
+  /* In dark mode the track and the card are nearly the same colour: a hairline keeps its shape. */
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  button {
+    @include reset-button;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-muted);
+    &[aria-pressed='true'] {
+      background: var(--color-surface-raised);
+      color: var(--color-ink);
+      box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-line-strong);
+    }
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--color-line);
+  @include up(md) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.stat {
+  display: grid;
+  gap: 2px;
+}
+.statLabel {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.statValue {
+  font-family: var(--font-display);
+  font-size: var(--fs-36);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.statSub {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.chartHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--s-4) 0 var(--s-2);
+}
+.legend {
+  display: flex;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-12);
+  color: var(--color-ink-soft);
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.tableToggle {
+  @include reset-button;
+  min-height: 32px;
+  font-size: var(--fs-12);
+  text-decoration: underline;
+  color: var(--color-muted);
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.chart {
+  width: 100%;
+}
+.tooltip {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-12);
+  color: var(--color-ink);
+  p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  strong {
+    margin-left: auto;
+    padding-left: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.tooltipDate {
+  font-weight: 600;
+}
+.muted {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.tableWrap {
+  max-height: 260px;
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  th,
+  td {
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--color-line);
+  }
+  th:first-child {
+    text-align: left;
+    font-weight: 400;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-surface);
+    font-size: var(--fs-12);
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+}
+.lists {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
+  @include up(lg) {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+.listTitle {
+  font-family: var(--font-body);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  margin-bottom: var(--s-3);
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) 1fr auto;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--fs-14);
+  }
+}
+.barName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--chart-1);
+}
+.barValue {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.failures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-14);
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-line);
+  }
+}

@@ -1,0 +1,419 @@
+.page {
+  @include container;
+  padding-top: var(--s-5);
+  padding-bottom: calc(var(--s-9) + 72px);
+  @include up(md) {
+    padding-bottom: var(--s-9);
+  }
+}
+.head {
+  margin-bottom: var(--s-5);
+}
+.eyebrow {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+  margin: 0 0 var(--s-2);
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  gap: var(--s-6);
+  margin-top: var(--s-4);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+}
+
+/* Sections (accordion) */
+.sections {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.section {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  scroll-margin-top: calc(var(--header-h) + var(--s-3));
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.sectionOpen {
+  border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-1);
+}
+.sectionDone {
+  background: transparent;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  min-height: 64px;
+  @include up(md) {
+    padding: var(--s-4) var(--s-5);
+  }
+}
+.num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--color-line-strong);
+  color: var(--color-muted);
+  .sectionOpen & {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+  .sectionDone & {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+.sectionTitleWrap {
+  flex: 1;
+  min-width: 0;
+}
+.sectionTitle {
+  margin: 0;
+  outline: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  .section:not(.sectionOpen):not(.sectionDone) & {
+    color: var(--color-muted);
+  }
+}
+.summary {
+  margin: 2px 0 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sectionBody {
+  overflow: hidden;
+}
+.sectionInner {
+  display: grid;
+  gap: var(--s-4);
+  padding: 0 var(--s-4) var(--s-5);
+  @include up(md) {
+    padding: 0 var(--s-5) var(--s-5) calc(var(--s-5) + 28px + var(--s-3));
+  }
+}
+.grid2 {
+  display: grid;
+  gap: var(--s-4);
+  @include up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cont {
+  justify-self: start;
+  min-width: 160px;
+  @include down(md) {
+    display: none !important; // the sticky bar carries "Continue" on phones
+  }
+}
+.aside {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+}
+.address {
+  display: grid;
+  gap: var(--s-4);
+}
+.lead {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--fs-14);
+  max-width: 60ch;
+}
+.measureList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-5);
+}
+.measureFor {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  strong {
+    color: var(--color-ink);
+  }
+}
+.visit {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+}
+.subTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+}
+.reviewList {
+  margin: 0;
+  display: grid;
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--s-3);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--color-line);
+    @include up(sm) {
+      grid-template-columns: 170px minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+  dt {
+    font-size: var(--fs-12);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    @include down(sm) {
+      grid-column: 1 / -1;
+    }
+  }
+  dd {
+    margin: 0;
+    font-size: var(--fs-14);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.linkBtn {
+  @include reset-button;
+  min-height: var(--tap);
+  padding: 0 var(--s-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.payDesktop {
+  @include down(md) {
+    display: none !important;
+  }
+}
+.secure {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  line-height: 1.55;
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+}
+
+/* Summary column */
+.aside2 {
+  min-width: 0;
+  @include up(lg) {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-4));
+  }
+  @include down(lg) {
+    order: -1;
+  }
+}
+.summaryToggle {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  strong {
+    margin-left: auto;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  &[aria-expanded='true'] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    .chev {
+      transform: rotate(180deg);
+    }
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  @include up(lg) {
+    display: none;
+  }
+}
+.chev {
+  transition: transform var(--dur-fast);
+}
+.summaryCard {
+  padding: var(--s-4);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-line);
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    padding: var(--s-5);
+  }
+}
+.summaryTitle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.totals {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--color-line-strong);
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    font-size: var(--fs-14);
+  }
+  dt {
+    color: var(--color-muted);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+.grand {
+  padding-top: var(--s-2);
+  font-size: var(--fs-18) !important;
+  dt {
+    color: var(--color-ink) !important;
+    font-weight: 600;
+  }
+  dd {
+    font-weight: 700 !important;
+  }
+}
+.due {
+  padding: var(--s-2) var(--s-3);
+  margin-inline: calc(var(--s-3) * -1);
+  border-radius: var(--radius-input);
+  background: var(--color-accent-soft);
+  dt,
+  dd {
+    color: var(--color-accent-ink) !important;
+    font-weight: 700;
+  }
+}
+.pickupNote {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+
+/* Sticky phone bar */
+.sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.06);
+  @include up(md) {
+    display: none;
+  }
+}
+.stickyLabel {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.stickyPrice {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--fs-18);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phones and tablets: the summary hides behind its toggle. */
+.summaryCard {
+  @include down(lg) {
+    display: none;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+.summaryShown {
+  @include down(lg) {
+    display: grid;
+  }
+}

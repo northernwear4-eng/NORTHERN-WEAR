@@ -1,0 +1,12 @@
+.textarea {
+  composes: control from './Field.module.scss';
+  resize: vertical;
+  min-height: 112px;
+  line-height: 1.55;
+}
+.count {
+  align-self: flex-end;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  margin-top: -2px;
+}

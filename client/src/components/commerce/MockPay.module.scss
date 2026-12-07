@@ -1,0 +1,72 @@
+.body {
+  display: grid;
+  gap: var(--s-4);
+}
+.notice {
+  margin: 0;
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  padding: var(--s-3);
+  border-radius: var(--radius-input);
+  background: var(--color-gold-soft);
+  font-size: var(--fs-14);
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-gold-ink);
+  }
+}
+.card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: 14px;
+  color: #f4f1ea;
+  background: linear-gradient(135deg, #1f4d3a, #12261d 70%);
+  box-shadow: var(--shadow-2);
+}
+.number {
+  font-size: var(--fs-18);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.exp {
+  font-size: var(--fs-12);
+  opacity: 0.75;
+}
+.rows {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    font-size: var(--fs-14);
+  }
+  dt {
+    color: var(--color-muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.ref {
+  font-family: ui-monospace, monospace;
+  font-size: var(--fs-12);
+}
+.small {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}

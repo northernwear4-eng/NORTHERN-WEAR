@@ -1,0 +1,136 @@
+/* Design tokens. Components use only these variables, so dark mode and
+   future re-branding happen in one place. */
+:root {
+  /* Colour */
+  --color-bg: #faf8f4;
+  --color-bg-alt: #f3efe7; /* sand band behind newsletter, quotes */
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-ink: #1c1c1c;
+  --color-ink-soft: #3a3a38;
+  --color-muted: #6b6b6b;
+  --color-line: #e7e2d9;
+  --color-line-strong: #d6cfc2;
+  --color-accent: #1f4d3a;
+  --color-accent-hover: #173d2e;
+  --color-accent-soft: #e5ede8;
+  --color-on-accent: #ffffff;
+  --color-gold: #b8955a;
+  --color-gold-soft: #f3ead9;
+  /* Gold and green as text: the brand gold is too light for small text on cream (2.6:1),
+     so text uses these (≥ 4.5:1 on every light surface). Fills keep the brand colours. */
+  --color-gold-ink: #7d5f2b;
+  --color-gold-on-band: #dcc08a; /* gold text on the green bands: 5.5:1 */
+  --color-accent-ink: #1f4d3a;
+  --color-danger: #b23a3a;
+  --color-danger-soft: #f7e6e6;
+  --color-success: #287046;
+  --color-success-soft: #e3f1e8;
+  --color-focus: #1f4d3a;
+  --color-overlay: rgb(20 20 18 / 0.48);
+  --color-band: #1f4d3a; /* full-width colour bands */
+  --color-on-band: #f4f1ea;
+
+  /* Type */
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-22: 1.375rem;
+  --fs-28: 1.75rem;
+  --fs-36: 2.25rem;
+  --fs-48: 3rem;
+  --fs-64: 4rem;
+  --lh-tight: 1.15;
+  --lh-snug: 1.35;
+  --lh-body: 1.65;
+
+  /* Space (4-pt scale) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Shape */
+  --radius-input: 6px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(28 28 28 / 0.04), 0 2px 8px rgb(28 28 28 / 0.04);
+  --shadow-2: 0 4px 12px rgb(28 28 28 / 0.06), 0 16px 40px rgb(28 28 28 / 0.08);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 250ms;
+
+  /* Layout */
+  --container: 1240px;
+  --container-narrow: 760px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 72px;
+  --tap: 44px;
+
+  /* Layers */
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --color-bg: #121311;
+  --color-bg-alt: #191a17;
+  --color-surface: #1a1b19;
+  --color-surface-raised: #222320;
+  --color-ink: #f2efe8;
+  --color-ink-soft: #d9d5cc;
+  --color-muted: #a3a09a;
+  --color-line: #2c2d2a;
+  --color-line-strong: #3b3c38;
+  --color-accent: #2f6b53;
+  --color-accent-hover: #3a7d62;
+  --color-accent-soft: #1d2b24;
+  --color-on-accent: #ffffff;
+  --color-gold: #cdae78;
+  --color-gold-soft: #2a2519;
+  --color-gold-ink: #cdae78;
+  --color-gold-on-band: #cdae78;
+  --color-accent-ink: #5fb08a;
+  --color-danger: #e07272;
+  --color-danger-soft: #2e1c1c;
+  --color-success: #5fb784;
+  --color-success-soft: #1a2a20;
+  --color-focus: #cdae78;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-band: #16261f;
+  --color-on-band: #ece8df;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 8px 30px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* Chart series (validated with the dataviz palette checker: lightness band,
+   chroma floor, CVD separation, contrast against the chart surface). */
+:root {
+  --chart-1: #2f8560;
+  --chart-2: #c27a12;
+  --chart-3: #5468c4;
+  --chart-grid: #ece7de;
+}
+[data-theme='dark'] {
+  --chart-1: #3e9a70;
+  --chart-2: #d08a2a;
+  --chart-3: #8291e6;
+  --chart-grid: #2c2d2a;
+}

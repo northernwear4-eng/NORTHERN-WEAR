@@ -1,0 +1,43 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--s-8) var(--s-5);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-bg-alt) 50%, transparent);
+}
+.compact {
+  padding: var(--s-6) var(--s-4);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--s-4);
+  border-radius: 50%;
+  background: var(--color-gold-soft);
+  color: var(--color-gold-ink);
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+.title {
+  font-size: var(--fs-22);
+}
+.description {
+  max-width: 42ch;
+  margin-top: var(--s-2);
+  color: var(--color-muted);
+  font-size: var(--fs-14);
+}
+.action {
+  margin-top: var(--s-5);
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}

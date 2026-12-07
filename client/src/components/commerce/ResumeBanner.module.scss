@@ -1,0 +1,28 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  background: var(--color-gold-soft);
+  border-radius: var(--radius-card);
+  margin-bottom: var(--s-5);
+}
+.icon {
+  color: var(--color-gold-ink);
+  flex: none;
+}
+.text {
+  margin: 0;
+  flex: 1 1 220px;
+  font-size: var(--fs-14);
+  color: var(--color-ink);
+}
+.when {
+  color: var(--color-muted);
+}
+.actions {
+  display: flex;
+  gap: var(--s-2);
+}

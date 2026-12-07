@@ -1,0 +1,70 @@
+.list {
+  display: flex;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.underline {
+  border-bottom: 1px solid var(--color-line);
+}
+.pills {
+  gap: var(--s-2);
+}
+.tab {
+  @include reset-button;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+  @include hover {
+    color: var(--color-ink);
+  }
+}
+.selected {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.indicator {
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-ink);
+}
+.pills .tab {
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  min-height: 38px;
+}
+.pills .selected {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.pills .indicator {
+  display: none;
+}
+.count {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+}
+.panel {
+  padding-top: var(--s-5);
+  &:focus-visible {
+    outline-offset: 4px;
+  }
+}

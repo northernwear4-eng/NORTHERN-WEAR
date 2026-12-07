@@ -1,0 +1,98 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -6px;
+}
+.textLink {
+  @include reset-button;
+  font-size: var(--fs-14);
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
+[data-theme='dark'] .textLink {
+  color: var(--color-gold-ink);
+}
+.formError {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--fs-14);
+}
+.switch {
+  margin-top: var(--s-2);
+  text-align: center;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.fine {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s-3);
+  padding: var(--s-4) 0;
+}
+.successIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.successTitle {
+  font-size: var(--fs-28);
+}
+.successText {
+  color: var(--color-muted);
+  max-width: 36ch;
+}
+.strength {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: -8px;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+  max-width: 160px;
+  span {
+    height: 3px;
+    border-radius: 3px;
+    background: var(--color-line);
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+}
+.s1 span:nth-child(-n + 1) {
+  background: var(--color-danger);
+}
+.s2 span:nth-child(-n + 2) {
+  background: var(--color-gold);
+}
+.s3 span:nth-child(-n + 3) {
+  background: var(--color-success);
+}
+.s4 span {
+  background: var(--color-success);
+}

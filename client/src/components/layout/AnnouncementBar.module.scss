@@ -1,0 +1,42 @@
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 44px;
+  background: var(--color-band);
+  --color-gold-ink: var(--color-gold-on-band); // gold text stays legible on the band
+  color: var(--color-on-band);
+  font-size: var(--fs-12);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.text {
+  line-height: 1.4;
+}
+.link {
+  margin-left: 6px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.close {
+  @include reset-button;
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  opacity: 0.75;
+  @include hover {
+    opacity: 1;
+  }
+}

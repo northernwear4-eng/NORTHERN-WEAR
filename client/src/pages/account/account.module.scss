@@ -1,0 +1,146 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.pageTitle {
+  font-size: var(--fs-36);
+  margin-bottom: var(--s-4);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--radius-card);
+  background: var(--color-gold-soft);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+  svg {
+    color: var(--color-gold-ink);
+    flex: none;
+  }
+  p {
+    flex: 1;
+    min-width: 220px;
+    font-size: var(--fs-14);
+  }
+}
+.profileCard {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+.label {
+  @include eyebrow;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.profileName {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 600;
+}
+.profileMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  @include up(md) {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+.roles {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.muted {
+  color: var(--color-muted);
+  font-size: var(--fs-14);
+}
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  text-decoration: none;
+  @include hover {
+    text-decoration: underline;
+  }
+}
+[data-theme='dark'] .inlineLink {
+  color: var(--color-gold-ink);
+}
+.grid {
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.shortcutIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--s-2);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+[data-theme='dark'] .shortcutIcon {
+  color: var(--color-gold-ink);
+}
+.shortcutTitle {
+  font-size: var(--fs-22);
+  a {
+    color: inherit;
+    text-decoration: none;
+    @include hover {
+      text-decoration: underline;
+    }
+  }
+}
+.shortcut > :last-child {
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+.form {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 520px;
+}
+.formActions {
+  display: flex;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+.prefs {
+  display: grid;
+  gap: var(--s-1);
+}
+.sessionRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  svg {
+    color: var(--color-accent-ink);
+  }
+  p {
+    flex: 1;
+    min-width: 200px;
+  }
+}

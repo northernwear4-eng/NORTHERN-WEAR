@@ -1,0 +1,49 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+.md {
+  padding: 6px 10px;
+  font-size: var(--fs-12);
+}
+.sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.icon svg {
+  width: 13px;
+  height: 13px;
+}
+.neutral {
+  background: var(--color-bg-alt);
+  color: var(--color-ink-soft);
+}
+.accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+[data-theme='dark'] .accent {
+  color: #8fc7ab;
+}
+.gold {
+  background: var(--color-gold-soft);
+  color: var(--color-gold-ink);
+}
+.success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.outline {
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-soft);
+}

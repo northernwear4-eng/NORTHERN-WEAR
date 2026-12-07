@@ -1,0 +1,136 @@
+.wrap {
+  display: grid;
+  gap: var(--s-4);
+}
+.days {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding: 2px 2px var(--s-2);
+}
+.day {
+  @include reset-button;
+  flex: none;
+  scroll-snap-align: start;
+  width: 64px;
+  min-height: 76px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+  @include hover {
+    border-color: var(--color-line-strong);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--color-muted);
+    opacity: 0.55;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.dayOn {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  .dow,
+  .mon {
+    color: inherit;
+    opacity: 0.8;
+  }
+}
+.dow {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.num {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  line-height: 1;
+}
+.mon {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.times {
+  display: grid;
+  gap: var(--s-4);
+}
+.dayTitle {
+  margin: 0;
+  font-weight: 600;
+}
+.friday {
+  font-weight: 400;
+  color: var(--color-muted);
+  font-size: var(--fs-14);
+}
+.group {
+  display: grid;
+  gap: var(--s-2);
+}
+.groupLabel {
+  @include eyebrow;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--s-2);
+}
+.time {
+  @include reset-button;
+  min-height: var(--tap);
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  @include hover {
+    border-color: var(--color-ink);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.timeOn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  p {
+    margin: 0;
+    color: var(--color-ink-soft);
+  }
+}
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--fs-14);
+}
+.tz {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}

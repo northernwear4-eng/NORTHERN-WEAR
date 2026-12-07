@@ -1,0 +1,123 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+}
+.rootSheet {
+  place-items: end stretch;
+  padding: 0;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+  backdrop-filter: blur(2px);
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(88dvh, 860px);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+  outline: none;
+}
+.sm {
+  max-width: 420px;
+}
+.md {
+  max-width: 520px;
+}
+.lg {
+  max-width: 760px;
+}
+.xl {
+  max-width: 1040px;
+}
+.sheet {
+  max-height: 92dvh;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.handleArea {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  cursor: grab;
+  touch-action: none;
+}
+.handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--color-line-strong);
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-5) 0;
+  @include up(md) {
+    padding: var(--s-6) var(--s-6) 0;
+  }
+}
+.sheet .header {
+  padding-top: var(--s-2);
+}
+.headerBare {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+.title {
+  font-size: var(--fs-28);
+}
+.description {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: var(--fs-14);
+}
+.close {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -8px -10px 0 0;
+  border-radius: 50%;
+  color: var(--color-muted);
+  @include hover {
+    background: var(--color-bg-alt);
+    color: var(--color-ink);
+  }
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-5);
+  @include up(md) {
+    padding: var(--s-5) var(--s-6) var(--s-6);
+  }
+}
+.footer {
+  display: flex;
+  gap: var(--s-3);
+  justify-content: flex-end;
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--color-line);
+  @include down(sm) {
+    flex-direction: column-reverse;
+    > * {
+      width: 100%;
+    }
+  }
+}

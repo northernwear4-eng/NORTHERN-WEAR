@@ -1,0 +1,650 @@
+/* Recruitment admin: jobs, the applicant pipeline and drawer, and staff. */
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.groupHead {
+  @include eyebrow;
+  margin: var(--s-6) 0 var(--s-3);
+  color: var(--color-muted);
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fieldLabel {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+/* ── Jobs ── */
+.jobList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.jobRow {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) 150px auto;
+    align-items: center;
+    gap: var(--s-5);
+  }
+  &[data-pool] {
+    background: var(--color-bg-alt);
+    border-style: dashed;
+  }
+}
+.jobMain {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.jobTitle {
+  margin: 2px 0 0;
+  font-size: var(--fs-18);
+  font-weight: 700;
+}
+.linkish {
+  @include reset-button;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  @include hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.jobCounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-input);
+  strong {
+    font-family: var(--font-display);
+    font-size: var(--fs-28);
+    line-height: 1;
+  }
+  span {
+    font-size: var(--fs-14);
+    color: var(--color-muted);
+  }
+  @include hover {
+    strong {
+      color: var(--color-accent-ink);
+    }
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.jobActions {
+  display: flex;
+  gap: var(--s-1);
+}
+
+/* ── Pipeline ── */
+.boardTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3) var(--s-5);
+  margin-bottom: var(--s-4);
+}
+.jobFilter {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+.boardSkeleton {
+  display: flex;
+  gap: var(--s-3);
+  overflow: hidden;
+  > * {
+    flex: 0 0 272px;
+  }
+}
+.appCard {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: start;
+}
+.appThumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+}
+.appBody {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.appName {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.verifiedIcon {
+  flex: none;
+  color: var(--color-success);
+}
+.flagIcon {
+  flex: none;
+  color: var(--color-gold-ink);
+}
+.appJob {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.appMeta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 11px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.starsView {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--color-line-strong);
+  svg[data-on] {
+    color: var(--color-gold-ink);
+    fill: currentColor;
+  }
+}
+.starsInput {
+  display: inline-flex;
+  button {
+    @include reset-button;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    color: var(--color-line-strong);
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  svg[data-on] {
+    color: var(--color-gold-ink);
+    fill: currentColor;
+  }
+}
+
+/* ── Applicant drawer ── */
+.drawerBody {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.appHead {
+  display: grid;
+  gap: var(--s-2);
+  p {
+    margin: 0;
+  }
+}
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+}
+.stageSelect {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.callout {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  background: var(--color-accent-soft);
+  font-size: var(--fs-14);
+}
+.panel {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.panelTitle {
+  margin: 0;
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+.portfolio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--s-2);
+  li {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  button {
+    @include reset-button;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--color-bg-alt);
+    cursor: zoom-in;
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  button:hover img {
+    transform: scale(1.04);
+  }
+}
+.caption {
+  font-size: 11px;
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-14);
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  svg {
+    flex: none;
+    color: var(--color-muted);
+  }
+}
+.cover {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-left: 3px solid var(--color-gold);
+  background: var(--color-bg-alt);
+  border-radius: 0 var(--radius-input) var(--radius-input) 0;
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.skillChips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  li {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--fs-12);
+  }
+}
+.ratingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.noteForm {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: end;
+  > :first-child {
+    width: 100%;
+  }
+}
+.notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  li {
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--radius-input);
+    background: var(--color-bg-alt);
+  }
+  p {
+    margin: 0 0 2px;
+    font-size: var(--fs-14);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+.apptList,
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-14);
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--s-2);
+  }
+}
+.apptList li[data-past] {
+  opacity: 0.6;
+}
+.history li {
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--color-line);
+}
+.certPanel {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-gold);
+  background: var(--color-gold-soft);
+  font-size: var(--fs-14);
+  p {
+    margin: 0 0 2px;
+  }
+  > svg {
+    flex: none;
+    color: var(--color-gold-ink);
+  }
+  &[data-ok] {
+    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+    background: color-mix(in srgb, var(--color-success) 8%, transparent);
+    > svg {
+      color: var(--color-success);
+    }
+  }
+}
+
+/* Lightbox */
+.lightbox {
+  display: grid;
+  gap: var(--s-3);
+}
+.lightFig {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+  img {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  figcaption {
+    font-size: var(--fs-14);
+    color: var(--color-muted);
+    text-align: center;
+  }
+}
+.lightNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Schedule */
+.schedule {
+  display: grid;
+  gap: var(--s-4);
+}
+.dayChips,
+.timeGrid {
+  display: flex;
+  gap: var(--s-2);
+  button {
+    @include reset-button;
+    min-height: 40px;
+    padding: 0 var(--s-3);
+    border-radius: var(--radius-input);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    font-size: var(--fs-14);
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    &[aria-checked='true'] {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+    &:focus-visible {
+      @include focus-ring;
+    }
+    @include hover {
+      border-color: var(--color-accent);
+    }
+  }
+}
+.dayChips {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.timeGrid {
+  flex-wrap: wrap;
+  button {
+    min-width: 72px;
+  }
+}
+
+/* Hire */
+.hireForm {
+  display: grid;
+  gap: var(--s-4);
+}
+.chipEdit {
+  list-style: none;
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px 3px 10px;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    font-size: var(--fs-14);
+  }
+  button {
+    @include reset-button;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    &:focus-visible {
+      @include focus-ring;
+    }
+    @include hover {
+      background: rgb(0 0 0 / 0.08);
+    }
+  }
+}
+.addRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: end;
+}
+
+/* Stage emails */
+.emailEdit {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  justify-items: stretch;
+  > button {
+    justify-self: start;
+  }
+}
+.emailPreview {
+  padding: var(--s-4);
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--color-line-strong);
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+  p {
+    margin: 0 0 var(--s-2);
+    overflow-wrap: anywhere;
+  }
+}
+.previewLabel {
+  @include eyebrow;
+  color: var(--color-muted);
+}
+.previewSubject {
+  font-weight: 700;
+}
+
+/* ── Staff ── */
+.staffGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include up(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.staffCard {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  padding: var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+  &[data-inactive] {
+    opacity: 0.7;
+  }
+}
+.staffTop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+.staffWho {
+  min-width: 0;
+  h3 {
+    margin: 0;
+    font-size: var(--fs-16);
+  }
+  p {
+    margin: 2px 0 0;
+  }
+}
+.staffLine {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--fs-14);
+  svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--color-muted);
+  }
+}
+.hoursList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: var(--s-2);
+    align-items: end;
+    @include down(sm) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding-bottom: var(--s-2);
+      border-bottom: 1px solid var(--color-line);
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}

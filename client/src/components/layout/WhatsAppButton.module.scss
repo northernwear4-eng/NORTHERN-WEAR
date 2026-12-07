@@ -1,0 +1,39 @@
+.btn {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: calc(var(--z-header) - 1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 52px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background: #1f7a4d;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: var(--shadow-2);
+  transition: transform var(--dur-base) var(--ease-out);
+  @include hover {
+    transform: translateY(-2px);
+  }
+}
+.label {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width var(--dur-slow) var(--ease-out);
+}
+.btn:hover .label,
+.btn:focus-visible .label {
+  max-width: 120px;
+}
+
+/* Pages with a sticky buy bar on phones: sit above it, never on top of it. */
+:global(body:has([data-sticky-cta])) .btn {
+  @include down(md) {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}

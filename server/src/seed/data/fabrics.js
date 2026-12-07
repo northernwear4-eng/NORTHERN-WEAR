@@ -1,0 +1,36 @@
+// name, material, colourFamily, hex, pattern, pricePerYard (₦), stock (yards), origin
+const rows = [
+  ['Ivory Swiss Voile', 'voile', 'white', '#F4F0E6', 'plain', 12000, 140, 'Switzerland'],
+  ['Midnight Shadda', 'shadda', 'blue', '#1C2541', 'damask', 15000, 85, 'Kano market'],
+  ['Olive Shadda', 'shadda', 'green', '#5B6236', 'damask', 15000, 60, 'Kano market'],
+  ['Champagne Austrian Brocade', 'brocade', 'gold', '#D8C59A', 'damask', 38000, 40, 'Austria'],
+  ['Wine Austrian Brocade', 'brocade', 'red', '#6D1F2C', 'damask', 38000, 8, 'Austria'],
+  ['Sky Cashmere Blend', 'cashmere', 'blue', '#A9C3D9', 'plain', 22000, 55, 'Italy'],
+  ['Charcoal Super 120s Wool', 'wool', 'grey', '#3A3B3C', 'plain', 30000, 70, 'Italy'],
+  ['Navy Pinstripe Wool', 'wool', 'blue', '#1F2A44', 'stripe', 32000, 45, 'England'],
+  ['Sand Linen', 'linen', 'beige', '#D9C7A5', 'plain', 14000, 90, 'Portugal'],
+  ['White Cotton Poplin', 'cotton', 'white', '#FBFBF8', 'plain', 7000, 200, 'Egypt'],
+  ['Blue Gingham Cotton', 'cotton', 'blue', '#8FB3D9', 'check', 7500, 120, 'India'],
+  ['Emerald Atiku', 'atiku', 'green', '#1F5A43', 'plain', 9000, 150, 'Kano market'],
+  ['Chocolate Atiku', 'atiku', 'brown', '#4A3326', 'plain', 9000, 6, 'Kano market'],
+  ['Ash Kampala', 'kampala', 'grey', '#9A9A93', 'tie-dye', 6500, 75, 'Abeokuta'],
+  ['Indigo Adire', 'adire', 'blue', '#2B3A67', 'resist-dye', 8000, 64, 'Kano dye pits'],
+  ['Sunburst Atampa', 'wax print', 'orange', '#D9822B', 'print', 5500, 180, 'Ghana'],
+  ['Ivory French Lace', 'lace', 'white', '#EFE8DA', 'lace', 45000, 30, 'France'],
+  ['Blush Beaded Lace', 'lace', 'pink', '#E7C3BC', 'beaded lace', 65000, 12, 'France'],
+  ['Black Crepe', 'crepe', 'black', '#151515', 'plain', 11000, 95, 'Korea'],
+  ['Gold Silk Satin', 'satin', 'gold', '#C9A45C', 'plain', 18000, 50, 'China'],
+];
+
+export const fabrics = rows.map(([name, material, colourFamily, hex, pattern, pricePerYard, stock, origin]) => ({
+  name,
+  material,
+  colourFamily,
+  hex,
+  pattern,
+  pricePerYard,
+  stock,
+  origin,
+  lowStockAt: 10,
+  description: `${name}: ${pattern === 'plain' ? 'a clean, solid' : `a ${pattern}`} ${material} sourced from ${origin}.`,
+}));

@@ -1,0 +1,90 @@
+import { useMutation } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { ArrowRight, GraduationCap, MailWarning, Package, Ruler, Sparkles } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { authApi } from '@/lib/endpoints';
+import { formatDate } from '@/lib/format';
+import { Seo } from '@/components/layout/Seo';
+import { PrefetchLink } from '@/components/layout/PrefetchLink';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ROLE_LABELS } from '@northwear/shared/constants';
+import s from './account.module.scss';
+
+function VerifyBanner() {
+  const resend = useMutation({
+    mutationFn: authApi.resendVerification,
+    onSuccess: () => toast.success('A fresh confirmation link is on its way.'),
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <div className={s.banner} role="status">
+      <MailWarning size={20} aria-hidden="true" />
+      <p>
+        <strong>Please confirm your email.</strong> We sent you a link so order updates and receipts reach the right inbox.
+      </p>
+      <Button size="sm" variant="secondary" onClick={() => resend.mutate()} loading={resend.isPending} disabled={resend.isSuccess}>
+        {resend.isSuccess ? 'Sent' : 'Resend link'}
+      </Button>
+    </div>
+  );
+}
+
+const shortcuts = [
+  { to: '/account/orders', icon: Package, title: 'Orders', text: 'Nothing on the bench for you yet. When you order, you can follow every stage here.', cta: 'Browse styles', ctaTo: '/collections' },
+  { to: '/account/measurements', icon: Ruler, title: 'Measurements', text: 'Save your measurements once, for yourself and your family, and reorder in a tap.', cta: 'Add measurements', ctaTo: '/account/measurements' },
+  { to: '/account/try-ons', icon: Sparkles, title: 'My try-ons', text: 'Looks you try on in the studio will be kept here for 30 days.', cta: 'Open the studio', ctaTo: '/try-on' },
+  { to: '/account/learning', icon: GraduationCap, title: 'Learning', text: 'Enrol in an academy programme and your lessons and grades live here.', cta: 'See programmes', ctaTo: '/academy' },
+];
+
+export default function OverviewPage() {
+  const { user } = useAuth();
+  return (
+    <div className={s.stack}>
+      <Seo title="My account" noindex />
+      {!user.emailVerified && <VerifyBanner />}
+
+      <Card className={s.profileCard}>
+        <div>
+          <p className={s.label}>Signed in as</p>
+          <p className={s.profileName}>{user.name}</p>
+          <p className={s.muted}>
+            {user.email}
+            {user.phone ? ` · ${user.phone}` : ''}
+          </p>
+        </div>
+        <div className={s.profileMeta}>
+          <div className={s.roles}>
+            {user.roles.map((r) => (
+              <Badge key={r} tone={r === 'admin' ? 'gold' : 'neutral'} size="sm">
+                {ROLE_LABELS[r]}
+              </Badge>
+            ))}
+          </div>
+          <p className={s.muted}>Member since {formatDate(user.createdAt, { month: 'long', year: 'numeric' })}</p>
+          <PrefetchLink to="/account/settings" className={s.inlineLink}>
+            Edit profile <ArrowRight size={14} aria-hidden="true" />
+          </PrefetchLink>
+        </div>
+      </Card>
+
+      <div className={s.grid}>
+        {shortcuts.map(({ to, icon: Icon, title, text, cta, ctaTo }) => (
+          <Card key={to} className={s.shortcut}>
+            <span className={s.shortcutIcon} aria-hidden="true">
+              <Icon size={20} />
+            </span>
+            <h2 className={s.shortcutTitle}>
+              <PrefetchLink to={to}>{title}</PrefetchLink>
+            </h2>
+            <p className={s.muted}>{text}</p>
+            <Button to={ctaTo} variant="link" iconRight={<ArrowRight />}>
+              {cta}
+            </Button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

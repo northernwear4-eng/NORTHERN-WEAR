@@ -1,0 +1,224 @@
+.page {
+  max-width: 1280px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap; // the action drops under the title on phones
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+.eyebrow {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+}
+.title {
+  margin-top: 4px;
+  font-size: var(--fs-36);
+}
+.muted {
+  color: var(--color-muted);
+  font-size: var(--fs-14);
+}
+.mutedSmall {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--fs-12);
+}
+.strong {
+  display: block;
+  font-weight: 600;
+}
+.kpis {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(2, 1fr);
+  @include up(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @include up(xl) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.kpiLink {
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-card);
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 140px;
+}
+.kpiIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: var(--s-2);
+  border-radius: 8px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  &[data-tone='warn'] {
+    background: var(--color-gold-soft);
+    color: var(--color-gold-ink);
+  }
+}
+[data-theme='dark'] .kpiIcon:not([data-tone]) {
+  color: #8fc7ab;
+}
+.kpiLabel {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: var(--fs-36);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpiSub {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.panels {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+  @include up(lg) {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  li {
+    display: grid;
+    grid-template-columns: 90px 1fr 32px;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--fs-14);
+  }
+}
+.barTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width 600ms var(--ease-out);
+}
+.barValue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.roadmap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-3);
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+  strong {
+    display: block;
+    font-size: var(--fs-12);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold-ink);
+  }
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+  > * {
+    min-width: 180px;
+  }
+}
+.searchField {
+  flex: 1;
+  max-width: 420px;
+}
+.nameCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.person {
+  display: flex;
+  gap: var(--s-4);
+  align-items: center;
+}
+.personName {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+}
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: 10px;
+  background: var(--color-bg-alt);
+  dt {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-14);
+    font-weight: 600;
+  }
+}
+.roleSet {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  legend {
+    padding: 0;
+    margin-bottom: var(--s-1);
+    font-weight: 600;
+  }
+}
+.drawerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.panels[data-single] {
+  @include up(lg) {
+    grid-template-columns: minmax(0, 720px);
+  }
+}

@@ -1,0 +1,192 @@
+.btn {
+  @include reset-button;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border-radius: var(--radius-input);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.sm {
+  min-height: 36px;
+  padding: 0 var(--s-4);
+  font-size: 0.75rem;
+}
+.md {
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+}
+.lg {
+  min-height: 52px;
+  padding: 0 var(--s-6);
+  font-size: 0.875rem;
+}
+.full {
+  width: 100%;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  @include hover {
+    background: var(--color-accent-hover);
+  }
+}
+.secondary {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+  @include hover {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+}
+.ghost {
+  background: transparent;
+  color: var(--color-ink);
+  @include hover {
+    background: var(--color-bg-alt);
+  }
+}
+.destructive {
+  background: var(--color-danger);
+  color: #fff;
+  @include hover {
+    filter: brightness(0.92);
+  }
+}
+.light {
+  background: transparent;
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.85);
+  @include hover {
+    background: #fff;
+    color: #1c1c1c;
+  }
+}
+.gold {
+  background: var(--color-gold);
+  color: #1c1c1c;
+  @include hover {
+    filter: brightness(1.05);
+  }
+}
+.link {
+  min-height: auto;
+  padding: 2px 0;
+  background: none;
+  color: inherit;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  border-bottom: 1px solid currentColor;
+  .iconRight {
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  @include hover {
+    .iconRight {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.icon {
+  display: inline-flex;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.loading .label,
+.loading .icon {
+  opacity: 0;
+}
+.spinner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Icon buttons */
+.iconBtn {
+  @include reset-button;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: inherit;
+  transition: background-color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+.icon-md {
+  width: var(--tap);
+  height: var(--tap);
+}
+.icon-sm {
+  width: 36px;
+  height: 36px;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+.icon-ghost {
+  @include hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+}
+.icon-outline {
+  border: 1px solid var(--color-line-strong);
+  @include hover {
+    border-color: var(--color-ink);
+  }
+}
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold);
+  color: #1c1c1c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

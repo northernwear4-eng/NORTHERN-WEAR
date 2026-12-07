@@ -1,0 +1,72 @@
+.page {
+  @include container;
+  display: grid;
+  gap: var(--s-6);
+  padding-top: var(--s-6);
+  padding-bottom: var(--s-9);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: var(--s-8);
+    align-items: start;
+    padding-top: var(--s-8);
+  }
+}
+.intro {
+  display: grid;
+  gap: var(--s-4);
+  @include up(lg) {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+}
+.eyebrow {
+  @include eyebrow;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-gold-ink);
+}
+.title {
+  font-size: clamp(2.2rem, 5vw, var(--fs-48));
+  line-height: 1.05;
+}
+.lead {
+  font-size: var(--fs-18);
+  color: var(--color-ink-soft);
+}
+.points {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+  li {
+    display: flex;
+    gap: var(--s-3);
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+    line-height: 1.55;
+  }
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-accent-ink);
+  }
+  strong {
+    color: var(--color-ink);
+  }
+  @include down(lg) {
+    display: none;
+  }
+}
+.card {
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  @include down(sm) {
+    padding: var(--s-4);
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+}

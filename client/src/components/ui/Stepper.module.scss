@@ -1,0 +1,119 @@
+.stepper {
+  width: 100%;
+}
+.mobile {
+  @include up(md) {
+    display: none;
+  }
+}
+.mobileText {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--s-2);
+}
+.count {
+  @include eyebrow;
+  color: var(--color-muted);
+}
+.current {
+  font-family: var(--font-display);
+  font-size: var(--fs-18);
+  font-weight: 600;
+}
+.bar {
+  height: 3px;
+  background: var(--color-line);
+  border-radius: 3px;
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    border-radius: inherit;
+    transition: width var(--dur-slow) var(--ease-out);
+  }
+}
+.list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  @include up(md) {
+    display: flex;
+    align-items: center;
+  }
+}
+.item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  &:last-child {
+    flex: none;
+  }
+}
+.step {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  border-radius: var(--radius-pill);
+  cursor: default;
+}
+button.step {
+  cursor: pointer;
+  @include hover {
+    .label {
+      text-decoration: underline;
+    }
+  }
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-line-strong);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--color-muted);
+  transition: all var(--dur-base) var(--ease-out);
+}
+.label {
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.line {
+  flex: 1;
+  height: 1px;
+  margin: 0 var(--s-3);
+  background: var(--color-line-strong);
+}
+.done {
+  .dot {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .label {
+    color: var(--color-ink);
+  }
+  .line {
+    background: var(--color-accent);
+  }
+}
+.current {
+  .dot {
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  }
+  .label {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+}

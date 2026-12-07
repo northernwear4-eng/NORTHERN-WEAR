@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Bespoke kaftans, babban riga, suits and bridal, tailored in Northern Nigeria. Try any style on yourself with one photo." />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <title>North Wear · Bespoke tailoring from the North</title>
+    <script>
+      // Before first paint, so a prerendered page never flashes the wrong state:
+      (function () {
+        // the theme, so dark-mode users never see a white flash;
+        try {
+          var t = localStorage.getItem('nw-theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+        } catch (e) {}
+        // and an announcement this visitor already closed stays closed (AnnouncementBar.jsx).
+        try {
+          var a = sessionStorage.getItem('nw-announce-dismissed');
+          if (a && /^nw-announce-[a-z0-9-]+$/.test(a)) {
+            var st = document.createElement('style');
+            // !important: the bar's own stylesheet loads after this and would win a tie.
+            st.textContent = '[data-announce="' + a + '"]{display:none!important}';
+            document.head.appendChild(st);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

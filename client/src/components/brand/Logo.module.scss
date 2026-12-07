@@ -1,0 +1,41 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  line-height: 1;
+}
+.mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.word {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sub {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--logo-accent, var(--color-gold-ink));
+}
+.compact {
+  .mark {
+    width: 30px;
+    height: 30px;
+  }
+  .name {
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,683 @@
+/* Public careers pages: the index, a single role, and the apprenticeship page. */
+
+.page {
+  padding-bottom: var(--s-9);
+}
+.eyebrow {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+  margin: 0 0 var(--s-3);
+}
+.lead {
+  margin: 0;
+  max-width: 58ch;
+  font-size: var(--fs-18);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+.muted {
+  color: var(--color-muted);
+}
+
+/* ── Hero ── */
+.hero {
+  @include container;
+  display: grid;
+  gap: var(--s-6);
+  padding-top: var(--s-6);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--s-8);
+    padding-top: var(--s-7);
+  }
+}
+.heroCopy {
+  min-width: 0;
+}
+.heroTitle {
+  margin: 0 0 var(--s-4);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+.heroArt {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  @include down(lg) {
+    max-height: 420px;
+  }
+}
+
+/* ── Sections ── */
+.section {
+  @include container;
+  padding-top: var(--s-9);
+  scroll-margin-top: calc(var(--header-h) + var(--s-3));
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  padding-bottom: var(--s-4);
+  margin-bottom: var(--s-6);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+  line-height: var(--lh-tight);
+}
+.sectionLead {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* ── Culture ── */
+.cultureGrid {
+  display: grid;
+  gap: var(--s-5);
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.cultureCopy {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  @include up(sm) {
+    grid-column: 1 / -1;
+  }
+  @include up(lg) {
+    grid-column: auto;
+  }
+  p {
+    margin: 0;
+    line-height: var(--lh-body);
+    color: var(--color-ink-soft);
+  }
+}
+.cultureFig {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  > :first-child {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  figcaption {
+    font-size: var(--fs-14);
+    color: var(--color-muted);
+  }
+  &:nth-of-type(2) {
+    @include up(lg) {
+      margin-top: var(--s-7);
+    }
+  }
+}
+
+/* ── Benefits ── */
+.benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-6) var(--s-5);
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include up(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  li {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--color-line-strong);
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-18);
+  }
+  p {
+    margin: 0;
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+    line-height: var(--lh-body);
+  }
+}
+.benefitIcon {
+  color: var(--color-accent-ink);
+}
+
+/* ── Roles ── */
+.filters {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
+  @include up(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  @include up(lg) {
+    grid-template-columns: repeat(3, minmax(0, 220px)) auto;
+    justify-content: start;
+  }
+}
+.clear {
+  justify-self: start;
+}
+.roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  transition: opacity var(--dur-fast) var(--ease-out);
+  &[aria-busy] {
+    opacity: 0.6;
+  }
+}
+.role {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, auto) 24px;
+    align-items: center;
+    gap: var(--s-5);
+    padding: var(--s-5);
+  }
+  @include hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-1);
+    .roleArrow {
+      transform: translateX(3px);
+      color: var(--color-accent-ink);
+    }
+  }
+  &:focus-within {
+    @include focus-ring;
+  }
+}
+.roleMain {
+  min-width: 0;
+}
+.roleMeta {
+  @include eyebrow;
+  margin: 0 0 var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--color-muted);
+}
+.newBadge {
+  letter-spacing: 0.04em;
+}
+.roleTitle {
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-22);
+  line-height: var(--lh-tight);
+  a {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    /* The whole card is the link. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+  }
+}
+.roleSummary {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+.roleFacts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--fs-14);
+  @include up(md) {
+    display: grid;
+    gap: 2px;
+    justify-items: end;
+    text-align: right;
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+.roleArrow {
+  display: none;
+  color: var(--color-muted);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+  @include up(md) {
+    display: block;
+  }
+}
+
+/* ── Apprenticeship band ── */
+.band {
+  margin-top: var(--s-9);
+  background: var(--color-band);
+  --color-gold-ink: var(--color-gold-on-band); // gold text stays legible on the band
+  color: var(--color-on-band);
+}
+.bandInner {
+  @include container;
+  padding-block: var(--s-7);
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+  @include up(lg) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--s-8);
+  }
+}
+.bandArt {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.bandEyebrow {
+  @include eyebrow;
+  margin: 0 0 var(--s-2);
+  color: var(--color-gold-ink);
+}
+.bandTitle {
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(var(--fs-28), 3.6vw, var(--fs-48));
+  line-height: var(--lh-tight);
+}
+.bandText {
+  margin: 0 0 var(--s-5);
+  max-width: 54ch;
+  opacity: 0.88;
+  line-height: var(--lh-body);
+}
+
+/* ── Talent pool ── */
+.pool {
+  @include container(720px);
+  padding-top: var(--s-9);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--s-3);
+}
+.poolTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(var(--fs-28), 3.6vw, var(--fs-36));
+}
+.poolText {
+  margin: 0 0 var(--s-2);
+  color: var(--color-ink-soft);
+  max-width: 52ch;
+}
+
+/* ───────────────────────── A single role ───────────────────────── */
+
+.crumbs {
+  @include container;
+  padding-top: var(--s-5);
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  a {
+    color: inherit;
+    @include hover {
+      color: var(--color-ink);
+    }
+  }
+}
+.jobHead {
+  @include container;
+  padding-top: var(--s-4);
+  display: grid;
+  gap: var(--s-3);
+}
+.jobTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  line-height: 1.06;
+  text-wrap: balance;
+  max-width: 22ch;
+}
+.jobFacts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  font-size: var(--fs-14);
+  div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  dt {
+    color: var(--color-muted);
+    display: flex;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+.jobLayout {
+  @include container;
+  padding-top: var(--s-6);
+  display: grid;
+  gap: var(--s-7);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+}
+.jobMain {
+  min-width: 0;
+  display: grid;
+  gap: var(--s-7);
+}
+.jobSummary {
+  margin: 0;
+  font-size: var(--fs-18);
+  line-height: var(--lh-body);
+  max-width: 60ch;
+}
+.block {
+  display: grid;
+  gap: var(--s-3);
+}
+.blockTitle {
+  margin: 0;
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-22);
+}
+.prose {
+  margin: 0;
+  max-width: 64ch;
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+  white-space: pre-line;
+}
+.ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: var(--s-2);
+    line-height: var(--lh-body);
+  }
+  svg {
+    margin-top: 4px;
+    color: var(--color-accent-ink);
+  }
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--fs-14);
+  }
+}
+.howList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: how;
+  display: grid;
+  gap: var(--s-3);
+  li {
+    counter-increment: how;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-3);
+    line-height: var(--lh-body);
+    &::before {
+      content: counter(how);
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-accent-soft);
+      color: var(--color-accent-ink);
+      font-weight: 700;
+      font-size: var(--fs-14);
+    }
+  }
+}
+
+.applyCard {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  @include up(lg) {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-4));
+  }
+  p {
+    margin: 0;
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+  }
+}
+.applyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-22);
+}
+.applyNeeds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-14);
+  li {
+    display: flex;
+    gap: var(--s-2);
+    align-items: flex-start;
+  }
+  svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--color-muted);
+  }
+}
+.mine {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  background: var(--color-accent-soft);
+  font-size: var(--fs-14);
+}
+
+/* Sticky apply bar on phones, so the button is always a thumb away. */
+.stickyBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  margin-top: var(--s-7);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 0.06);
+  @include up(lg) {
+    display: none;
+  }
+  p {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--fs-14);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.similar {
+  @include container;
+  padding-top: var(--s-9);
+}
+
+/* ───────────────────────── Apprenticeship ───────────────────────── */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-5);
+  @include up(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  li {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding-top: var(--s-4);
+    border-top: 3px solid var(--color-gold);
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-18);
+  }
+  p {
+    margin: 0;
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+    line-height: var(--lh-body);
+  }
+}
+.when {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+}
+.facts2 {
+  margin: 0;
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  > div {
+    padding: var(--s-4);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-alt);
+  }
+  dt {
+    @include eyebrow;
+    color: var(--color-muted);
+    margin-bottom: var(--s-1);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-22);
+    font-weight: 600;
+  }
+}
+.faq {
+  display: grid;
+  gap: 0;
+  max-width: 760px;
+  details {
+    border-bottom: 1px solid var(--color-line);
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+    padding: var(--s-4) 0;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      content: '+';
+      font-size: var(--fs-22);
+      line-height: 1;
+      color: var(--color-muted);
+    }
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  details[open] summary::after {
+    content: '–';
+  }
+  p {
+    margin: 0 0 var(--s-4);
+    color: var(--color-ink-soft);
+    line-height: var(--lh-body);
+  }
+}

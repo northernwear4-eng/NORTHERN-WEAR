@@ -1,0 +1,123 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--s-3);
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+}
+.item {
+  display: grid;
+  gap: var(--s-2);
+}
+.open {
+  @include reset-button;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--ease-out);
+  }
+  @include hover {
+    img {
+      transform: scale(1.03);
+    }
+  }
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+}
+.pending {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.name {
+  font-weight: 600;
+  font-size: var(--fs-14);
+}
+.date {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.delete {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -8px -8px 0 0;
+  border-radius: 50%;
+  color: var(--color-muted);
+  @include hover {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.privacy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+.eyebrow {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+}
+.title {
+  font-size: var(--fs-36);
+  margin: 4px 0;
+}
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-5);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  > svg {
+    flex: none;
+    color: var(--color-gold-ink);
+  }
+  p {
+    flex: 1 1 240px;
+    margin: 0;
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+  }
+}

@@ -1,0 +1,167 @@
+/* The shared board: columns, draggable cards, the keyboard grip and the "Move to" menu. Card contents are styled by each board. */
+.board {
+  display: flex;
+  gap: var(--s-3);
+  overflow-x: auto;
+  padding-bottom: var(--s-4);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  min-height: 60vh;
+}
+.col {
+  flex: 0 0 272px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 230px);
+  min-height: 320px;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  border: 1px solid transparent;
+  scroll-snap-align: start;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.colTarget {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+/* Finished columns step back with a dashed outline, not opacity: dimmed text falls under 4.5:1. */
+.colDone {
+  border: 1px dashed var(--color-line-strong);
+  background: transparent;
+}
+.colHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  color: var(--color-muted);
+  h2 {
+    margin: 0;
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: var(--fs-14);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+}
+.colCount {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.colNote {
+  margin: -4px var(--s-3) var(--s-2);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.colList {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--s-2) var(--s-3);
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  overflow-y: auto;
+  flex: 1;
+}
+.colEmpty {
+  padding: var(--s-5) var(--s-3);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-input);
+  text-align: center;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: var(--s-3) var(--s-3) var(--s-2) 30px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow var(--dur-fast), border-color var(--dur-fast), opacity var(--dur-fast);
+  @include hover {
+    border-color: var(--color-line-strong);
+  }
+}
+.cardGhost {
+  opacity: 0.35;
+}
+.cardPicked {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.cardFloat {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  cursor: grabbing;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+:global(body.is-dragging) {
+  cursor: grabbing;
+  user-select: none;
+}
+.grip {
+  @include reset-button;
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--color-muted);
+  cursor: grab;
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+.moveTo {
+  display: block;
+  margin-top: 4px;
+  select {
+    width: 100%;
+    min-height: 32px;
+    padding: 0 var(--s-2);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-ink-soft);
+    font: inherit;
+    font-size: var(--fs-12);
+    cursor: pointer;
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  // Mouse users drag; the menu stays small until hovered. Touch always sees it.
+  @media (hover: hover) and (pointer: fine) {
+    // Quieter with the muted ink rather than opacity, so it still reads at 4.5:1.
+    select {
+      color: var(--color-muted);
+      border-color: transparent;
+    }
+    .card:hover & select,
+    select:focus-visible {
+      color: var(--color-ink-soft);
+      border-color: var(--color-line);
+    }
+  }
+}

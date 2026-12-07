@@ -1,0 +1,106 @@
+import { useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
+import { catalogueApi, qk } from '@/lib/endpoints';
+import { formatNaira } from '@/lib/format';
+import { Seo } from '@/components/layout/Seo';
+import { PrefetchLink } from '@/components/layout/PrefetchLink';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { StyleCard } from '@/components/catalogue/StyleCard';
+import { FabricSwatch } from '@/components/tryon/FabricSwatch';
+import s from './fabrics.module.scss';
+
+export const fabricQuery = (slug) => ({ queryKey: qk.fabric(slug), queryFn: () => catalogueApi.fabric(slug), staleTime: 5 * 60_000 });
+
+export default function FabricPage() {
+  const { slug } = useParams();
+  const { data: f, isLoading, isError, error } = useQuery(fabricQuery(slug));
+
+  if (isLoading) {
+    return (
+      <div className={s.page}>
+        <div className={s.detail}>
+          <Skeleton height={360} radius={12} />
+          <Skeleton lines={5} />
+        </div>
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <div className={s.page}>
+        <EmptyState title="We couldn't find that fabric" description={error.message} action={<Button to="/fabrics">Back to the library</Button>} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Seo title={f.name} description={f.description?.slice(0, 155)} />
+      <div className={s.page}>
+        <nav aria-label="Breadcrumb" className={s.crumbs}>
+          <PrefetchLink to="/fabrics">Fabric library</PrefetchLink>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">{f.name}</span>
+        </nav>
+        <div className={s.detail}>
+          <div className={s.detailSwatch}>
+            <FabricSwatch fabric={f} size="100%" className={s.bigSwatch} />
+          </div>
+          <div className={s.detailInfo}>
+            <p className={s.eyebrow}>{f.material}</p>
+            <h1 className={s.detailName}>{f.name}</h1>
+            <p className={s.detailPrice}>{formatNaira(f.pricePerYard)} per yard</p>
+            {f.description && <p className={s.lead}>{f.description}</p>}
+            <dl className={s.specs}>
+              {f.colourFamily && (
+                <div>
+                  <dt>Colour</dt>
+                  <dd>{f.colourFamily}</dd>
+                </div>
+              )}
+              {f.pattern && (
+                <div>
+                  <dt>Pattern</dt>
+                  <dd>{f.pattern}</dd>
+                </div>
+              )}
+              {f.weight && (
+                <div>
+                  <dt>Weight</dt>
+                  <dd>{f.weight}</dd>
+                </div>
+              )}
+              {f.origin && (
+                <div>
+                  <dt>Origin</dt>
+                  <dd>{f.origin}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Availability</dt>
+                <dd>{f.inStock ? 'In the workshop now' : 'Made to order · adds about a week'}</dd>
+              </div>
+            </dl>
+            <p className={s.note}>Colours vary a little from screen to screen. Ask for a free swatch at your fitting.</p>
+          </div>
+        </div>
+
+        {f.styles?.length > 0 && (
+          <section className={s.styles} aria-labelledby="fabric-styles">
+            <h2 id="fabric-styles" className={s.sectionTitle}>
+              Styles you can have in {f.name}
+            </h2>
+            <div className={s.styleGrid}>
+              {f.styles.map((st) => (
+                <StyleCard key={st.id} style={st} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}

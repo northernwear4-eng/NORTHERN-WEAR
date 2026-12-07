@@ -1,0 +1,200 @@
+/* The applicant's tracker: one card per application with a stage line. */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+.card {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+  @include up(md) {
+    padding: var(--s-5);
+  }
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-2) var(--s-4);
+}
+.titleWrap {
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-22);
+  line-height: var(--lh-tight);
+  a {
+    color: inherit;
+    text-decoration: none;
+    @include hover {
+      text-decoration: underline;
+    }
+  }
+}
+.meta {
+  margin: 4px 0 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* Stage line: vertical on phones, a row from tablet up. */
+.tracker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  @include up(md) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 6px 0;
+    font-size: var(--fs-14);
+    color: var(--color-muted);
+    /* connector */
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 28px;
+      bottom: -6px;
+      width: 2px;
+      background: var(--color-line);
+    }
+    @include up(md) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 0 4px;
+      &:not(:last-child)::after {
+        left: calc(50% + 14px);
+        right: calc(-50% + 14px);
+        top: 10px;
+        bottom: auto;
+        width: auto;
+        height: 2px;
+      }
+    }
+    &[data-state='done'] {
+      color: var(--color-ink);
+      &::after {
+        background: var(--color-success);
+      }
+    }
+    &[data-state='current'] {
+      color: var(--color-ink);
+      font-weight: 700;
+    }
+  }
+}
+.dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-line-strong);
+  background: var(--color-surface);
+  [data-state='done'] > & {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: #fff;
+  }
+  [data-state='current'] > & {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-accent-soft);
+    &::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+  }
+}
+.stepLabel {
+  min-width: 0;
+}
+.stepDate {
+  font-size: var(--fs-12);
+  font-weight: 400;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.line {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  background: var(--color-bg-alt);
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+}
+
+.appts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.appt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-input);
+  background: var(--color-gold-soft);
+  > div {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+}
+.apptTitle {
+  margin: 0;
+  font-weight: 700;
+}
+.apptMeta {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-14);
+  svg {
+    flex: none;
+    margin-top: 3px;
+  }
+}
+.foot {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}

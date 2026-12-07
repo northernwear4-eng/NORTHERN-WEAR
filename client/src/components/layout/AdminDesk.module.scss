@@ -1,0 +1,289 @@
+/* Admin top bar: the search box and the bell. */
+
+/* ── Search ── */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  min-width: 0; // shrinks on phones instead of pushing the actions off-screen
+  max-width: 520px;
+  height: 40px;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  &:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    font-size: var(--fs-14);
+    color: var(--color-ink);
+    &:focus {
+      outline: none;
+    }
+    &::placeholder {
+      color: var(--color-muted);
+    }
+  }
+}
+.searchIcon {
+  flex: none;
+}
+.kbd {
+  flex: none;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  white-space: nowrap;
+  @include down(md) {
+    display: none;
+  }
+}
+.clear {
+  @include reset-button;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--color-muted);
+  @include hover {
+    background: var(--color-bg-alt);
+    color: var(--color-ink);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max(100%, 420px);
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: var(--s-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+  z-index: var(--z-drawer);
+  &[hidden] {
+    display: none;
+  }
+  /* On a phone the box is narrow: let the results use the whole width. */
+  @include down(md) {
+    position: fixed;
+    top: 60px;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+}
+.status {
+  @include visually-hidden;
+}
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  ul {
+    margin: 0 0 var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+}
+.groupLabel {
+  @include eyebrow;
+  margin: var(--s-2) var(--s-2) var(--s-1);
+  color: var(--color-muted);
+}
+.option {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 8px;
+  cursor: pointer;
+  &[aria-selected='true'] {
+    background: var(--color-bg-alt);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  mark {
+    background: color-mix(in srgb, var(--color-gold) 30%, transparent);
+    color: inherit;
+    border-radius: 2px;
+  }
+}
+.optionTitle {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.optionSub {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-3);
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+.hint {
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2) var(--s-3) var(--s-1);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  kbd {
+    font-family: inherit;
+    padding: 0 5px;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+  }
+  @include down(md) {
+    display: none;
+  }
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Bell ── */
+.bellWrap {
+  position: relative;
+}
+.bellPanel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 380px;
+  max-height: min(75vh, 560px);
+  overflow: auto;
+  padding: var(--s-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+  z-index: var(--z-drawer);
+  &[hidden] {
+    display: none;
+  }
+  @include down(sm) {
+    position: fixed;
+    top: 60px;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+}
+.bellHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: var(--s-1);
+}
+.bellTitle {
+  margin: 0;
+  font-weight: 600;
+}
+.bellSub {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.bellList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bellItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  @include hover {
+    background: var(--color-bg-alt);
+  }
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+  &[data-unread]::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+}
+.bellIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  color: var(--color-ink-soft);
+}
+.bellText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bellItemTitle {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bellBody {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.bellTime {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.linkBtn {
+  @include reset-button;
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

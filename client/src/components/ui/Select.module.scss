@@ -1,0 +1,17 @@
+.wrap {
+  position: relative;
+}
+.select {
+  composes: control from './Field.module.scss';
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-muted);
+}

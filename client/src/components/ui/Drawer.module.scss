@@ -1,0 +1,65 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+}
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--drawer-w), 100vw);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+  outline: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.right {
+  right: 0;
+}
+.left {
+  left: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 var(--s-3) 0 var(--s-5);
+  border-bottom: 1px solid var(--color-line);
+}
+.title {
+  font-size: var(--fs-22);
+}
+.close {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: var(--color-muted);
+  @include hover {
+    background: var(--color-bg-alt);
+    color: var(--color-ink);
+  }
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-5);
+}
+.bareBody {
+  padding: 0;
+}
+.footer {
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--color-line);
+}

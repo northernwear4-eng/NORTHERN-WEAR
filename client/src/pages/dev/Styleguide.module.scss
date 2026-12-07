@@ -1,0 +1,149 @@
+.page {
+  @include container;
+  padding-block: var(--s-7) var(--s-9);
+}
+.header {
+  max-width: 720px;
+  margin-bottom: var(--s-7);
+}
+.eyebrow {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+}
+.h1 {
+  margin-top: var(--s-2);
+  font-size: clamp(var(--fs-36), 5vw, var(--fs-64));
+}
+.h2 {
+  font-size: var(--fs-28);
+  margin-bottom: var(--s-5);
+}
+.lead {
+  margin-top: var(--s-3);
+  color: var(--color-muted);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding-block: var(--s-7);
+  border-top: 1px solid var(--color-line);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.dark {
+  padding: var(--s-5);
+  border-radius: var(--radius-card);
+  background: #1f4d3a;
+}
+.grid2 {
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.grid3 {
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  > :first-child {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--s-3);
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  span {
+    height: 64px;
+    border-radius: 8px;
+    border: 1px solid var(--color-line);
+  }
+  code {
+    font-size: var(--fs-12);
+    color: var(--color-muted);
+  }
+}
+.display {
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-36), 5vw, var(--fs-64));
+  font-weight: 500;
+  line-height: 1.05;
+}
+.caps {
+  @include section-caps;
+}
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-5);
+  border-radius: 10px;
+  background: var(--color-gold-soft);
+  font-size: var(--fs-14);
+  span {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+.stepper {
+  margin-bottom: var(--s-6);
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.stepActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.saved {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  text-align: right;
+}
+.review {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  div {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  dt {
+    color: var(--color-muted);
+    text-transform: capitalize;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+.imgCard {
+  overflow: hidden;
+}
+.imgCardBody {
+  padding: var(--s-4);
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}

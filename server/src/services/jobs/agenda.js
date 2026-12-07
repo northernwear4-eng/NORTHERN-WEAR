@@ -26,12 +26,25 @@ const handlers = {
 let agenda = null;
 
 export async function startJobs(mongoUri) {
-  agenda = new Agenda({ db: { address: mongoUri, collection: 'agendaJobs' }, processEvery: '3 seconds', defaultConcurrency: 5, maxConcurrency: 10 });
+  // Agenda opens its own database connection. Without the callback below, Agenda 5 throws a
+  // failed connection (say, one Atlas host timing out) straight out of the driver and takes
+  // the whole API down. With it, this start-up fails instead: the caller logs it, jobs keep
+  // running inline (see enqueue), and the site stays up.
+  let instance;
+  const ready = new Promise((resolve, reject) => {
+    instance = new Agenda({ db: { address: mongoUri, collection: 'agendaJobs' }, processEvery: '3 seconds', defaultConcurrency: 5, maxConcurrency: 10 }, (err) => {
+      if (err) reject(err);
+    });
+    instance.once('ready', resolve);
+  });
+  instance.on('error', (err) => logger.error({ err }, 'Background job store error'));
   for (const [name, fn] of Object.entries(handlers)) {
     // Agenda 5 signature: define(name, options, processor)
-    agenda.define(name, { concurrency: name === 'tryon:run' ? 5 : 1, lockLifetime: 5 * 60 * 1000 }, async (job) => fn(job.attrs.data || {}));
+    instance.define(name, { concurrency: name === 'tryon:run' ? 5 : 1, lockLifetime: 5 * 60 * 1000 }, async (job) => fn(job.attrs.data || {}));
   }
-  agenda.on('fail', (err, job) => logger.error({ err, job: job.attrs.name }, 'Background job failed'));
+  instance.on('fail', (err, job) => logger.error({ err, job: job.attrs.name }, 'Background job failed'));
+  await ready;
+  agenda = instance;
   await agenda.start();
   await agenda.every('0 3 * * *', 'tryon:cleanup', {}, { timezone: 'Africa/Lagos' });
   await agenda.every('*/5 * * * *', 'payments:reconcile');

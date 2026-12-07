@@ -98,6 +98,37 @@ if (isProd && env.paymentProvider === 'mock') {
   process.exit(1);
 }
 env.PAYMENT_MOCK_SECRET = env.PAYMENT_MOCK_SECRET || crypto.createHash('sha256').update(`mockpay:${env.JWT_ACCESS_SECRET}`).digest('hex');
-env.corsOrigins = env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
+/* ── Where the site and this API live, and how they talk ── */
+
+/** "https://site.com/" or "https://site.com/path" → "https://site.com" (null when it isn't a URL). */
+const originOf = (url) => {
+  try {
+    return new URL(String(url).trim()).origin;
+  } catch {
+    return null;
+  }
+};
+// No trailing slash, so emailed links never come out as "https://site.com//verify/…".
+env.CLIENT_URL = env.CLIENT_URL.replace(/\/+$/, '');
+const clientOrigin = originOf(env.CLIENT_URL);
+
+// The site's own address is always allowed, so a CORS_ORIGINS typo (a trailing slash, a missing entry)
+// can't cut the site off from its API.
+env.corsOrigins = [...new Set([...env.CORS_ORIGINS.split(',').map(originOf), clientOrigin].filter(Boolean))];
+
+// This API's public address: PUBLIC_API_URL, or the one Render gives every web service.
+env.apiOrigin = originOf(env.PUBLIC_API_URL || process.env.RENDER_EXTERNAL_URL || '');
+
+// Site and API on different hosts (two *.onrender.com services, say). Browsers then treat calls
+// between them as cross-site: the sign-in cookie must be SameSite=None; Secure to be sent at all,
+// and pictures the API serves must be allowed onto the site's pages.
+// Production only: in development the site reaches the API through Vite's proxy, on one origin.
+env.crossSite = !!(isProd && env.apiOrigin && clientOrigin && new URL(env.apiOrigin).hostname !== new URL(clientOrigin).hostname);
+if (env.crossSite && env.COOKIE_SAMESITE !== 'none') {
+  console.warn(`Site (${clientOrigin}) and API (${env.apiOrigin}) are on different hosts: using SameSite=None cookies so sign-in works.`);
+  env.COOKIE_SAMESITE = 'none';
+}
+// Browsers drop SameSite=None cookies that aren't Secure.
+if (env.COOKIE_SAMESITE === 'none') env.COOKIE_SECURE = true;
 
 export default env;

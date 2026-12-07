@@ -28,19 +28,30 @@ export function createApp() {
         useDefaults: true,
         directives: { 'default-src': ["'none'"], 'frame-ancestors': ["'none'"] },
       },
-      crossOriginResourcePolicy: { policy: 'same-site' },
+      // When the site lives on another host, its pages must be able to show pictures this API serves.
+      crossOriginResourcePolicy: { policy: env.crossSite ? 'cross-origin' : 'same-site' },
     })
   );
+  const allowedOrigin = (origin) => env.corsOrigins.includes(origin) || origin === env.apiOrigin;
   app.use(
     cors({
       origin(origin, cb) {
         // Same-origin and server-to-server requests have no Origin header.
-        if (!origin || env.corsOrigins.includes(origin)) return cb(null, true);
+        if (!origin || allowedOrigin(origin)) return cb(null, true);
         cb(null, false);
       },
       credentials: true,
     })
   );
+  // SameSite=None cookies travel with requests from any website, so a change (anything but a read)
+  // coming from a site we don't know is refused outright, not just left unreadable.
+  if (env.COOKIE_SAMESITE === 'none') {
+    app.use((req, res, next) => {
+      const origin = req.get('origin');
+      if (!origin || ['GET', 'HEAD', 'OPTIONS'].includes(req.method) || allowedOrigin(origin)) return next();
+      res.status(403).json({ success: false, error: { code: 'FORBIDDEN_ORIGIN', message: 'This request came from a site we don’t recognise.' } });
+    });
+  }
 
   if (!env.isTest) app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url.endsWith('/health') } }));
 

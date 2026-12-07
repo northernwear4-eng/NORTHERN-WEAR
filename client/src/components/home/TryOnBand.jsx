@@ -3,7 +3,7 @@ import { AnimatePresence, m as motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Img } from '@/components/ui/Img';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import { Reveal } from './Reveal';
 import s from './Home.module.scss';
 
@@ -11,6 +11,7 @@ const messages = ['Reading your silhouette…', 'Matching the fabric drape…', 
 
 export function TryOnBand() {
   const [i, setI] = useState(0);
+  const art = useHomePhotos()('tryOn');
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % messages.length), 2200);
     return () => clearInterval(t);
@@ -44,7 +45,7 @@ export function TryOnBand() {
         </div>
       </Reveal>
       <div className={s.bandArt}>
-        <Img src={photos.heroTryOn} alt="Example try-on: a man in a tan agbada" fill sizes="(min-width: 1024px) 50vw, 100vw" position="50% 30%" />
+        <Img src={art.src} alt={art.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" position="50% 30%" />
         <span className={s.scan} aria-hidden="true" />
         <div className={s.scanChip} aria-hidden="true">
           <span className={s.scanDot} />

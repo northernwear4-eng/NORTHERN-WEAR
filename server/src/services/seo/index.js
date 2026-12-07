@@ -17,6 +17,7 @@ import env from '../../config/env.js';
 import logger from '../../config/logger.js';
 import { Style, Collection, Fabric, Programme, Job, BlogPost } from '../../models/index.js';
 import { localStorage } from '../storage/local.js';
+import { homePhotos } from '../siteSettings.js';
 
 const SITE = () => env.CLIENT_URL.replace(/\/$/, '');
 const naira = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
@@ -205,8 +206,11 @@ async function cardContent(kind, slug) {
       const b = await BlogPost.findOne({ slug, published: true }, 'title coverImage readMinutes updatedAt').lean();
       return b && { eyebrow: 'Journal', title: b.title, detail: `${b.readMinutes || 1} min read`, photo: b.coverImage, v: b.updatedAt };
     }
-    case 'page':
-      return { eyebrow: 'Bespoke · Arewa', title: 'Robes that fall the way they should', detail: 'Kaftans, babban riga and suits, cut in Kano', photo: 'https://images.unsplash.com/photo-1788035962791-b12a5b5c59dd', v: 'home' };
+    case 'page': {
+      // The home page's left hero photo, so a replaced photo also shows when the site is shared.
+      const photo = (await homePhotos()).heroLeft?.url || 'https://images.unsplash.com/photo-1788035962791-b12a5b5c59dd';
+      return { eyebrow: 'Bespoke · Arewa', title: 'Robes that fall the way they should', detail: 'Kaftans, babban riga and suits, cut in Kano', photo, v: `home:${photo}` };
+    }
     default:
       return null;
   }

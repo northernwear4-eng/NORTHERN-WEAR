@@ -2,7 +2,7 @@
  * Defaults for every admin-editable setting, so a fresh database (or a key an
  * admin has never saved) behaves exactly like the seeded one.
  */
-import { HOME_SECTIONS } from '@northwear/shared/constants';
+import { HOME_SECTIONS, HOME_PHOTO_SLOTS } from '@northwear/shared/constants';
 import env from '../config/env.js';
 import { getSetting } from './settings.js';
 
@@ -63,6 +63,8 @@ export const SETTING_DEFAULTS = {
     ],
     sections: Object.fromEntries(HOME_SECTIONS.values.map((k) => [k, true])),
   },
+  // Replaced home page photos by slot ({ url, alt }); the site keeps its designed photo for any slot not here.
+  'home.photos': {},
 };
 
 export const SETTING_DESCRIPTIONS = {
@@ -75,7 +77,14 @@ export const SETTING_DESCRIPTIONS = {
   'orders.delivery': 'Delivery fees in naira',
   academy: 'Name and title printed on academy certificates',
   home: 'Home page: announcement bar, hero wording and which sections show',
+  'home.photos': 'Home page photos an admin has replaced',
 };
+
+/** The replaced home page photos, keeping only well-formed entries for slots that still exist. */
+export async function homePhotos() {
+  const saved = (await readSetting('home.photos')) || {};
+  return Object.fromEntries(HOME_PHOTO_SLOTS.values.filter((k) => saved[k]?.url).map((k) => [k, { url: saved[k].url, alt: saved[k].alt || '' }]));
+}
 
 /** A setting with its default filled in (objects are merged one level deep). */
 export async function readSetting(key) {
@@ -89,11 +98,12 @@ export async function readSetting(key) {
 
 /** What the public site needs: contact details, hours, the home page and whether credits are on sale. */
 export async function publicSiteContent() {
-  const [business, hours, home, credits] = await Promise.all([readSetting('business'), readSetting('hours'), readSetting('home'), readSetting('tryon.credits')]);
+  const [business, hours, home, credits, photos] = await Promise.all([readSetting('business'), readSetting('hours'), readSetting('home'), readSetting('tryon.credits'), homePhotos()]);
   const homeFull = {
     announcement: { ...SETTING_DEFAULTS.home.announcement, ...(home.announcement || {}) },
     hero: home.hero?.length === 2 ? home.hero : SETTING_DEFAULTS.home.hero,
     sections: { ...SETTING_DEFAULTS.home.sections, ...(home.sections || {}) },
+    photos,
   };
   return { business, hours, home: homeFull, tryOnCredits: { enabled: !!credits.enabled } };
 }

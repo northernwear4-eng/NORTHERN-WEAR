@@ -304,6 +304,40 @@ export const HOME_SECTION_LABELS = {
   gallery: 'Gallery',
 };
 
+/**
+ * Every photo on the home page an admin can replace (Admin → Content → Home page photos).
+ * A slot nobody has replaced shows the photo it was designed with.
+ */
+export const HOME_PHOTO_SLOTS = makeEnum([
+  'heroLeft',
+  'heroRight',
+  'serviceBespoke',
+  'serviceMeasure',
+  'serviceGroup',
+  'category_babban_riga',
+  'category_kaftan',
+  'category_senator',
+  'category_suit',
+  'category_abaya',
+  'category_bridal',
+  'category_gown',
+  'category_caps',
+  'tryOn',
+  'weddingMain',
+  'weddingSide',
+  'testimonials',
+  'academy',
+  'visit',
+  'gallery1',
+  'gallery2',
+  'gallery3',
+  'gallery4',
+  'gallery5',
+  'gallery6',
+]);
+/** Slots that are pure decoration (a background, or a tile whose link already says what it is): no description needed. */
+export const HOME_PHOTO_DECORATIVE = ['testimonials', 'gallery1', 'gallery2', 'gallery3', 'gallery4', 'gallery5', 'gallery6'];
+
 export const ANALYTICS_PERIODS = makeEnum(['7d', '30d', '90d', '12m']);
 export const ANALYTICS_PERIOD_LABELS = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '12m': 'Last 12 months' };
 

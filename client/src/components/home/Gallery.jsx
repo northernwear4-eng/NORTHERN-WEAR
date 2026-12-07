@@ -1,11 +1,14 @@
 import { Instagram } from 'lucide-react';
 import { Img } from '@/components/ui/Img';
 import { useSite } from '@/hooks/useSite';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import s from './Home.module.scss';
+
+const LOOKS = ['gallery1', 'gallery2', 'gallery3', 'gallery4', 'gallery5', 'gallery6'];
 
 export function Gallery() {
   const site = useSite();
+  const photo = useHomePhotos();
   return (
     <section className={s.gallery} aria-labelledby="gallery-title">
       <div className={s.sectionHead}>
@@ -17,10 +20,10 @@ export function Gallery() {
         </p>
       </div>
       <ul className={s.galleryRow}>
-        {photos.gallery.map((src, i) => (
-          <li key={src}>
+        {LOOKS.map((slot, i) => (
+          <li key={slot}>
             <a href={site.social.instagram} target="_blank" rel="noreferrer" className={s.galleryItem} aria-label={`Client look ${i + 1} on Instagram`}>
-              <Img src={src} alt="" ratio={4 / 5} sizes="(min-width: 1024px) 16vw, 45vw" position="50% 25%" />
+              <Img src={photo(slot).src} alt="" ratio={4 / 5} sizes="(min-width: 1024px) 16vw, 45vw" position="50% 25%" />
               <span className={s.galleryHover} aria-hidden="true">
                 <Instagram size={20} />
               </span>

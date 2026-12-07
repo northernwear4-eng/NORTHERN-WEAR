@@ -1,30 +1,27 @@
 import { ArrowRight } from 'lucide-react';
 import { Img } from '@/components/ui/Img';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import { Reveal } from './Reveal';
 import s from './Home.module.scss';
 
 const services = [
   {
-    img: photos.bespoke,
-    alt: 'A tailor in a white shirt working at a sewing machine',
+    slot: 'serviceBespoke',
     title: 'Hand-finished bespoke',
     meta: '4–6 weeks · two fittings',
     text: 'A paper pattern drafted for your body alone, then cut, basted and fitted on you before the final sewing. For babban riga, suits and bridal, this is the only way we work.',
     link: { label: 'About bespoke', to: '/collections' },
   },
   {
-    img: photos.measure,
-    alt: 'Hands drawing on a clothing pattern with chalk',
+    slot: 'serviceMeasure',
     title: 'Made to measure',
     meta: '10–14 days · from ₦45,000',
     text: 'Our proven patterns adjusted to your measurements. Ideal for kaftans, senators and shirts. Measure yourself with our guide or let us do it at the workshop.',
     link: { label: 'Start with a style', to: '/collections' },
   },
   {
-    img: photos.cutting,
-    alt: 'Tailoring scissors and a tape measure on white cloth',
+    slot: 'serviceGroup',
     title: 'Weddings & group orders',
     meta: 'From 5 to 50 garments',
     text: 'Matching looks for the groom’s friends or the family at Sallah, with one fitting day, one point of contact and everything delivered together, on time.',
@@ -33,6 +30,7 @@ const services = [
 ];
 
 export function Services() {
+  const photo = useHomePhotos();
   return (
     <section className={s.services} aria-labelledby="services-title">
       <h2 id="services-title" className="visually-hidden">
@@ -41,7 +39,7 @@ export function Services() {
       <div className={s.servicesGrid}>
         {services.map((sv, i) => (
           <Reveal key={sv.title} delay={i * 0.08} as="article" className={s.service}>
-            <Img src={sv.img} alt={sv.alt} ratio={4 / 5} sizes="(min-width: 768px) 33vw, 100vw" />
+            <Img src={photo(sv.slot).src} alt={photo(sv.slot).alt} ratio={4 / 5} sizes="(min-width: 768px) 33vw, 100vw" />
             <h3 className={s.serviceTitle}>{sv.title}</h3>
             <p className={s.serviceMeta}>{sv.meta}</p>
             <p className={s.serviceText}>{sv.text}</p>

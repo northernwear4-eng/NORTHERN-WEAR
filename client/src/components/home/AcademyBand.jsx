@@ -1,6 +1,6 @@
 import { Img } from '@/components/ui/Img';
 import { Button } from '@/components/ui/Button';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import { Reveal } from './Reveal';
 import s from './Home.module.scss';
 
@@ -11,10 +11,11 @@ const programmes = [
 ];
 
 export function AcademyBand() {
+  const art = useHomePhotos()('academy');
   return (
     <section className={s.academy} aria-labelledby="academy-title">
       <div className={s.academyArt}>
-        <Img src={photos.academy} alt="Students sewing at machines in the North Wear workshop" fill sizes="(min-width: 1024px) 55vw, 100vw" />
+        <Img src={art.src} alt={art.alt} fill sizes="(min-width: 1024px) 55vw, 100vw" />
       </div>
       <Reveal className={s.academyCopy}>
         <p className={s.eyebrowGold}>The North Wear Academy</p>

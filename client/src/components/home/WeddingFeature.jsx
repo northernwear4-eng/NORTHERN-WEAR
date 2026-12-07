@@ -1,16 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import { Img } from '@/components/ui/Img';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import { Reveal } from './Reveal';
 import s from './Home.module.scss';
 
 export function WeddingFeature() {
+  const photo = useHomePhotos();
+  const main = photo('weddingMain');
+  const side = photo('weddingSide');
   return (
     <section className={s.feature} aria-labelledby="wedding-title">
       <div className={s.featureImages}>
-        <Img src={photos.couple} alt="A couple in matching olive green Nigerian wedding attire" ratio={4 / 5} sizes="(min-width: 1024px) 28vw, 60vw" className={s.featureMain} position="50% 20%" />
-        <Img src={photos.womenswear} alt="A woman in a blue satin kaftan and headwrap" ratio={3 / 4} sizes="(min-width: 1024px) 18vw, 40vw" className={s.featureSide} position="50% 20%" />
+        <Img src={main.src} alt={main.alt} ratio={4 / 5} sizes="(min-width: 1024px) 28vw, 60vw" className={s.featureMain} position="50% 20%" />
+        <Img src={side.src} alt={side.alt} ratio={3 / 4} sizes="(min-width: 1024px) 18vw, 40vw" className={s.featureSide} position="50% 20%" />
       </div>
       <Reveal className={s.featureCopy}>
         <h2 id="wedding-title" className={s.caps}>

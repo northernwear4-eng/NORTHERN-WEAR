@@ -110,7 +110,7 @@ export const tryOnJobInput = z.object({
 export const tryOnFeedbackInput = z.object({ rating: z.union([z.literal(1), z.literal(-1)]) });
 export const tryOnUpdateInput = z.object({ savedToGallery: z.boolean() });
 export const uploadSignatureInput = z.object({ purpose: z.enum(['tryon']).default('tryon') });
-export const adminUploadInput = z.object({ folder: z.enum(['styles', 'fabrics', 'collections', 'tryon-assets', 'academy', 'journal']) });
+export const adminUploadInput = z.object({ folder: z.enum(['styles', 'fabrics', 'collections', 'tryon-assets', 'academy', 'journal', 'home']) });
 export const fabricListQuery = z.object({
   q: z.string().trim().max(80).optional(),
   material: z.string().optional(),

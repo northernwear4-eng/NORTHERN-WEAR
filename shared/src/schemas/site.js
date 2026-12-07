@@ -4,7 +4,7 @@
  * API give the same messages.
  */
 import { z } from 'zod';
-import { CONTACT_TOPICS, CONTACT_STATUS, FAQ_TOPICS, HOME_SECTIONS, ANALYTICS_PERIODS } from '../constants.js';
+import { CONTACT_TOPICS, CONTACT_STATUS, FAQ_TOPICS, HOME_SECTIONS, HOME_PHOTO_SLOTS, HOME_PHOTO_DECORATIVE, ANALYTICS_PERIODS } from '../constants.js';
 import { objectId, phone, email, paginationQuery } from './common.js';
 import { name } from './auth.js';
 
@@ -80,6 +80,18 @@ const heroPanel = z.object({
   ctaTo: linkTarget,
 });
 
+/** An uploaded photo: a secure link (Cloudinary, or any https image) or a file in our own media store. */
+const photoUrl = z
+  .string()
+  .trim()
+  .max(400)
+  .regex(/^(https:\/\/[^\s"'()<>\\]+|\/api\/v1\/media\/[\w\-/.]+)$/, 'Upload the photo again');
+const homePhoto = (slot) =>
+  z.object({
+    url: photoUrl,
+    alt: HOME_PHOTO_DECORATIVE.includes(slot) ? text(200).default('') : text(200).min(3, 'Describe the photo for people who can’t see it'),
+  });
+
 /** One schema per setting key: the admin Settings page and the API share them. */
 export const settingSchemas = {
   business: z.object({
@@ -132,6 +144,8 @@ export const settingSchemas = {
     hero: z.array(heroPanel).length(2),
     sections: z.object(Object.fromEntries(HOME_SECTIONS.values.map((k) => [k, z.boolean()]))),
   }),
+  // Only the slots an admin replaced are stored; a missing (or null) slot means "the original photo".
+  'home.photos': z.object(Object.fromEntries(HOME_PHOTO_SLOTS.values.map((k) => [k, homePhoto(k).nullish().transform((v) => v ?? undefined)]))),
 };
 export const SETTING_KEYS = Object.keys(settingSchemas);
 

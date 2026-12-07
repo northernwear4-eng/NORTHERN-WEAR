@@ -1,14 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { Img } from '@/components/ui/Img';
 import { SmartLink } from '@/components/layout/SmartLink';
-import { photos } from '@/config/photos';
 import { useSite } from '@/hooks/useSite';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import s from './Home.module.scss';
 
 const panels = [
   {
-    img: photos.heroRobe,
-    alt: 'A man in a green embroidered agbada and cap holding a carved staff',
+    slot: 'heroLeft',
     eyebrow: 'Bespoke, cut in Kano',
     title: 'Robes that fall the way they should',
     text: 'Kaftans, babban riga and suits, drafted from your own measurements and finished by hand.',
@@ -16,8 +15,7 @@ const panels = [
     position: '50% 25%',
   },
   {
-    img: photos.heroTryOn,
-    alt: 'A man in a tan patterned agbada standing on a residential street',
+    slot: 'heroRight',
     eyebrow: 'New · AI Try-On',
     title: 'See it on you first',
     text: 'Upload one full-length photo and try any style and fabric in seconds, before a single thread is cut.',
@@ -26,12 +24,15 @@ const panels = [
   },
 ];
 
-/** The wording comes from Admin → Content → Home page; the photographs stay as designed. */
+/** The wording and the photos both come from Admin → Content → Home page. */
 export function Hero() {
   const { home } = useSite();
+  const photo = useHomePhotos();
   const shown = panels.map((p, i) => {
     const w = home?.hero?.[i];
-    return w ? { ...p, eyebrow: w.eyebrow, title: w.title, text: w.text, cta: { label: w.ctaLabel, to: w.ctaTo } } : p;
+    const { src, alt } = photo(p.slot);
+    const panel = { ...p, img: src, alt };
+    return w ? { ...panel, eyebrow: w.eyebrow, title: w.title, text: w.text, cta: { label: w.ctaLabel, to: w.ctaTo } } : panel;
   });
   return (
     <section className={s.hero} aria-label="Introduction">

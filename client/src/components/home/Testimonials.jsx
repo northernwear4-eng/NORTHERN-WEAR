@@ -5,13 +5,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { contentApi, qk } from '@/lib/endpoints';
 import { Img } from '@/components/ui/Img';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { photos } from '@/config/photos';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import s from './Home.module.scss';
 
 export function Testimonials() {
   const { data, isLoading, isError } = useQuery({ queryKey: qk.testimonials, queryFn: contentApi.testimonials, staleTime: 5 * 60_000 });
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const backdrop = useHomePhotos()('testimonials');
   const items = data || [];
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export function Testimonials() {
 
   return (
     <section className={s.quoteSection} aria-labelledby="quote-title" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <Img src={photos.workshop} alt="" fill sizes="100vw" />
+      <Img src={backdrop.src} alt="" fill sizes="100vw" />
       <div className={s.quoteShade} aria-hidden="true" />
       <div className={s.quoteCard}>
         <h2 id="quote-title" className="visually-hidden">

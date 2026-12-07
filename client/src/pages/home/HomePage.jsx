@@ -1,8 +1,8 @@
 import { Seo } from '@/components/layout/Seo';
-import { photos } from '@/config/photos';
 import { imageUrl } from '@/lib/media';
 import { localBusinessLd } from '@/lib/seo';
 import { useSite } from '@/hooks/useSite';
+import { useHomePhotos } from '@/hooks/useHomePhotos';
 import { Hero } from '@/components/home/Hero';
 import { Intro } from '@/components/home/Intro';
 import { Services } from '@/components/home/Services';
@@ -31,12 +31,13 @@ const SECTIONS = [
 
 export default function HomePage() {
   const site = useSite();
+  const photo = useHomePhotos();
   const on = (key) => site.home?.sections?.[key] !== false;
   return (
     <>
       <Seo
         description="Bespoke kaftans, babban riga, senators, suits and bridal, cut to your measurements in Kano. Try any style on yourself with one photo."
-        image={imageUrl(photos.heroRobe, { w: 1200, h: 630 })}
+        image={imageUrl(photo('heroLeft').src, { w: 1200, h: 630 })}
         jsonLd={localBusinessLd(site)}
       />
       <Hero />

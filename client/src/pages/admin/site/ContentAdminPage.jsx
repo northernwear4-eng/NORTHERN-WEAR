@@ -8,6 +8,7 @@ import { adminSiteApi, qk } from '@/lib/endpoints';
 import { Seo } from '@/components/layout/Seo';
 import { Button, Checkbox, EmptyState, Input, Skeleton, Tabs, Textarea } from '@/components/ui';
 import { SettingCard, err, useSettings } from './shared';
+import { HomePhotos } from './HomePhotosAdmin';
 import a from '../admin.module.scss';
 import s from './site.module.scss';
 
@@ -74,9 +75,12 @@ function HomeContent() {
   if (isLoading) return <Skeleton height={520} radius={12} />;
   if (isError) return <EmptyState title="We couldn’t load the home page settings" action={<Button onClick={() => refetch()}>Try again</Button>} />;
   return (
-    <SettingCard settingKey="home" value={data.home} title="Home page" description="The wording on the home page. The photographs stay as designed." savedMessage="Saved: the home page is updated">
-      {() => <HomeFields />}
-    </SettingCard>
+    <div className={s.stack}>
+      <SettingCard settingKey="home" value={data.home} title="Home page" description="The wording on the home page. The photos are in the next card." savedMessage="Saved: the home page is updated">
+        {() => <HomeFields />}
+      </SettingCard>
+      <HomePhotos value={data['home.photos']} />
+    </div>
   );
 }
 

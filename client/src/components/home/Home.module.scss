@@ -724,6 +724,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
+  /* Phones: booking takes the full width; WhatsApp and Call share the row beneath it. */
+  @include down(sm) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+    > * {
+      justify-content: center;
+    }
+  }
 }
 .map {
   min-height: 320px;

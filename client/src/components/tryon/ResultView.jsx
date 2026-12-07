@@ -3,7 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { toast } from 'sonner';
-import { Bookmark, BookmarkCheck, Camera, Columns2, Download, Info, Palette, Share2, ShoppingBag, SlidersHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react';
+import {
+  Bookmark,
+  BookmarkCheck,
+  Camera,
+  Columns2,
+  Download,
+  Info,
+  Palette,
+  Share2,
+  ShoppingBag,
+  SlidersHorizontal,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react';
 import { assetUrl } from '@/lib/api';
 import { catalogueApi, tryOnApi, qk } from '@/lib/endpoints';
 import { formatNaira } from '@/lib/format';
@@ -47,7 +60,12 @@ export function ResultView({ onClose, variant }) {
   const [mode, setMode] = useState('slider');
   const [panel, setPanel] = useState(null); // 'fabric' | null
 
-  const { data: style } = useQuery({ queryKey: qk.style(job.style?.slug), queryFn: () => catalogueApi.style(job.style.slug), enabled: !!job.style?.slug, staleTime: 5 * 60_000 });
+  const { data: style } = useQuery({
+    queryKey: qk.style(job.style?.slug),
+    queryFn: () => catalogueApi.style(job.style.slug),
+    enabled: !!job.style?.slug,
+    staleTime: 5 * 60_000,
+  });
   const { data: others } = useTryOnStyles();
 
   const before = assetUrl(job.personImageUrl || photo?.url);
@@ -63,14 +81,20 @@ export function ResultView({ onClose, variant }) {
   const rate = useMutation({
     mutationFn: (rating) => tryOnApi.feedback(job.id, rating),
     onMutate: (rating) => refresh({ rating }),
-    onSuccess: (_d, rating) => toast.success(rating === 1 ? 'Thanks! Glad you like it.' : "Thanks for telling us. We'll use it to improve."),
+    onSuccess: (_d, rating) =>
+      toast.success(
+        rating === 1
+          ? 'Thanks! Glad you like it.'
+          : "Thanks for telling us. We'll use it to improve."
+      ),
     onError: (err) => toast.error(err.message),
   });
 
   const save = useMutation({
     mutationFn: () => tryOnApi.update(job.id, { savedToGallery: !job.savedToGallery }),
     onMutate: () => refresh({ savedToGallery: !job.savedToGallery }),
-    onSuccess: (j) => toast.success(j.savedToGallery ? 'Saved to your try-ons.' : 'Removed from your try-ons.'),
+    onSuccess: (j) =>
+      toast.success(j.savedToGallery ? 'Saved to your try-ons.' : 'Removed from your try-ons.'),
     onError: (err) => {
       refresh({ savedToGallery: job.savedToGallery });
       toast.error(err.message);
@@ -83,7 +107,9 @@ export function ResultView({ onClose, variant }) {
       refresh({ convertedToCart: true });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
       queryClient.removeQueries({ queryKey: ['me', 'checkout'] });
-      toast.success(`${job.style?.name || 'Your look'} is in your bag`, { description: 'Checkout is ready: your details are filled in.' });
+      toast.success(`${job.style?.name || 'Your look'} is in your bag`, {
+        description: 'Checkout is ready: your details are filled in.',
+      });
       onClose?.();
       navigate('/checkout');
     },
@@ -97,7 +123,8 @@ export function ResultView({ onClose, variant }) {
       if (navigator.canShare) {
         const res = await fetch(after, { credentials: 'include' });
         const file = new File([await res.blob()], fileName, { type: 'image/jpeg' });
-        if (navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: text, text });
+        if (navigator.canShare({ files: [file] }))
+          return await navigator.share({ files: [file], title: text, text });
       }
       if (navigator.share) return await navigator.share({ title: text, text, url: shareUrl });
       await navigator.clipboard.writeText(shareUrl);
@@ -112,6 +139,8 @@ export function ResultView({ onClose, variant }) {
     start.mutate({ styleId: st.id });
   };
 
+  // Preview mode (no AI provider configured): the result is a style board, so no slider or rating.
+  const preview = !!job.preview;
   const exact = new Set(style?.tryOn?.exactFabrics || []);
   const otherStyles = (others?.data || []).filter((st) => st.id !== job.style?.id).slice(0, 10);
 
@@ -119,7 +148,7 @@ export function ResultView({ onClose, variant }) {
     <div className={s.step}>
       <div className={s.resultHead}>
         <div>
-          <p className={s.eyebrow}>Your look</p>
+          <p className={s.eyebrow}>{preview ? 'Your style board' : 'Your look'}</p>
           <h3 className={s.stepTitle}>{job.style?.name}</h3>
           {job.fabric && (
             <p className={s.muted}>
@@ -127,9 +156,13 @@ export function ResultView({ onClose, variant }) {
             </p>
           )}
         </div>
-        {!isMobile && (
+        {!isMobile && !preview && (
           <div className={s.segmented} role="group" aria-label="Comparison view">
-            <button type="button" aria-pressed={mode === 'slider'} onClick={() => setMode('slider')}>
+            <button
+              type="button"
+              aria-pressed={mode === 'slider'}
+              onClick={() => setMode('slider')}
+            >
               <SlidersHorizontal size={15} aria-hidden="true" /> Slider
             </button>
             <button type="button" aria-pressed={mode === 'side'} onClick={() => setMode('side')}>
@@ -139,14 +172,27 @@ export function ResultView({ onClose, variant }) {
         )}
       </div>
 
-      {mode === 'side' && !isMobile ? (
+      {preview ? (
+        <PinchZoom enabled={isMobile}>
+          <figure className={s.board}>
+            <img
+              src={after}
+              alt={`Your photo beside the ${job.style?.name || 'style'}${job.fabric ? ` in ${job.fabric.name}` : ''}`}
+            />
+          </figure>
+        </PinchZoom>
+      ) : mode === 'side' && !isMobile ? (
         <div className={s.sideBySide}>
           <figure>
             <img src={before} alt="Your original photo" style={{ aspectRatio: String(ratio) }} />
             <figcaption>Before</figcaption>
           </figure>
           <figure>
-            <img src={after} alt="You wearing the garment (AI preview)" style={{ aspectRatio: String(ratio) }} />
+            <img
+              src={after}
+              alt="You wearing the garment (AI preview)"
+              style={{ aspectRatio: String(ratio) }}
+            />
             <figcaption>After</figcaption>
           </figure>
         </div>
@@ -155,7 +201,18 @@ export function ResultView({ onClose, variant }) {
           <CompareSlider before={before} after={after} ratio={ratio} />
         </PinchZoom>
       )}
-      {isMobile && <p className={s.hint}>Drag to compare · pinch to zoom</p>}
+      {isMobile && (
+        <p className={s.hint}>{preview ? 'Pinch to zoom' : 'Drag to compare · pinch to zoom'}</p>
+      )}
+      {preview && (
+        <p className={clsx(s.notice, s.previewNote)}>
+          <Info size={14} aria-hidden="true" />
+          <span>
+            AI fitting is switched off at the moment, so this shows your photo beside the style
+            rather than wearing it. Order it and we cut it to your own measurements.
+          </span>
+        </p>
+      )}
 
       {job.usedClosestFabric && (
         <p className={s.mutedSmall}>
@@ -163,44 +220,80 @@ export function ResultView({ onClose, variant }) {
         </p>
       )}
 
-      <div className={s.rateRow}>
-        <span className={s.muted}>Does this look right?</span>
-        <div className={s.rateBtns}>
-          <button type="button" className={clsx(s.rateBtn, job.rating === 1 && s.rateOn)} aria-pressed={job.rating === 1} aria-label="Looks good" onClick={() => rate.mutate(1)}>
-            <ThumbsUp size={17} />
-          </button>
-          <button type="button" className={clsx(s.rateBtn, job.rating === -1 && s.rateOn)} aria-pressed={job.rating === -1} aria-label="Doesn't look right" onClick={() => rate.mutate(-1)}>
-            <ThumbsDown size={17} />
-          </button>
+      {!preview && (
+        <div className={s.rateRow}>
+          <span className={s.muted}>Does this look right?</span>
+          <div className={s.rateBtns}>
+            <button
+              type="button"
+              className={clsx(s.rateBtn, job.rating === 1 && s.rateOn)}
+              aria-pressed={job.rating === 1}
+              aria-label="Looks good"
+              onClick={() => rate.mutate(1)}
+            >
+              <ThumbsUp size={17} />
+            </button>
+            <button
+              type="button"
+              className={clsx(s.rateBtn, job.rating === -1 && s.rateOn)}
+              aria-pressed={job.rating === -1}
+              aria-label="Doesn't look right"
+              onClick={() => rate.mutate(-1)}
+            >
+              <ThumbsDown size={17} />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <Button
         size="lg"
         fullWidth
         iconLeft={<ShoppingBag size={18} />}
         loading={order.isPending}
-        onClick={() => requireAuth(() => order.mutate(), { reason: 'Sign in to order this look. Your try-on comes with you.' })}
+        onClick={() =>
+          requireAuth(() => order.mutate(), {
+            reason: 'Sign in to order this look. Your try-on comes with you.',
+          })
+        }
       >
         Order this look{job.style?.basePrice ? ` · from ${formatNaira(job.style.basePrice)}` : ''}
       </Button>
 
       <div className={s.toolRow}>
-        <button type="button" className={clsx(s.tool, panel === 'fabric' && s.toolOn)} onClick={() => setPanel(panel === 'fabric' ? null : 'fabric')} aria-expanded={panel === 'fabric'}>
+        <button
+          type="button"
+          className={clsx(s.tool, panel === 'fabric' && s.toolOn)}
+          onClick={() => setPanel(panel === 'fabric' ? null : 'fabric')}
+          aria-expanded={panel === 'fabric'}
+        >
           <Palette size={18} aria-hidden="true" /> Fabric
         </button>
         <button
           type="button"
           className={s.tool}
-          onClick={() => downloadImage(after, fileName).catch(() => toast.error('Download failed. Please try again.'))}
+          onClick={() =>
+            downloadImage(after, fileName).catch(() =>
+              toast.error('Download failed. Please try again.')
+            )
+          }
         >
           <Download size={18} aria-hidden="true" /> Download
         </button>
         <button type="button" className={s.tool} onClick={share}>
           <Share2 size={18} aria-hidden="true" /> Share
         </button>
-        <button type="button" className={s.tool} onClick={() => save.mutate()} aria-pressed={job.savedToGallery}>
-          {job.savedToGallery ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}
+        <button
+          type="button"
+          className={s.tool}
+          onClick={() => save.mutate()}
+          aria-pressed={job.savedToGallery}
+        >
+          {job.savedToGallery ? (
+            <BookmarkCheck size={18} aria-hidden="true" />
+          ) : (
+            <Bookmark size={18} aria-hidden="true" />
+          )}
           {job.savedToGallery ? 'Saved' : 'Save'}
         </button>
       </div>
@@ -218,7 +311,11 @@ export function ResultView({ onClose, variant }) {
                 disabled={start.isPending}
                 onClick={() => {
                   setGarment({ styleSlug: style.slug, fabricId: String(f._id) });
-                  start.mutate({ styleId: style.id, fabricId: String(f._id), selections: job.selections });
+                  start.mutate({
+                    styleId: style.id,
+                    fabricId: String(f._id),
+                    selections: job.selections,
+                  });
                 }}
               >
                 <FabricSwatch fabric={f} size={40} selected={String(f._id) === job.fabric?.id} />
@@ -238,7 +335,12 @@ export function ResultView({ onClose, variant }) {
           <ul className={s.carousel}>
             {otherStyles.map((st) => (
               <li key={st.id}>
-                <button type="button" className={s.carouselItem} onClick={() => tryStyle(st)} disabled={start.isPending}>
+                <button
+                  type="button"
+                  className={s.carouselItem}
+                  onClick={() => tryStyle(st)}
+                  disabled={start.isPending}
+                >
                   <Img src={st.images[0]?.url} alt="" ratio={4 / 5} sizes="112px" />
                   <span>{st.name}</span>
                 </button>
@@ -249,7 +351,12 @@ export function ResultView({ onClose, variant }) {
       )}
 
       <div className={s.resultFoot}>
-        <Button variant="link" size="sm" iconLeft={<Camera size={15} />} onClick={() => newLook('photo')}>
+        <Button
+          variant="link"
+          size="sm"
+          iconLeft={<Camera size={15} />}
+          onClick={() => newLook('photo')}
+        >
           New photo
         </Button>
         {variant === 'sheet' && style && (
@@ -259,7 +366,11 @@ export function ResultView({ onClose, variant }) {
         )}
       </div>
       <p className={s.disclaimer}>
-        This is an AI preview to help you choose. Your garment is cut to your own measurements, so the real fit, drape and colour will be truer than any picture.
+        {preview
+          ? 'This board is a guide to help you choose.'
+          : 'This is an AI preview to help you choose.'}{' '}
+        Your garment is cut to your own measurements, so the real fit, drape and colour will be
+        truer than any picture.
       </p>
     </div>
   );

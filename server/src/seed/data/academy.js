@@ -96,7 +96,47 @@ export const programmes = [
     ],
     cohorts: [{ name: 'April 2027 Diploma', start: '2027-04-05', schedule: [{ day: 1, start: '10:00', end: '14:00' }, { day: 4, start: '10:00', end: '14:00' }], capacity: 10, enrolledCount: 4 }],
   },
+  {
+    // The traditional way into the trade: the apprentice pays a fee and learns at a master's bench.
+    // The /careers/apprenticeship page reads this programme (by its slug) for the fee and next intake.
+    title: 'Workshop Apprenticeship',
+    level: 'beginner',
+    durationWeeks: 52,
+    mode: 'in_person',
+    fee: 300000,
+    instalmentPlan: { allowed: true, parts: 4 },
+    summary: 'A year at the bench beside our master tailors, learning the trade the way it has always been learnt in Kano: on real garments, one step at a time.',
+    outcomes: [
+      'Finish, press and hand-sew to the standard our clients pay for',
+      'Measure clients and write up fittings and alterations',
+      'Sew kaftans and wando from cut pieces without supervision',
+      'Cut and sew a complete kaftan set to a client’s measurements',
+    ],
+    curriculum: [
+      { week: 1, title: 'Finishing and pressing', topics: ['Hand stitches and buttonholes', 'Hems and edge finishes', 'Pressing like a tailor'] },
+      { week: 14, title: 'At the fittings', topics: ['Taking measurements with a client', 'Pinning and marking alterations', 'Writing up a fitting card'] },
+      { week: 27, title: 'Sewing under supervision', topics: ['Kaftan construction from cut pieces', 'Wando and drawstrings', 'Checks at every stage'] },
+      { week: 40, title: 'Cutting your own', topics: ['Laying out and cutting a kaftan', 'Sewing a full set for a client', 'Your final piece'] },
+    ],
+    kitIncluded: ['Your own scissors, tape and chalk to keep', 'Thread, needles and practice fabric all year', 'A machine at the bench every working day'],
+    coverImage: img('photo-1788033955883-e7e938162658', 'An apprentice embroidering under a lamp at the bench'),
+    certificateRules: { minAttendancePct: 85, mustPassAllPracticals: true, passMarkPct: 60, finalProject: true },
+    faqs: [
+      { q: 'Why do apprentices pay?', a: 'It is how the trade has always been taught: you pay for a master tailor’s time, a bench and a machine, and every yard of fabric you practise on. You leave with a skill you can earn from for life.' },
+      { q: 'Can I pay in parts?', a: 'Yes. Four parts across the year: one to secure your place, then one at the start of each new quarter.' },
+      { q: 'Do I need experience?', a: 'Basic machine sewing is enough. If you have never sewn, start with Foundations of Tailoring; graduates go straight into the apprenticeship.' },
+      { q: 'What happens at the end?', a: 'You receive a North Wear certificate employers can verify online. Our best apprentices are offered paid work on our bench.' },
+      { q: 'What are the hours?', a: 'Monday to Saturday, 8am to 4pm, with Fridays closing for Jumu’ah. Sunday is always off.' },
+    ],
+    cohorts: [
+      { name: 'January 2027 intake', start: '2027-01-18', schedule: [1, 2, 3, 4, 6].map((day) => ({ day, start: '08:00', end: '16:00' })), capacity: 8, enrolledCount: 5 },
+      { name: 'July 2027 intake', start: '2027-07-05', schedule: [1, 2, 3, 4, 6].map((day) => ({ day, start: '08:00', end: '16:00' })), capacity: 8, enrolledCount: 1 },
+    ],
+  },
 ];
+
+/** The apprenticeship programme's slug (autoSlug of its title); the apprenticeship page links to it. */
+export const APPRENTICESHIP_SLUG = 'workshop-apprenticeship';
 
 /*
  * Public sample clips stand in for lesson videos in development. Replace them

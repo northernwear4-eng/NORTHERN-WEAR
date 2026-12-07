@@ -83,8 +83,10 @@
   background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   border: 1px solid var(--color-line);
   backdrop-filter: blur(6px);
+  white-space: nowrap; /* "Your design" stays on one line, even on a 320px phone */
   button {
     @include reset-button;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;

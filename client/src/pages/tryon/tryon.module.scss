@@ -1,6 +1,7 @@
 .page {
   @include container;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-6);
   padding-top: var(--s-6);
   padding-bottom: var(--s-9);

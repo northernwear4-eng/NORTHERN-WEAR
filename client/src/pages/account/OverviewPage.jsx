@@ -1,8 +1,8 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowRight, GraduationCap, MailWarning, Package, Ruler, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { authApi } from '@/lib/endpoints';
+import { authApi, ordersApi, qk } from '@/lib/endpoints';
 import { formatDate } from '@/lib/format';
 import { Seo } from '@/components/layout/Seo';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
@@ -38,8 +38,26 @@ const shortcuts = [
   { to: '/account/learning', icon: GraduationCap, title: 'Learning', text: 'Enrol in an academy programme and your lessons and grades live here.', cta: 'See programmes', ctaTo: '/academy' },
 ];
 
+/** The Orders shortcut speaks to what's actually on the bench (same query as the Orders tab, so it's shared). */
+function useOrdersShortcut() {
+  const params = { status: 'active', limit: 30 };
+  const { data } = useQuery({ queryKey: qk.orders(params), queryFn: () => ordersApi.list(params) });
+  const active = data?.data || [];
+  if (!active.length) return shortcuts[0];
+  const [latest] = active;
+  const what = latest.items?.[0];
+  return {
+    ...shortcuts[0],
+    text: `${active.length === 1 ? 'One garment is' : `${active.length} garments are`} on the bench. Latest: ${latest.orderNo}${what ? `, ${what}` : ''}.`,
+    cta: active.length === 1 ? 'Follow your order' : 'Follow your orders',
+    ctaTo: '/account/orders',
+  };
+}
+
 export default function OverviewPage() {
   const { user } = useAuth();
+  const ordersCard = useOrdersShortcut();
+  const cards = [ordersCard, ...shortcuts.slice(1)];
   return (
     <div className={s.stack}>
       <Seo title="My account" noindex />
@@ -70,7 +88,7 @@ export default function OverviewPage() {
       </Card>
 
       <div className={s.grid}>
-        {shortcuts.map(({ to, icon: Icon, title, text, cta, ctaTo }) => (
+        {cards.map(({ to, icon: Icon, title, text, cta, ctaTo }) => (
           <Card key={to} className={s.shortcut}>
             <span className={s.shortcutIcon} aria-hidden="true">
               <Icon size={20} />

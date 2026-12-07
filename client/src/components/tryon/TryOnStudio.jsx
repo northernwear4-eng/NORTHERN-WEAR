@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Info, Sparkles } from 'lucide-react';
 import { tryOnApi, qk } from '@/lib/endpoints';
 import { useAuth } from '@/hooks/useAuth';
 import { useTryOn } from '@/stores/tryOnStore';
@@ -35,15 +35,33 @@ function useView() {
   return step === 'garment' ? 'garment' : 'photo';
 }
 
-function QuotaLine() {
+function useQuota() {
   const { user } = useAuth();
-  const { data } = useQuery({ queryKey: [...qk.tryOnQuota, user?.id || 'guest'], queryFn: tryOnApi.quota, staleTime: 30_000 });
+  return useQuery({ queryKey: [...qk.tryOnQuota, user?.id || 'guest'], queryFn: tryOnApi.quota, staleTime: 30_000 });
+}
+
+function QuotaLine() {
+  const { data } = useQuota();
   if (!data) return null;
   const left = data.remaining;
   return (
     <p className={s.quota} aria-live="polite">
       {left > 0 ? `${left} try-on${left === 1 ? '' : 's'} left${data.credits ? '' : ' today'}` : 'No try-ons left today'}
       {left > 0 && data.credits > 0 && <> · {data.credits} bought</>}
+    </p>
+  );
+}
+
+/** Said before the upload, not after: without an AI key the studio makes style boards. */
+function PreviewModeNote() {
+  const { data } = useQuota();
+  if (data?.mode !== 'preview') return null;
+  return (
+    <p className={s.notice}>
+      <Info size={15} aria-hidden="true" />
+      <span>
+        <strong>Preview mode.</strong> AI fitting is switched off at the moment, so you’ll see your photo beside each style and fabric on a style board.
+      </span>
     </p>
   );
 }
@@ -83,6 +101,7 @@ export default function TryOnStudio({ variant = 'page', onClose }) {
         }}
         className={s.stepper}
       />
+      {(view === 'photo' || view === 'garment') && <PreviewModeNote />}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={view}

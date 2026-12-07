@@ -94,7 +94,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className={s.col}>
+          <div className={`${s.col} ${s.visitCol}`}>
             <h3 className={s.colTitle}>Visit</h3>
             <address className={s.address}>
               {site.address.map((line) => (

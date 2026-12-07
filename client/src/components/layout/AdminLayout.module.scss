@@ -151,6 +151,21 @@
 }
 /* On a phone the bar can't fit a usable search box beside five icons. While the box is
    in use it takes the bar; the icons come back as soon as you leave it. */
+/* Top-bar extras that move into the navigation drawer on phones. */
+.wideOnly {
+  @include down(sm) {
+    display: none !important;
+  }
+}
+.drawerFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+}
 .topbar:has([role='search']:focus-within) .actions {
   @include down(md) {
     display: none;

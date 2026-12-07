@@ -589,3 +589,33 @@
     border: 0;
   }
 }
+
+/* Try-on mode note (Settings → Try-on) */
+.modeNote {
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius-card);
+  background: var(--color-gold-soft);
+  color: var(--color-ink);
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-gold-ink);
+  }
+  &[data-mode='ai'] {
+    background: var(--color-bg-alt);
+    svg {
+      color: var(--color-accent-ink);
+    }
+  }
+}
+.modeTitle {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.modeText {
+  font-size: var(--fs-14);
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}

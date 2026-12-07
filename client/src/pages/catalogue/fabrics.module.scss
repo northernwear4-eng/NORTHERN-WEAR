@@ -90,25 +90,51 @@
 .colours {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--s-2);
   margin: var(--s-4) 0 var(--s-5);
+  /* Phones: one row you swipe through, edge to edge, instead of three ragged lines. */
+  @include down(sm) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter, 16px) * -1);
+    padding: 2px var(--gutter, 16px);
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 .colour {
   @include reset-button;
-  min-height: 36px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
   font-size: var(--fs-14);
-  color: var(--color-muted);
-  border-bottom: 1px solid transparent;
+  color: var(--color-ink-soft);
+  background: var(--color-surface);
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
   @include hover {
-    color: var(--color-ink);
+    border-color: var(--color-ink);
   }
   &:focus-visible {
     @include focus-ring;
   }
 }
+.colourDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
 .colourOn {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
+  color: var(--color-bg);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
   font-weight: 600;
 }
 .grid {

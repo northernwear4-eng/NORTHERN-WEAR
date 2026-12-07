@@ -49,6 +49,19 @@
   flex-wrap: wrap;
   gap: var(--s-3);
   margin-top: var(--s-5);
+  // Phones: full-width, stacked buttons; long labels wrap instead of running off the screen.
+  @include down(sm) {
+    flex-direction: column;
+    align-items: stretch;
+    > * {
+      white-space: normal;
+      text-align: center;
+      height: auto;
+      min-height: 48px;
+      padding-block: 10px;
+      line-height: 1.35;
+    }
+  }
 }
 .heroArt {
   border-radius: var(--radius-card);
@@ -619,6 +632,28 @@
 .when {
   @include eyebrow;
   color: var(--color-gold-ink);
+}
+.covers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-6);
+  }
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    line-height: 1.5;
+  }
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-accent-ink);
+  }
 }
 .facts2 {
   margin: 0;

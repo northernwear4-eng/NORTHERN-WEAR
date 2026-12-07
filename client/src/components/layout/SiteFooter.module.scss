@@ -123,9 +123,23 @@
   font-size: var(--fs-14);
   opacity: 0.85;
 }
+/* Phones and tablets: the address and hours get the full width, so "Monday – Thursday 9:00 – 18:00"
+   reads on one line instead of folding into a narrow half column. */
+.visitCol {
+  grid-column: 1 / -1;
+  @include up(lg) {
+    grid-column: auto;
+  }
+  .hours {
+    max-width: 340px;
+  }
+}
 .hours {
   margin: var(--s-4) 0 0;
   font-size: var(--fs-12);
+  dd {
+    white-space: nowrap;
+  }
   div {
     display: flex;
     justify-content: space-between;

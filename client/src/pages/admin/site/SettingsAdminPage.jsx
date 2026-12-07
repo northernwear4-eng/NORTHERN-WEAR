@@ -1,9 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useController, useFieldArray, useFormContext } from 'react-hook-form';
-import { Plus, Trash2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Info, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { WEEKDAYS } from '@northwear/shared/constants';
 import { formatNaira } from '@/lib/format';
+import { tryOnApi } from '@/lib/endpoints';
 import { Seo } from '@/components/layout/Seo';
 import { Button, Checkbox, EmptyState, IconButton, Input, Skeleton, Tabs } from '@/components/ui';
 import { SettingCard, err, useSettings } from './shared';
@@ -93,6 +95,26 @@ function HoursEditor() {
   );
 }
 
+/* ── Try-on mode: AI fitting needs a FASHN key on the server ── */
+function TryOnMode() {
+  const { data } = useQuery({ queryKey: ['tryon', 'mode'], queryFn: tryOnApi.quota, staleTime: 60_000 });
+  if (!data?.mode) return null;
+  const ai = data.mode === 'ai';
+  return (
+    <div className={s.modeNote} data-mode={data.mode} role="status">
+      {ai ? <Sparkles size={18} aria-hidden="true" /> : <Info size={18} aria-hidden="true" />}
+      <div>
+        <p className={s.modeTitle}>{ai ? 'AI fitting is on' : 'AI fitting is off: customers get a style board'}</p>
+        <p className={s.modeText}>
+          {ai
+            ? 'Customers see themselves wearing the garment. Each try-on uses one credit on your FASHN account.'
+            : 'Without an AI key, the studio shows the customer’s photo beside the style and fabric, clearly labelled as a preview. To dress them in the garment, add FASHN_API_KEY (from fashn.ai) to the API server’s environment and redeploy.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* ── Try-on credit packs ── */
 function PacksEditor() {
   const { register, control, formState, watch } = useFormContext();
@@ -145,6 +167,7 @@ function Panel({ tab, data }) {
     case 'tryon':
       return (
         <div className={s.stack}>
+          <TryOnMode />
           <SettingCard settingKey="tryon.quota" value={data['tryon.quota']} title="Daily free try-ons" description="Resets at midnight, Kano time. Failed try-ons don’t count.">
             {({ register, formState }) => (
               <div className={s.grid2}>

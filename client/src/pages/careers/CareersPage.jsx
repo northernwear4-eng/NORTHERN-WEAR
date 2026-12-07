@@ -47,7 +47,7 @@ export default function CareersPage() {
 
   return (
     <div className={s.page}>
-      <Seo title="Careers" description="Work at North Wear in Kano: master tailors, embroiderers, stylists and paid apprenticeships. Apply with photos of your work." image={photos.careers} />
+      <Seo title="Careers" description="Work at North Wear in Kano: master tailors, embroiderers and stylists. Apply with photos of your work." image={photos.careers} />
 
       <section className={s.hero}>
         <div className={s.heroCopy}>
@@ -171,11 +171,11 @@ export default function CareersPage() {
           <div>
             <p className={s.bandEyebrow}>Apprenticeships</p>
             <h2 id="apprentice-title" className={s.bandTitle}>
-              A paid year at the bench
+              Learn the trade at our bench
             </h2>
             <p className={s.bandText}>
-              Twelve months alongside our master tailors, with a monthly stipend. You start on pressing and buttonholes and finish cutting your own kaftans.
-              North Wear Academy graduates are fast-tracked.
+              Not ready for a role yet? Our apprentices pay a fee to spend twelve months beside our master tailors, starting on pressing and buttonholes and
+              finishing by cutting their own kaftans. Pay in parts; Academy graduates go straight in.
             </p>
             <Button to="/careers/apprenticeship" variant="light" iconRight={<ArrowRight size={16} />}>
               How the apprenticeship works

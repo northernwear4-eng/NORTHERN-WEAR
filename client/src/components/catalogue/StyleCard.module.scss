@@ -49,6 +49,14 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  /* Phones: the top edge belongs to the try-on and save buttons, so the flag sits at the bottom. */
+  @include down(sm) {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
 }
 .body {
   display: grid;
@@ -152,4 +160,27 @@
   width: 40px !important;
   height: 40px !important;
   order: 9;
+}
+
+/* Phones: two cards side by side leave ~150px per photo. Quick view is a desktop shortcut
+   (tapping the card opens the full page), and the remaining buttons get a touch smaller. */
+@include down(sm) {
+  .overlay {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    gap: 6px;
+  }
+  .iconBtn {
+    display: none;
+  }
+  .tryBtn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+  .heart {
+    width: 36px !important;
+    height: 36px !important;
+  }
 }

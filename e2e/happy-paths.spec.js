@@ -65,7 +65,7 @@ test('enrol on a programme and pay the fee', async ({ page }) => {
 
 test('apply for a job with a portfolio', async ({ page }) => {
   await signIn(page, 'zainab@northwear.test');
-  await page.goto('/careers/apply/apprentice-tailor-2027-intake');
+  await page.goto('/careers/apply/client-stylist');
 
   // A half-finished application is kept between visits; start from the first step either way.
   const firstStep = page.getByRole('navigation', { name: 'Progress' }).getByRole('button').first();

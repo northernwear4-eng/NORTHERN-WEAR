@@ -14,6 +14,24 @@ import { FabricSwatch } from '@/components/tryon/FabricSwatch';
 import s from './fabrics.module.scss';
 
 const cap = (v) => v.charAt(0).toUpperCase() + v.slice(1);
+/** A dot beside each colour filter, so you can scan the row by eye. */
+const COLOUR_DOTS = {
+  beige: '#d9c7a7',
+  black: '#1c1c1c',
+  blue: '#3b5f9e',
+  brown: '#6b4a32',
+  gold: '#c9a54e',
+  green: '#2f6b47',
+  grey: '#8c8c8c',
+  orange: '#d97a2b',
+  pink: '#e3a7b4',
+  red: '#a8323a',
+  white: '#ffffff',
+  purple: '#6b4a8c',
+  yellow: '#e6c84a',
+  cream: '#f1e6cf',
+  navy: '#1f2a4d',
+};
 
 export default function FabricsPage() {
   const [params, setParams] = useSearchParams();
@@ -74,6 +92,7 @@ export default function FabricsPage() {
           <div className={s.colours} role="group" aria-label="Colour">
             {facets.colours.map((c) => (
               <button key={c} type="button" className={clsx(s.colour, colour === c && s.colourOn)} aria-pressed={colour === c} onClick={() => set('colour', colour === c ? '' : c)}>
+                <span className={s.colourDot} style={{ background: COLOUR_DOTS[c] || 'var(--color-line-strong)' }} aria-hidden="true" />
                 {cap(c)}
               </button>
             ))}

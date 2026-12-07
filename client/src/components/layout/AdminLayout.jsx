@@ -121,6 +121,13 @@ export function AdminLayout() {
 
       <Drawer open={mobileOpen} onClose={() => setMobileOpen(false)} side="left" width={300} title={<Logo compact />}>
         <SidebarNav collapsed={false} hasRole={hasRole} onNavigate={() => setMobileOpen(false)} />
+        {/* On phones these live here rather than in the top bar, which keeps its room for search. */}
+        <div className={s.drawerFoot}>
+          <PrefetchLink to="/" className={s.viewSite} onClick={() => setMobileOpen(false)}>
+            <ExternalLink size={16} aria-hidden="true" /> <span>View site</span>
+          </PrefetchLink>
+          <ThemeToggle />
+        </div>
       </Drawer>
 
       <div className={s.main}>
@@ -130,9 +137,9 @@ export function AdminLayout() {
           </IconButton>
           <GlobalSearch />
           <div className={s.actions}>
-            <ThemeToggle />
+            <ThemeToggle className={s.wideOnly} />
             <NotificationsBell />
-            <PrefetchLink to="/" className={s.viewSite} title="View site">
+            <PrefetchLink to="/" className={`${s.viewSite} ${s.wideOnly}`} title="View site">
               <ExternalLink size={16} aria-hidden="true" /> <span>View site</span>
             </PrefetchLink>
             <button type="button" className={s.me} onClick={logout} title="Sign out">

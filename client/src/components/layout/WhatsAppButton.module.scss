@@ -13,9 +13,21 @@
   color: #fff;
   text-decoration: none;
   box-shadow: var(--shadow-2);
-  transition: transform var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), visibility var(--dur-base);
   @include hover {
     transform: translateY(-2px);
+  }
+  /* Phones: a little smaller, out of the way on the first screen and at the footer. */
+  @include down(md) {
+    height: 48px;
+    padding: 0 13px;
+    &:not([data-scrolled]),
+    &[data-at-footer] {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      pointer-events: none;
+    }
   }
 }
 .label {

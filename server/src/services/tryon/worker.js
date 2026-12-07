@@ -8,7 +8,7 @@
 import { TRYON_ERRORS } from '@northwear/shared/constants';
 import env from '../../config/env.js';
 import logger from '../../config/logger.js';
-import { TryOnJob, User } from '../../models/index.js';
+import { Fabric, Style, TryOnJob, User } from '../../models/index.js';
 import { storage, localStorage, isLocalUrl } from '../storage/index.js';
 import { emitJobUpdate, hasWatchers } from '../events.js';
 import { sendEmail } from '../email/mailer.js';
@@ -48,6 +48,14 @@ async function garmentInput(url) {
   if (!isLocalUrl(url)) return url;
   const key = url.replace(/^\/api\/v1\/media\//, '').replace(/\.jpg(\?.*)?$/, '');
   return localStorage.providerInput(key, { private: false });
+}
+
+async function garmentLabel(garment) {
+  const [style, fabric] = await Promise.all([
+    Style.findById(garment.style, 'name').lean(),
+    garment.fabric ? Fabric.findById(garment.fabric, 'name hex').lean() : null,
+  ]);
+  return { styleName: style?.name, fabricName: fabric?.name, fabricHex: fabric?.hex };
 }
 
 async function attempt(provider, job, inputs) {
@@ -95,6 +103,8 @@ export async function runTryOnJob(jobId) {
       personKey: job.personImage.publicId,
       garment: await garmentInput(job.garment.garmentImageUrl),
       category: job.garment.category,
+      // Names for the preview board (an AI provider ignores them).
+      label: await garmentLabel(job.garment),
     };
 
     let outcome;

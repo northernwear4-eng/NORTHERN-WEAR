@@ -85,6 +85,9 @@ if (env.NODE_ENV === 'test') {
 env.cloudinaryEnabled = !!(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
 env.tryOnProvider = env.TRYON_PROVIDER || (env.FASHN_API_KEY ? 'fashn' : 'mock');
 env.FILE_SIGNING_SECRET = env.FILE_SIGNING_SECRET || crypto.createHash('sha256').update(`files:${env.JWT_ACCESS_SECRET}`).digest('hex');
+if (isProd && env.tryOnProvider === 'mock') {
+  console.warn('⚠️  FASHN_API_KEY is not set: the Try-On Studio shows a side-by-side style board instead of an AI fitting. Add the key to switch AI try-on on.');
+}
 if (env.TRYON_MOCK_DELAY_MS === undefined) env.TRYON_MOCK_DELAY_MS = env.NODE_ENV === 'test' ? 0 : 4500;
 if (isProd && !env.cloudinaryEnabled) console.warn('⚠️  Cloudinary is not configured: uploads go to local disk, which is lost on most hosts when they redeploy.');
 env.isTest = env.NODE_ENV === 'test';

@@ -40,16 +40,21 @@
     text-align: left;
   }
 }
-.book {
+/* Scoped under .secondary so it outranks the plain-link reset above: on its own, that reset
+   cleared the green fill and left white text on a white drawer. */
+.secondary .book {
   justify-content: center;
   margin-bottom: var(--s-3);
   border-radius: var(--radius-input);
   background: var(--color-accent);
-  color: var(--color-on-accent) !important;
+  color: var(--color-on-accent);
   font-weight: 600;
-  font-size: 0.8125rem !important;
+  font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
 }
 .footer {
   margin-top: auto;

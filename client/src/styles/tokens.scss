@@ -55,8 +55,10 @@
   --s-5: 24px;
   --s-6: 32px;
   --s-7: 48px;
-  --s-8: 64px;
-  --s-9: 96px;
+  /* The two section-sized steps breathe with the screen: full size from ~940px wide,
+     about two-thirds on a phone, so pages don't turn into long scrolls of empty space. */
+  --s-8: clamp(44px, 3.5vw + 31px, 64px);
+  --s-9: clamp(60px, 6vw + 40px, 96px);
 
   /* Shape */
   --radius-input: 6px;

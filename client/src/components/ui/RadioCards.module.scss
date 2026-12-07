@@ -18,6 +18,11 @@
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   }
 }
+.wordy {
+  @include down(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .card {
   position: relative;
   display: flex;

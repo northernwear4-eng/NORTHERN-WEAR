@@ -54,7 +54,8 @@ async function ownsPhoto(req, publicId) {
 /* ───────────────────────── Quota & upload ───────────────────────── */
 
 export async function quota(req, res) {
-  return ok(res, await getQuota(quotaArgs(req)));
+  // `mode` lets the studio say up front whether results are AI-fitted or a preview board.
+  return ok(res, { ...(await getQuota(quotaArgs(req))), mode: activeProvider().name === 'mock' ? 'preview' : 'ai' });
 }
 
 /* ── Credit packs: extra try-ons once the daily allowance is used ── */

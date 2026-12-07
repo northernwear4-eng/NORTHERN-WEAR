@@ -43,8 +43,11 @@
   align-items: center;
   height: var(--header-h);
   gap: var(--s-4);
+  /* Phones and tablets: menu on the left, logo in the middle, account and bag on the right.
+     The side columns share the leftover space, so the logo stays centred on the screen. */
   @include down(lg) {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--s-2);
   }
 }
 .left {
@@ -52,9 +55,15 @@
   align-items: center;
   gap: var(--s-1);
   min-width: 0;
+  /* Below desktop the menu button and the logo become their own grid cells (see .inner). */
+  @include down(lg) {
+    display: contents;
+  }
 }
 .menuBtn {
+  flex: none; /* never squeezed, whatever the logo needs */
   margin-left: -10px;
+  justify-self: start;
   @include up(lg) {
     display: none !important;
   }
@@ -64,13 +73,19 @@
   text-decoration: none;
   color: inherit;
   border-radius: 4px;
+  min-width: 0;
   @include down(lg) {
     justify-self: center;
-  }
-  @include down(sm) {
+    /* The "Bespoke · Arewa" line is too small to read at phone size; the name carries the brand. */
     :global(svg) + span > span:last-child {
       display: none;
     }
+  }
+  @include down(sm) {
+    /* Smaller mark and tighter tracking so menu, logo, account and bag fit on a 320 px screen. */
+    --logo-name-size: 0.98rem;
+    --logo-name-tracking: 0.2em;
+    --logo-mark-size: 28px;
   }
 }
 .nav {
@@ -123,6 +138,10 @@
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
+  min-width: 0;
+  @include down(lg) {
+    margin-right: -10px; /* line the bag icon's glyph up with the page edge, like the menu icon */
+  }
 }
 .cart {
   position: relative;

@@ -1,6 +1,8 @@
 /* ───────── Shell ───────── */
 .studio {
   display: grid;
+  /* minmax(0, …): wide children (the style carousel) scroll inside the card instead of stretching it past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
 }
 .studioTop {
@@ -25,6 +27,7 @@
 }
 .step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
 }
 .stepHead {
@@ -542,6 +545,24 @@
     color: var(--color-muted);
     text-align: center;
   }
+}
+/* Preview mode: the style board is shown whole, no slider. */
+.board {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-card);
+    background: var(--color-bg-alt);
+  }
+}
+.previewNote {
+  font-size: var(--fs-12);
 }
 .zoom {
   position: relative;

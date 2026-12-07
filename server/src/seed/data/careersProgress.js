@@ -55,7 +55,7 @@ export async function seedCareersProgress({ M, users, password, staffDocs }) {
   const sadiq = await M.User.findOne({ email: 'sadiq.aliyu@example.com' });
   if (sadiq) people.sadiq = sadiq;
 
-  const jobs = Object.fromEntries((await M.Job.find({}).lean()).map((j) => [j.type === 'apprenticeship' ? 'apprentice' : j.department === 'Embroidery' ? 'embroiderer' : j.department === 'Front of House' ? 'stylist' : 'master', j]));
+  const jobs = Object.fromEntries((await M.Job.find({}).lean()).map((j) => [j.department === 'Embroidery' ? 'embroiderer' : j.department === 'Front of House' ? 'stylist' : 'master', j]));
   const certs = Object.fromEntries((await M.Certificate.find({}).lean()).map((c) => [c.certNo, c]));
   const admin = users.admin._id;
 
@@ -72,22 +72,23 @@ export async function seedCareersProgress({ M, users, password, staffDocs }) {
       note: 'Nine years at the bench in Kaduna, mostly kaftans and senator suits. I want to move to Kano and work on grand robes. Happy to do a practical test.',
       path: ['shortlisted', 'practical_test', 'interview'], notes: ['Good test piece; a little slow on the collar.'], interview: true,
     },
+    // Apprentices enrol (and pay) through the Academy, so graduates here are applying for paid work.
     {
-      who: 'amina', job: 'apprentice', status: 'shortlisted', days: 4, years: 1, rating: 4, location: 'Kano',
-      skills: ['Machine sewing', 'Finishing', 'Pressing'], certNo: 'NWA-2026-0001',
-      note: 'I finished Foundations of Tailoring with a Distinction and I am in the Masterclass now. I want to learn at the bench full time and one day cut my own robes.',
+      who: 'amina', job: 'embroiderer', status: 'shortlisted', days: 4, years: 1, rating: 4, location: 'Kano',
+      skills: ['Hand embroidery', 'Finishing', 'Pressing'], certNo: 'NWA-2026-0001',
+      note: 'I finished Foundations of Tailoring with a Distinction and I am in the Masterclass now, where I fell in love with chest embroidery. I would like to do it for you, piece by piece.',
       path: ['shortlisted'],
     },
     {
-      who: 'sadiq', job: 'apprentice', status: 'applied', days: 2, years: 1, location: 'Kano',
-      skills: ['Machine sewing', 'Finishing'], certNo: 'NWA-2026-0004',
-      note: 'I studied Foundations at the Academy and I have been sewing for my family since. I am reliable and I learn quickly.',
+      who: 'sadiq', job: 'stylist', status: 'applied', days: 2, years: 1, location: 'Kano',
+      skills: ['Measurements', 'Customer service', 'Hausa'], certNo: 'NWA-2026-0004',
+      note: 'I studied Foundations at the Academy, so I can measure properly and I know what a good fit looks like. I am reliable and I like helping people choose.',
       path: [],
     },
     {
-      who: 'yahaya', job: 'apprentice', status: 'applied', days: 1, years: 0, location: 'Wudil',
-      skills: ['Machine sewing'],
-      note: 'I sew trousers and simple kaftans for my neighbours on my mother’s machine. I want to learn properly and I can start straight away.',
+      who: 'yahaya', job: null, status: 'applied', days: 1, years: 0, location: 'Wudil',
+      skills: ['Machine sewing', 'Pressing'],
+      note: 'I sew trousers and simple kaftans for my neighbours on my mother’s machine. Any work in the workshop, pressing or finishing, and I can start straight away.',
       path: [],
     },
     {

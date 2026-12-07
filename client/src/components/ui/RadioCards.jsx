@@ -24,7 +24,8 @@ export function RadioCards({ name, legend, hideLegend, options, value, onChange,
   return (
     <fieldset className={clsx(s.fieldset, className)} aria-describedby={error ? `${groupId}-error` : undefined}>
       {legend && <legend className={clsx(s.legend, hideLegend && 'visually-hidden')}>{legend}</legend>}
-      <div className={clsx(s.grid, s[size])} style={{ '--cols': columns }}>
+      {/* Cards that carry a sentence of description stack one per row on small phones. */}
+      <div className={clsx(s.grid, s[size], options.some((o) => o.description) && s.wordy)} style={{ '--cols': columns }}>
         {options.map((o) => {
           const checked = isChecked(o.value);
           return (

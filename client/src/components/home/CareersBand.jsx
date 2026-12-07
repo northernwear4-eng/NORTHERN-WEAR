@@ -13,7 +13,7 @@ export function CareersBand() {
           </h2>
         </div>
         <p className={s.careersText}>
-          Master tailors, embroiderers, stylists and a paid apprenticeship for 2027. Academy graduates get a fast track to an interview.
+          We hire master tailors, embroiderers and stylists. Want to learn the trade first? Our year-long apprenticeship puts you at the bench beside them.
         </p>
         <div className={s.careersActions}>
           <Button to="/careers">See open roles</Button>

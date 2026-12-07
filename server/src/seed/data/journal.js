@@ -114,7 +114,7 @@ Final projects are judged on fit, finishing and how well the student can explain
 
 > "I paid in two parts, which made it possible. Now I'm sewing for my whole family." Yakubu, Foundations graduate
 
-Every graduate receives a certificate with a QR code that anyone can check online. Several have since applied for our apprenticeship, where Academy graduates go straight to the practical test.
+Every graduate receives a certificate with a QR code that anyone can check online. Several have since joined our year-long workshop apprenticeship, where Academy graduates go straight into the next intake.
 
 The next intake opens soon. If you are thinking about it, come and sit in on a class.`,
   },
@@ -128,7 +128,7 @@ export const moreFaqs = [
   { topic: 'payments', question: 'Which payment methods do you take?', answer: 'Cards, bank transfer and USSD through Paystack. You can also pay in person at the workshop.' },
   { topic: 'academy', question: 'Can I pay Academy fees in instalments?', answer: 'Most programmes can be paid in two or three parts. The first part secures your place; we send a reminder before each one is due.' },
   { topic: 'academy', question: 'Do I need my own sewing machine?', answer: 'No. Every student has a machine at the workshop for every session. A starter kit of tools is included in the fee.' },
-  { topic: 'careers', question: 'Do you take apprentices without experience?', answer: 'Basic machine sewing is enough. We look at what you have made, however simple, and how carefully you made it.' },
+  { topic: 'careers', question: 'How does the apprenticeship work?', answer: 'It is a year at our bench beside master tailors, and like a traditional apprenticeship you pay a fee to learn, in parts if you like. Basic machine sewing is enough to start; if you have never sewn, begin with Foundations of Tailoring.' },
   { topic: 'general', question: 'Can I visit the workshop without an appointment?', answer: 'Of course, during opening hours. For a fitting or measurements, booking ahead means a tailor is free for you.' },
 ];
 

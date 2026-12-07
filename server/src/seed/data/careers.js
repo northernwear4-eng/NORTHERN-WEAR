@@ -35,16 +35,6 @@ export const jobs = [
     skills: ['Measurements', 'Customer service', 'Hausa', 'English'],
     salaryRange: '₦180,000 – ₦250,000 / month',
   },
-  {
-    title: 'Apprentice Tailor (2027 Intake)',
-    department: 'Workshop',
-    type: 'apprenticeship',
-    location: 'Kano',
-    summary: 'A paid, 12-month apprenticeship on our workshop floor. Academy graduates are fast-tracked.',
-    description: 'Learn at the bench next to our master tailors. You will start on finishing and pressing and finish the year cutting your own kaftans.',
-    responsibilities: ['Finishing, pressing and buttonholes', 'Assisting at fittings', 'Sewing kaftans and wando under supervision'],
-    requirements: ['Basic machine sewing', 'Reliable and eager to learn'],
-    skills: ['Machine sewing', 'Finishing'],
-    salaryRange: 'Monthly stipend',
-  },
+  // Apprenticeships aren't jobs: apprentices pay to learn. They enrol in the
+  // "Workshop Apprenticeship" academy programme (see academy.js) instead of applying here.
 ];

@@ -89,7 +89,9 @@ export async function seed({ silent = false } = {}) {
   const monthYear = (d) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
   for (const { cohorts, ...p } of programmeRows) {
     const programme = await M.Programme.create(p);
-    programmeByKey[p.level === 'beginner' ? 'foundations' : p.level === 'intermediate' ? 'masterclass' : 'diploma'] = programme;
+    // The demo students' progress hangs off the first programme at each level (the apprenticeship is also "beginner").
+    const key = { beginner: 'foundations', intermediate: 'masterclass', advanced: 'diploma' }[p.level];
+    programmeByKey[key] ??= programme;
     for (const c of cohorts) {
       const weeks = p.durationWeeks;
       // Demo cohorts in the past/present start a set number of weeks before today, on a Monday.

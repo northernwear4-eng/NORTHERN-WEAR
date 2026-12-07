@@ -32,6 +32,8 @@ export function serializeJob(job) {
   return {
     id: String(job._id),
     status: job.status,
+    // No AI provider configured: the result is a side-by-side style board, not a fitted image.
+    preview: job.provider === 'mock',
     error: job.error?.code ? { code: job.error.code, message: FRIENDLY[job.error.code] || FRIENDLY.FAILED } : null,
     personImageUrl: !purged && job.personImage?.publicId ? storage.signedUrl(job.personImage.publicId, { expiresIn: 6 * HOUR }) : null,
     personImageId: !purged ? job.personImage?.publicId : null,

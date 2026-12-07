@@ -5,9 +5,10 @@
   color: inherit;
   line-height: 1;
 }
+/* Sizes can be tuned by the place that uses the logo (the phone header does). */
 .mark {
-  width: 34px;
-  height: 34px;
+  width: var(--logo-mark-size, 34px);
+  height: var(--logo-mark-size, 34px);
   flex: none;
 }
 .word {
@@ -18,8 +19,8 @@
 .name {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.3rem;
-  letter-spacing: 0.26em;
+  font-size: var(--logo-name-size, 1.3rem);
+  letter-spacing: var(--logo-name-tracking, 0.26em);
   text-transform: uppercase;
   white-space: nowrap;
 }

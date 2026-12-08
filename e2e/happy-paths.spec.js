@@ -4,7 +4,7 @@
  * test card, which goes through the same signed webhook Paystack uses.
  */
 import { test, expect } from '@playwright/test';
-import { payAtCheckout, photo, signIn } from './helpers.js';
+import { PASSWORD, payAtCheckout, photo, signIn } from './helpers.js';
 
 test('try a style on, then order the look', async ({ page }) => {
   await signIn(page, 'amina@northwear.test');
@@ -86,4 +86,33 @@ test('apply for a job with a portfolio', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Send application' }).click();
   await expect(page.getByRole('heading', { name: 'Application sent' })).toBeVisible({ timeout: 30_000 });
+});
+
+test('everyone lands on their own dashboard, and only sees theirs', async ({ page }) => {
+  // The team sign in to the admin console...
+  await signIn(page, 'tutor@northwear.test');
+  await expect(page).toHaveURL(/\/admin$/);
+  // ...and the customer's account isn't theirs: they're brought back to the console.
+  await page.goto('/account/orders');
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.context().clearCookies();
+  await page.evaluate(() => localStorage.clear());
+
+  // Customers sign in to their account; the admin console sends them back there.
+  await signIn(page, 'zainab@northwear.test');
+  await expect(page).toHaveURL(/\/account$/);
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole('link', { name: 'Learning' })).toHaveCount(0); // not a student
+  await page.context().clearCookies();
+  await page.evaluate(() => localStorage.clear());
+
+  // Signing in from the header goes straight to the dashboard too.
+  await page.goto('/collections');
+  await page.getByRole('button', { name: 'Sign in' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Email' }).fill('admin@northwear.test');
+  await dialog.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin$/);
 });

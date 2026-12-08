@@ -8,6 +8,7 @@ import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AccountLayout } from '@/components/layout/AccountLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { RequireAuth, RequireRole } from '@/components/auth/Guards';
+import { MEMBER_ROLES, TEAM_ROLES } from '@/lib/dashboards';
 import { RouteError } from '@/pages/misc/RouteError';
 import { registerRoutes } from '@/lib/routeRegistry';
 import { academyApi, careersApi, catalogueApi, contentApi, qk } from '@/lib/endpoints';
@@ -99,20 +100,37 @@ export const routes = [
               </RequireAuth>
             ),
             children: [
-              { index: true, ...page(() => import('@/pages/account/OverviewPage')) },
+              // Everyone signed in can change their own password and details.
               { path: 'settings', ...page(() => import('@/pages/account/SettingsPage')) },
-              { path: 'orders', ...page(() => import('@/pages/account/OrdersPage')) },
-              { path: 'orders/:id', ...page(() => import('@/pages/account/OrderPage')) },
-              { path: 'measurements', ...page(() => import('@/pages/account/MeasurementsPage')) },
-              { path: 'measurements/new', ...page(() => import('@/pages/account/MeasurementEditPage')) },
-              { path: 'measurements/:id', ...page(() => import('@/pages/account/MeasurementEditPage')) },
-              { path: 'saved-designs', ...page(() => import('@/pages/account/SavedDesignsPage')) },
-              { path: 'wishlist', ...page(() => import('@/pages/account/WishlistPage')) },
-              { path: 'appointments', ...page(() => import('@/pages/account/AppointmentsPage')) },
-              { path: 'try-ons', ...page(() => import('@/pages/account/TryOnsPage')) },
-              { path: 'learning', ...page(() => import('@/pages/account/LearningPage')) },
-              { path: 'certificates', ...page(() => import('@/pages/account/CertificatesPage')) },
-              { path: 'applications', ...page(() => import('@/pages/account/ApplicationsPage')) },
+              {
+                // The customer's dashboard. Team-only accounts are taken to the admin console instead.
+                element: <RequireRole roles={MEMBER_ROLES} />,
+                children: [
+                  { index: true, ...page(() => import('@/pages/account/OverviewPage')) },
+                  { path: 'orders', ...page(() => import('@/pages/account/OrdersPage')) },
+                  { path: 'orders/:id', ...page(() => import('@/pages/account/OrderPage')) },
+                  { path: 'measurements', ...page(() => import('@/pages/account/MeasurementsPage')) },
+                  { path: 'measurements/new', ...page(() => import('@/pages/account/MeasurementEditPage')) },
+                  { path: 'measurements/:id', ...page(() => import('@/pages/account/MeasurementEditPage')) },
+                  { path: 'saved-designs', ...page(() => import('@/pages/account/SavedDesignsPage')) },
+                  { path: 'wishlist', ...page(() => import('@/pages/account/WishlistPage')) },
+                  { path: 'appointments', ...page(() => import('@/pages/account/AppointmentsPage')) },
+                  { path: 'try-ons', ...page(() => import('@/pages/account/TryOnsPage')) },
+                ],
+              },
+              {
+                // Academy students: their courses and certificates.
+                element: <RequireRole roles={['student']} />,
+                children: [
+                  { path: 'learning', ...page(() => import('@/pages/account/LearningPage')) },
+                  { path: 'certificates', ...page(() => import('@/pages/account/CertificatesPage')) },
+                ],
+              },
+              {
+                // People who have applied for a job.
+                element: <RequireRole roles={['applicant']} />,
+                children: [{ path: 'applications', ...page(() => import('@/pages/account/ApplicationsPage')) }],
+              },
             ],
           },
         ],
@@ -120,7 +138,7 @@ export const routes = [
       {
         path: 'admin',
         element: (
-          <RequireRole roles={['admin', 'staff', 'tutor']}>
+          <RequireRole roles={TEAM_ROLES}>
             <AdminLayout />
           </RequireRole>
         ),

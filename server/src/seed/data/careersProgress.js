@@ -157,18 +157,26 @@ export async function seedCareersProgress({ M, users, password, staffDocs }) {
 
     if (r.interview) {
       const tutorStaff = staffDocs[1];
-      const start = nextWeekday([1, 3, 5], '10:00');
-      await M.Appointment.create({
-        type: 'interview',
-        start,
-        end: new Date(start.getTime() + 45 * 60_000),
-        user: u._id,
-        staff: tutorStaff._id,
-        application: doc._id,
-        status: 'confirmed',
-        location: 'North Wear Workshop, Kano',
-        notes: 'Interview for Master Tailor. Bring two finished pieces.',
-      });
+      // The next free Mon/Wed/Fri 10:00 slot: a database in use may already have a booking there.
+      for (let minDays = 2; minDays < 30; minDays++) {
+        const start = nextWeekday([1, 3, 5], '10:00', minDays);
+        try {
+          await M.Appointment.create({
+            type: 'interview',
+            start,
+            end: new Date(start.getTime() + 45 * 60_000),
+            user: u._id,
+            staff: tutorStaff._id,
+            application: doc._id,
+            status: 'confirmed',
+            location: 'North Wear Workshop, Kano',
+            notes: 'Interview for Master Tailor. Bring two finished pieces.',
+          });
+          break;
+        } catch (err) {
+          if (err?.code !== 11000) throw err; // slot taken: try the next one
+        }
+      }
     }
   }
   return { applications: created.length, verified: created.filter((a) => a.verifiedGraduate).length };

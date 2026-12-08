@@ -32,6 +32,38 @@ const people = [
 ];
 
 const addDays = (d, n) => new Date(new Date(d).getTime() + n * 86400000);
+const monthYear = (d) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+
+/**
+ * Creates one programme from seed data with its cohorts, lessons and assignments.
+ * Shared by the full seed and `seed:sync`. Returns the cohorts that have a `key`.
+ */
+export async function insertProgramme({ cohorts: cohortRows, ...p }, { tutorId }) {
+  const programme = await M.Programme.create(p);
+  const cohorts = {};
+  for (const c of cohortRows) {
+    // Demo cohorts in the past/present start a set number of weeks before today, on a Monday.
+    const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+    const start = c.startWeeksAgo ? addDays(today, -((today.getUTCDay() + 6) % 7) - c.startWeeksAgo * 7) : new Date(c.start);
+    const cohort = await M.Cohort.create({
+      programme: programme._id,
+      name: c.name || `${monthYear(start)} ${c.suffix || ''}`.trim(),
+      startDate: start,
+      endDate: addDays(start, p.durationWeeks * 7 - 1),
+      schedule: c.schedule,
+      location: 'North Wear Workshop, Kano',
+      capacity: c.capacity,
+      enrolledCount: c.enrolledCount,
+      status: c.status || (c.enrolledCount >= c.capacity ? 'full' : 'open'),
+      tutors: tutorId ? [tutorId] : [],
+    });
+    if (c.key) cohorts[c.key] = cohort;
+  }
+  const lessons = lessonsFor(p).map((l) => ({ ...l, programme: programme._id }));
+  await M.Lesson.insertMany(lessons);
+  await M.Assignment.insertMany(assignmentsFor(p).map((a) => ({ ...a, programme: programme._id })));
+  return { programme, cohorts, lessons: lessons.length };
+}
 
 export async function seed({ silent = false } = {}) {
   const log = (...a) => !silent && console.log(...a);
@@ -86,35 +118,13 @@ export async function seed({ silent = false } = {}) {
   let lessonCount = 0;
   const keyedCohorts = {};
   const programmeByKey = {};
-  const monthYear = (d) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
-  for (const { cohorts, ...p } of programmeRows) {
-    const programme = await M.Programme.create(p);
+  for (const row of programmeRows) {
+    const { programme, cohorts, lessons } = await insertProgramme(row, { tutorId: users.tutor._id });
     // The demo students' progress hangs off the first programme at each level (the apprenticeship is also "beginner").
-    const key = { beginner: 'foundations', intermediate: 'masterclass', advanced: 'diploma' }[p.level];
+    const key = { beginner: 'foundations', intermediate: 'masterclass', advanced: 'diploma' }[row.level];
     programmeByKey[key] ??= programme;
-    for (const c of cohorts) {
-      const weeks = p.durationWeeks;
-      // Demo cohorts in the past/present start a set number of weeks before today, on a Monday.
-      const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-      const start = c.startWeeksAgo ? addDays(today, -((today.getUTCDay() + 6) % 7) - c.startWeeksAgo * 7) : new Date(c.start);
-      const cohort = await M.Cohort.create({
-        programme: programme._id,
-        name: c.name || `${monthYear(start)} ${c.suffix || ''}`.trim(),
-        startDate: start,
-        endDate: addDays(start, weeks * 7 - 1),
-        schedule: c.schedule,
-        location: 'North Wear Workshop, Kano',
-        capacity: c.capacity,
-        enrolledCount: c.enrolledCount,
-        status: c.status || (c.enrolledCount >= c.capacity ? 'full' : 'open'),
-        tutors: [users.tutor._id],
-      });
-      if (c.key) keyedCohorts[c.key] = cohort;
-    }
-    const lessons = lessonsFor(p).map((l) => ({ ...l, programme: programme._id }));
-    lessonCount += lessons.length;
-    await M.Lesson.insertMany(lessons);
-    await M.Assignment.insertMany(assignmentsFor(p).map((a) => ({ ...a, programme: programme._id })));
+    Object.assign(keyedCohorts, cohorts);
+    lessonCount += lessons;
   }
   log(`· ${programmeRows.length} programmes with cohorts, ${lessonCount} lessons and assignments`);
   const ac = await seedAcademyProgress({ M, users, password: DEMO_PASSWORD, cohorts: keyedCohorts, programmes: programmeByKey, tutor: users.tutor });

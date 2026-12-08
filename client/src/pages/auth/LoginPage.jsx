@@ -15,7 +15,7 @@ export default function LoginPage() {
       <LoginForm
         onSuccess={(user) => {
           toast.success(`Welcome back, ${firstName(user.name)}.`);
-          go();
+          go(user);
         }}
         onSwitch={(view) => navigate(view === 'register' ? '/register' : '/forgot-password')}
       />

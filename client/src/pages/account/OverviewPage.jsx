@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowRight, GraduationCap, MailWarning, Package, Ruler, Sparkles } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarClock, GraduationCap, MailWarning, Package, Ruler, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi, ordersApi, qk } from '@/lib/endpoints';
 import { formatDate } from '@/lib/format';
@@ -35,8 +35,12 @@ const shortcuts = [
   { to: '/account/orders', icon: Package, title: 'Orders', text: 'Nothing on the bench for you yet. When you order, you can follow every stage here.', cta: 'Browse styles', ctaTo: '/collections' },
   { to: '/account/measurements', icon: Ruler, title: 'Measurements', text: 'Save your measurements once, for yourself and your family, and reorder in a tap.', cta: 'Add measurements', ctaTo: '/account/measurements' },
   { to: '/account/try-ons', icon: Sparkles, title: 'My try-ons', text: 'Looks you try on in the studio will be kept here for 30 days.', cta: 'Open the studio', ctaTo: '/try-on' },
-  { to: '/account/learning', icon: GraduationCap, title: 'Learning', text: 'Enrol in an academy programme and your lessons and grades live here.', cta: 'See programmes', ctaTo: '/academy' },
 ];
+
+/** The fourth card follows who you are here: a student, an applicant, or a customer. */
+const LEARNING = { to: '/account/learning', icon: GraduationCap, title: 'Learning', text: 'Your lessons, assignments, grades and fees for every programme you’re enrolled in.', cta: 'Open my courses', ctaTo: '/account/learning' };
+const APPLICATIONS = { to: '/account/applications', icon: Briefcase, title: 'Applications', text: 'Follow each job application from the first read to an offer.', cta: 'Track my applications', ctaTo: '/account/applications' };
+const APPOINTMENTS = { to: '/account/appointments', icon: CalendarClock, title: 'Appointments', text: 'Fittings and measurement visits you’ve booked, with the time and the tailor.', cta: 'Book a fitting', ctaTo: '/book' };
 
 /** The Orders shortcut speaks to what's actually on the bench (same query as the Orders tab, so it's shared). */
 function useOrdersShortcut() {
@@ -55,9 +59,9 @@ function useOrdersShortcut() {
 }
 
 export default function OverviewPage() {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const ordersCard = useOrdersShortcut();
-  const cards = [ordersCard, ...shortcuts.slice(1)];
+  const cards = [ordersCard, ...shortcuts.slice(1), hasRole('student') ? LEARNING : hasRole('applicant') ? APPLICATIONS : APPOINTMENTS];
   return (
     <div className={s.stack}>
       <Seo title="My account" noindex />

@@ -7,13 +7,14 @@ import { Drawer } from '@/components/ui/Drawer';
 import { Logo } from '@/components/brand/Logo';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthModal } from '@/stores/authModalStore';
+import { dashboardLabel, isMember, isTeam } from '@/lib/dashboards';
 import { PrefetchLink } from './PrefetchLink';
 import { ThemeToggle } from './ThemeToggle';
 import s from './MobileNav.module.scss';
 
 export function MobileNav({ open, onClose }) {
   const site = useSite();
-  const { isAuthenticated, user, hasRole } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const openAuth = useAuthModal((st) => st.open);
 
   return (
@@ -36,9 +37,15 @@ export function MobileNav({ open, onClose }) {
           </PrefetchLink>
           {isAuthenticated ? (
             <>
-              <PrefetchLink to="/account" onClick={onClose}>My account ({user.name.split(' ')[0]})</PrefetchLink>
-              {hasRole('admin', 'staff', 'tutor') && (
-                <PrefetchLink to="/admin" onClick={onClose}>Admin</PrefetchLink>
+              {isTeam(user) && (
+                <PrefetchLink to="/admin" onClick={onClose}>
+                  {dashboardLabel(user)}
+                </PrefetchLink>
+              )}
+              {isMember(user) && (
+                <PrefetchLink to="/account" onClick={onClose}>
+                  My account ({user.name.split(' ')[0]})
+                </PrefetchLink>
               )}
             </>
           ) : (
@@ -46,7 +53,7 @@ export function MobileNav({ open, onClose }) {
               type="button"
               onClick={() => {
                 onClose();
-                openAuth({ view: 'login' });
+                openAuth({ view: 'login', toDashboard: true });
               }}
             >
               Sign in or create an account

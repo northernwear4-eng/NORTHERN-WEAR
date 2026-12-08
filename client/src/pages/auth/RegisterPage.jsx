@@ -15,7 +15,7 @@ export default function RegisterPage() {
       <RegisterForm
         onSuccess={(user) => {
           toast.success(`Barka da zuwa, ${firstName(user.name)}! We've sent a link to confirm your email.`);
-          go();
+          go(user);
         }}
         onSwitch={() => navigate('/login')}
       />

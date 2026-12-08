@@ -1,8 +1,10 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuthModal } from '@/stores/authModalStore';
 import { Modal } from '@/components/ui/Modal';
 import { firstName } from '@/lib/format';
+import { dashboardFor } from '@/lib/dashboards';
 import { LoginForm } from './LoginForm';
 import { RegisterForm } from './RegisterForm';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
@@ -14,15 +16,18 @@ const TITLES = {
 };
 
 /**
- * The sign-in modal. It never navigates: when it closes after success, the
- * user is exactly where they were, and the action that needed an account runs.
+ * The sign-in modal. Opened for an action, it never navigates: when it closes
+ * after success the user is exactly where they were, and that action runs.
+ * Opened from the header ("Sign in"), it goes straight to their dashboard.
  */
 export function AuthModal() {
-  const { isOpen, view, reason, close, setView, complete } = useAuthModal();
+  const { isOpen, view, reason, toDashboard, close, setView, complete } = useAuthModal();
+  const navigate = useNavigate();
 
   const onSuccess = (user, { isNew } = {}) => {
     toast.success(isNew ? `Barka da zuwa, ${firstName(user.name)}! Your account is ready.` : `Welcome back, ${firstName(user.name)}.`);
     complete(user);
+    if (toDashboard) navigate(dashboardFor(user));
   };
 
   return (

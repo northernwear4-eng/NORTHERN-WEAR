@@ -8,6 +8,7 @@
     "dev": "node --watch --watch-path=src --watch-path=../shared/src src/index.js",
     "start": "node src/index.js",
     "seed": "node src/seed/index.js",
+    "seed:sync": "node src/seed/sync.js",
     "test": "node --experimental-vm-modules ../node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {

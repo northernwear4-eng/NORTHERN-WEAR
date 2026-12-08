@@ -8,12 +8,13 @@ import { useAuthModal } from '@/stores/authModalStore';
 import { IconButton } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { firstName } from '@/lib/format';
+import { dashboardLabel, isMember, isTeam } from '@/lib/dashboards';
 import { PrefetchLink } from './PrefetchLink';
 import s from './UserMenu.module.scss';
 
 /** Account button: opens the sign-in modal for guests, a menu for members. */
 export function UserMenu() {
-  const { user, isAuthenticated, hasRole, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const openAuth = useAuthModal((st) => st.open);
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -33,18 +34,23 @@ export function UserMenu() {
 
   if (!isAuthenticated) {
     return (
-      <IconButton label="Sign in" onClick={() => openAuth({ view: 'login' })}>
+      <IconButton label="Sign in" onClick={() => openAuth({ view: 'login', toDashboard: true })}>
         <User />
       </IconButton>
     );
   }
 
+  // Only the dashboards this person has: the team's console first, then their own account.
   const items = [
-    { to: '/account', label: 'My account', icon: User },
-    { to: '/account/orders', label: 'Orders', icon: Package },
-    { to: '/account/measurements', label: 'Measurements', icon: Ruler },
+    ...(isTeam(user) ? [{ to: '/admin', label: dashboardLabel(user), icon: LayoutDashboard }] : []),
+    ...(isMember(user)
+      ? [
+          { to: '/account', label: 'My account', icon: User },
+          { to: '/account/orders', label: 'Orders', icon: Package },
+          { to: '/account/measurements', label: 'Measurements', icon: Ruler },
+        ]
+      : []),
     { to: '/account/settings', label: 'Settings', icon: Settings },
-    ...(hasRole('admin', 'staff', 'tutor') ? [{ to: '/admin', label: 'Admin', icon: LayoutDashboard }] : []),
   ];
 
   return (

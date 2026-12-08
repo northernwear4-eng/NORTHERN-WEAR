@@ -237,7 +237,8 @@ export async function analytics(req, res) {
     Order.aggregate([
       { $match: { createdAt: { $gte: from, $lt: to }, status: { $ne: 'cancelled' } } },
       { $unwind: '$items' },
-      { $group: { _id: '$items.styleName', qty: { $sum: { $ifNull: ['$items.qty', 1] } }, value: { $sum: '$items.lineTotal' } } },
+      // Best sellers across both kinds: a garment's style, or a Market product.
+      { $group: { _id: { $ifNull: ['$items.styleName', '$items.productName'] }, qty: { $sum: { $ifNull: ['$items.qty', 1] } }, value: { $sum: '$items.lineTotal' } } },
       { $sort: { value: -1 } },
       { $limit: 5 },
     ]),

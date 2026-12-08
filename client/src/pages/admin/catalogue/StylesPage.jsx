@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { ExternalLink, Plus, Search, Shirt, Trash2 } from 'lucide-react';
 import { styleInput } from '@northwear/shared/schemas';
+import { SEWING_RATES } from '@northwear/shared/pricing';
 import { GENDERS, OCCASIONS, OCCASION_LABELS, STYLE_CATEGORIES, STYLE_CATEGORY_LABELS } from '@northwear/shared/constants';
 import { adminCatalogueApi, qk } from '@/lib/endpoints';
 import { applyServerErrors } from '@/lib/forms';
@@ -29,6 +30,7 @@ const toForm = (st) => ({
   occasions: st?.occasions || [],
   basePrice: st?.basePrice ?? '',
   turnaroundDays: st?.turnaroundDays ?? 14,
+  sewingPrice: st?.sewingPrice ?? '',
   description: st?.description || '',
   detailsText: (st?.details || []).join('\n'),
   images: st?.images || [],
@@ -90,6 +92,8 @@ function StyleEditor({ style, onDone }) {
   const allowed = watch('allowedFabrics');
   const occasions = watch('occasions');
   const images = watch('images');
+  // "Sew it for me": what we charge to make this style from Market cloth. Blank uses the category's rate.
+  const sewingRate = SEWING_RATES[watch('category')];
 
   const submit = handleSubmit(({ detailsText, ...values }) => {
     const body = { ...values, details: (detailsText || '').split('\n').map((l) => l.trim()).filter(Boolean) };
@@ -122,6 +126,21 @@ function StyleEditor({ style, onDone }) {
           <Input label="Starting price" prefix="₦" type="number" inputMode="numeric" required error={errors.basePrice?.message} {...register('basePrice')} />
           <Input label="Turnaround" suffix="days" type="number" inputMode="numeric" error={errors.turnaroundDays?.message} {...register('turnaroundDays')} />
         </div>
+        <Input
+          label="Sewing charge for Market cloth"
+          optional
+          prefix="₦"
+          type="number"
+          inputMode="numeric"
+          placeholder={sewingRate ? String(sewingRate.price) : undefined}
+          hint={
+            sewingRate
+              ? `What a customer pays us to sew this style from cloth they buy in the Market. Leave blank for the usual ${formatNaira(sewingRate.price)}.`
+              : 'Set a charge to offer this style to customers buying cloth in the Market. Leave blank and it isn’t offered.'
+          }
+          error={errors.sewingPrice?.message}
+          {...register('sewingPrice')}
+        />
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
           <legend className={s.fieldLabel} style={{ marginBottom: 8 }}>
             Occasions

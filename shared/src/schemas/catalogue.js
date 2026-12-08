@@ -29,6 +29,9 @@ export const styleInput = z.object({
   gender: z.enum(GENDERS.values),
   occasions: z.array(z.string()).default([]),
   basePrice: money,
+  /** Making charge when the customer's cloth comes from the Market; empty uses the rate for the garment type. */
+  // An emptied box sends null, which clears an override (undefined would leave the old one in place).
+  sewingPrice: z.preprocess((v) => (v === '' ? null : v), money.nullable().optional()),
   turnaroundDays: z.coerce.number().int().min(1).max(120).default(14),
   description: z.string().trim().max(2000).optional(),
   details: z.array(z.string().trim().min(1)).default([]),
@@ -110,7 +113,7 @@ export const tryOnJobInput = z.object({
 export const tryOnFeedbackInput = z.object({ rating: z.union([z.literal(1), z.literal(-1)]) });
 export const tryOnUpdateInput = z.object({ savedToGallery: z.boolean() });
 export const uploadSignatureInput = z.object({ purpose: z.enum(['tryon']).default('tryon') });
-export const adminUploadInput = z.object({ folder: z.enum(['styles', 'fabrics', 'collections', 'tryon-assets', 'academy', 'journal', 'home']) });
+export const adminUploadInput = z.object({ folder: z.enum(['styles', 'fabrics', 'collections', 'tryon-assets', 'academy', 'journal', 'home', 'market']) });
 export const fabricListQuery = z.object({
   q: z.string().trim().max(80).optional(),
   material: z.string().optional(),

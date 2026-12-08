@@ -59,6 +59,8 @@ const styleSchema = new Schema(
     gender: { type: String, enum: GENDERS.values, required: true, index: true },
     occasions: [{ type: String, index: true }],
     basePrice: { type: Number, required: true, min: 0 },
+    /** Making charge for Market cloth ("sew it for me"); unset uses SEWING_RATES for the category. */
+    sewingPrice: { type: Number, min: 0 },
     turnaroundDays: { type: Number, default: 14 },
     images: [imageSchema],
     description: String,

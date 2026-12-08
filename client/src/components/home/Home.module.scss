@@ -680,6 +680,7 @@
 .visitInfo {
   display: flex;
   flex-direction: column;
+  margin-left: var(--gutter);
   gap: var(--s-4);
 }
 .visitBlock {

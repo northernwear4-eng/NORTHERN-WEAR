@@ -142,3 +142,11 @@
   font-size: var(--fs-18);
   font-variant-numeric: tabular-nums;
 }
+
+/* Two ways out of an empty bag: have something made, or buy it ready. */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}

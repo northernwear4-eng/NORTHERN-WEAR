@@ -2,8 +2,32 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  Award, BookOpen, Briefcase, CalendarDays, ChevronsLeft, CreditCard, ExternalLink, FileText, GraduationCap,
-  Kanban, Layers, LayoutDashboard, LogOut, Menu, Package, Palette, Settings, Shirt, Sparkles, Star, UserCog, UserPlus, Users, Users2,
+  Award,
+  BookOpen,
+  Briefcase,
+  CalendarDays,
+  ChevronsLeft,
+  CreditCard,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  Kanban,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  Palette,
+  Settings,
+  Shirt,
+  Sparkles,
+  Star,
+  Store,
+  Tags,
+  UserCog,
+  UserPlus,
+  Users,
+  Users2,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminUi } from '@/stores/uiStore';
@@ -18,12 +42,28 @@ import s from './AdminLayout.module.scss';
 
 /** Sidebar groups. `roles` limits who sees an item: admins see everything. */
 const GROUPS = [
-  { label: null, items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, roles: ['admin', 'staff', 'tutor'] }] },
+  {
+    label: null,
+    items: [
+      {
+        to: '/admin',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        end: true,
+        roles: ['admin', 'staff', 'tutor'],
+      },
+    ],
+  },
   {
     label: 'Commerce',
     items: [
       { to: '/admin/orders', label: 'Orders', icon: Package, roles: ['admin', 'staff'] },
-      { to: '/admin/appointments', label: 'Appointments', icon: CalendarDays, roles: ['admin', 'staff'] },
+      {
+        to: '/admin/appointments',
+        label: 'Appointments',
+        icon: CalendarDays,
+        roles: ['admin', 'staff'],
+      },
       { to: '/admin/customers', label: 'Customers', icon: Users, roles: ['admin', 'staff'] },
       { to: '/admin/reviews', label: 'Reviews', icon: Star, roles: ['admin', 'staff'] },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard, roles: ['admin'] },
@@ -35,7 +75,24 @@ const GROUPS = [
       { to: '/admin/styles', label: 'Styles', icon: Shirt, roles: ['admin', 'staff'] },
       { to: '/admin/fabrics', label: 'Fabrics', icon: Palette, roles: ['admin', 'staff'] },
       { to: '/admin/collections', label: 'Collections', icon: Layers, roles: ['admin', 'staff'] },
-      { to: '/admin/try-on-assets', label: 'Try-on assets', icon: Sparkles, roles: ['admin', 'staff'] },
+      {
+        to: '/admin/try-on-assets',
+        label: 'Try-on assets',
+        icon: Sparkles,
+        roles: ['admin', 'staff'],
+      },
+    ],
+  },
+  {
+    label: 'Market',
+    items: [
+      { to: '/admin/market', label: 'Products', icon: Store, roles: ['admin', 'staff'] },
+      {
+        to: '/admin/market-categories',
+        label: 'Categories',
+        icon: Tags,
+        roles: ['admin', 'staff'],
+      },
     ],
   },
   {
@@ -78,7 +135,13 @@ function SidebarNav({ collapsed, hasRole, onNavigate }) {
             <ul>
               {items.map(({ to, label, icon: Icon, end }) => (
                 <li key={to}>
-                  <PrefetchNavLink to={to} end={end} className={({ isActive }) => clsx(s.link, isActive && s.active)} title={collapsed ? label : undefined} onClick={onNavigate}>
+                  <PrefetchNavLink
+                    to={to}
+                    end={end}
+                    className={({ isActive }) => clsx(s.link, isActive && s.active)}
+                    title={collapsed ? label : undefined}
+                    onClick={onNavigate}
+                  >
                     <Icon size={18} aria-hidden="true" />
                     <span className={s.linkLabel}>{label}</span>
                   </PrefetchNavLink>
@@ -113,13 +176,24 @@ export function AdminLayout() {
           </PrefetchLink>
         </div>
         <SidebarNav collapsed={collapsed} hasRole={hasRole} />
-        <button type="button" className={s.collapse} onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+        <button
+          type="button"
+          className={s.collapse}
+          onClick={toggle}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
           <ChevronsLeft size={18} />
           <span className={s.linkLabel}>Collapse</span>
         </button>
       </aside>
 
-      <Drawer open={mobileOpen} onClose={() => setMobileOpen(false)} side="left" width={300} title={<Logo compact />}>
+      <Drawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        side="left"
+        width={300}
+        title={<Logo compact />}
+      >
         <SidebarNav collapsed={false} hasRole={hasRole} onNavigate={() => setMobileOpen(false)} />
         {/* On phones these live here rather than in the top bar, which keeps its room for search. */}
         <div className={s.drawerFoot}>
@@ -132,7 +206,11 @@ export function AdminLayout() {
 
       <div className={s.main}>
         <header className={s.topbar}>
-          <IconButton label="Open navigation" className={s.mobileMenu} onClick={() => setMobileOpen(true)}>
+          <IconButton
+            label="Open navigation"
+            className={s.mobileMenu}
+            onClick={() => setMobileOpen(true)}
+          >
             <Menu />
           </IconButton>
           <GlobalSearch />

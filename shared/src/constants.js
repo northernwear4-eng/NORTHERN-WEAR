@@ -72,6 +72,23 @@ export const ORDER_STATUS_DESCRIPTIONS = {
   cancelled: 'This order was cancelled.',
 };
 
+/**
+ * A Market-only order never visits the cutting table: it is packed, then collected or delivered.
+ * The team can still move it through any status; customers see this shorter journey.
+ */
+export const MARKET_ORDER_STAGES = ['received', 'ready', 'delivered'];
+const MARKET_STATUS_LABELS = { received: 'Order received', ready: 'Packed and ready', delivered: 'Delivered' };
+const MARKET_STATUS_DESCRIPTIONS = {
+  received: 'Your order and payment are in. We’re packing your items.',
+  confirmed: 'Your items are set aside and being packed.',
+  ready: 'Packed and ready for pickup or delivery.',
+  delivered: 'Collected or delivered. Enjoy them.',
+};
+/** The label for a status, worded for the kind of order ('tailored', 'market' or 'mixed'). */
+export const statusLabel = (status, kind) => (kind === 'market' && MARKET_STATUS_LABELS[status]) || ORDER_STATUS_LABELS[status];
+/** What a status means to the customer, worded for the kind of order. */
+export const statusDescription = (status, kind) => (kind === 'market' && MARKET_STATUS_DESCRIPTIONS[status]) || ORDER_STATUS_DESCRIPTIONS[status];
+
 export const APPOINTMENT_TYPES = makeEnum(['fitting', 'consultation', 'measurement', 'home_visit', 'interview', 'practical_test']);
 /** What customers can book themselves; interviews and practical tests are arranged by the team. */
 export const CUSTOMER_APPOINTMENT_TYPES = makeEnum(['fitting', 'consultation', 'measurement', 'home_visit']);
@@ -342,3 +359,17 @@ export const ANALYTICS_PERIODS = makeEnum(['7d', '30d', '90d', '12m']);
 export const ANALYTICS_PERIOD_LABELS = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '12m': 'Last 12 months' };
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ─────────────────────────── Market ─────────────────────────── */
+/** How a market product is sold: one garment, a yard of cloth, a set (cap + kaftan), a pack. */
+export const PRODUCT_UNITS = makeEnum(['piece', 'yard', 'set', 'pack']);
+export const PRODUCT_UNIT_LABELS = { piece: 'piece', yard: 'yard', set: 'set', pack: 'pack' };
+export const PRODUCT_UNIT_PLURALS = { piece: 'pieces', yard: 'yards', set: 'sets', pack: 'packs' };
+/** "₦4,500 per yard", "5 yards": the unit in a sentence. */
+export const unitLabel = (unit, n = 1) => (n === 1 ? PRODUCT_UNIT_LABELS[unit] || 'piece' : PRODUCT_UNIT_PLURALS[unit] || 'pieces');
+export const PRODUCT_SORTS = makeEnum(['featured', 'newest', 'price_asc', 'price_desc', 'popular']);
+export const PRODUCT_SORT_LABELS = { featured: 'Featured', newest: 'Newest', price_asc: 'Price: low to high', price_desc: 'Price: high to low', popular: 'Most bought' };
+/** Most of one line a customer can take at once (a bolt of cloth is about 60 yards). */
+export const PRODUCT_MAX_QTY = 100;
+/** Under this many left, the shop says "Only N left" and the admin list flags it. */
+export const LOW_STOCK_AT = 5;

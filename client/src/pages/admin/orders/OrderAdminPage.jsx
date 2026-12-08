@@ -3,15 +3,49 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, Download, Mail, MapPin, Phone, Ruler, Send, Store, Truck, X } from 'lucide-react';
-import { APPOINTMENT_TYPE_LABELS, MANUAL_PAYMENT_METHODS, MEASUREMENT_FIELDS, ORDER_STAGES, ORDER_STATUS, ORDER_STATUS_LABELS } from '@northwear/shared/constants';
+import {
+  ArrowLeft,
+  Camera,
+  Download,
+  Mail,
+  MapPin,
+  Phone,
+  Ruler,
+  Scissors,
+  Send,
+  Store,
+  Truck,
+  X,
+} from 'lucide-react';
+import {
+  APPOINTMENT_TYPE_LABELS,
+  MANUAL_PAYMENT_METHODS,
+  MEASUREMENT_FIELDS,
+  ORDER_STAGES,
+  ORDER_STATUS,
+  ORDER_STATUS_LABELS,
+  unitLabel,
+} from '@northwear/shared/constants';
 import { fieldLabel, measurementWarnings, rangeError } from '@northwear/shared/measurements';
+import { isTailored } from '@northwear/shared/pricing';
 import { adminCommerceApi, qk } from '@/lib/endpoints';
 import { formatDate, formatNaira } from '@/lib/format';
 import { uploadFile } from '@/lib/upload';
 import { Seo } from '@/components/layout/Seo';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
-import { Badge, Button, Checkbox, Drawer, EmptyState, Img, Input, RadioCards, Select, Skeleton, Textarea } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Drawer,
+  EmptyState,
+  Img,
+  Input,
+  RadioCards,
+  Select,
+  Skeleton,
+  Textarea,
+} from '@/components/ui';
 import { OrderTimeline, StatusBadge } from '@/components/orders/OrderTimeline';
 import { formatSlot } from '@/components/booking/SlotPicker';
 import s from '../commerce.module.scss';
@@ -43,7 +77,11 @@ function StatusPanel({ order }) {
   const [note, setNote] = useState('');
   const [notify, setNotify] = useState(true);
   const [photos, setPhotos] = useState([]);
-  const update = useOrderMutation(order.id, (body) => adminCommerceApi.setStatus(order.id, body), (o) => `Now ${ORDER_STATUS_LABELS[o.status]}${notify ? '. Customer told.' : '.'}`);
+  const update = useOrderMutation(
+    order.id,
+    (body) => adminCommerceApi.setStatus(order.id, body),
+    (o) => `Now ${ORDER_STATUS_LABELS[o.status]}${notify ? '. Customer told.' : '.'}`
+  );
 
   useEffect(() => setStatus(nextStage(order.status)), [order.status]);
 
@@ -53,7 +91,9 @@ function StatusPanel({ order }) {
       setPhotos((p) => [...p, { key, preview: URL.createObjectURL(file), busy: true }]);
       try {
         const up = await uploadFile(await adminCommerceApi.photoSignature(order.id), file);
-        setPhotos((p) => p.map((x) => (x.key === key ? { ...x, publicId: up.publicId, busy: false } : x)));
+        setPhotos((p) =>
+          p.map((x) => (x.key === key ? { ...x, publicId: up.publicId, busy: false } : x))
+        );
       } catch (e) {
         setPhotos((p) => p.filter((x) => x.key !== key));
         toast.error(`Couldn’t upload ${file.name}`, { description: e.message });
@@ -63,7 +103,12 @@ function StatusPanel({ order }) {
   const busy = photos.some((p) => p.busy);
   const submit = () =>
     update.mutate(
-      { status, note: note || undefined, notify, photos: photos.map((p) => p.publicId).filter(Boolean) },
+      {
+        status,
+        note: note || undefined,
+        notify,
+        photos: photos.map((p) => p.publicId).filter(Boolean),
+      },
       {
         onSuccess: () => {
           setNote('');
@@ -77,14 +122,34 @@ function StatusPanel({ order }) {
       <h2 id="st-title" className={s.panelTitle}>
         Update progress
       </h2>
-      <Select label="Stage" value={status} onChange={(e) => setStatus(e.target.value)} options={ORDER_STATUS.values.map((v) => ({ value: v, label: v === order.status ? `${ORDER_STATUS_LABELS[v]} (now)` : ORDER_STATUS_LABELS[v] }))} />
-      <Textarea label="Note for the customer" optional rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sleeves taken in 1 cm after the fitting." />
+      <Select
+        label="Stage"
+        value={status}
+        onChange={(e) => setStatus(e.target.value)}
+        options={ORDER_STATUS.values.map((v) => ({
+          value: v,
+          label: v === order.status ? `${ORDER_STATUS_LABELS[v]} (now)` : ORDER_STATUS_LABELS[v],
+        }))}
+      />
+      <Textarea
+        label="Note for the customer"
+        optional
+        rows={2}
+        maxLength={500}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="Sleeves taken in 1 cm after the fitting."
+      />
       <div>
         <ul className={s.photos}>
           {photos.map((p) => (
             <li key={p.key} className={clsx(s.photo, p.busy && s.photoBusy)}>
               <img src={p.preview} alt="" />
-              <button type="button" aria-label="Remove photo" onClick={() => setPhotos((x) => x.filter((y) => y.key !== p.key))}>
+              <button
+                type="button"
+                aria-label="Remove photo"
+                onClick={() => setPhotos((x) => x.filter((y) => y.key !== p.key))}
+              >
                 <X size={13} />
               </button>
             </li>
@@ -93,27 +158,92 @@ function StatusPanel({ order }) {
             <li>
               <label className={s.addPhoto}>
                 <Camera size={18} aria-hidden="true" /> Photo
-                <input type="file" accept="image/*" multiple className="visually-hidden" onChange={(e) => addPhotos(e.target.files)} />
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="visually-hidden"
+                  onChange={(e) => addPhotos(e.target.files)}
+                />
               </label>
             </li>
           )}
         </ul>
       </div>
-      <Checkbox label="Email the customer" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-      <Button iconLeft={<Send size={15} />} loading={update.isPending} disabled={busy || (status === order.status && !note && !photos.length)} onClick={submit}>
+      <Checkbox
+        label="Email the customer"
+        checked={notify}
+        onChange={(e) => setNotify(e.target.checked)}
+      />
+      <Button
+        iconLeft={<Send size={15} />}
+        loading={update.isPending}
+        disabled={busy || (status === order.status && !note && !photos.length)}
+        onClick={submit}
+      >
         {status === order.status ? 'Add update' : `Move to ${ORDER_STATUS_LABELS[status]}`}
       </Button>
     </section>
   );
 }
 
+/** Garments are measured, Market cloth we sew included; ready-made Market goods never are. */
+const tailoredItems = (order) => order.items.filter(isTailored);
+const garmentName = (i) => (i.sewing ? `${i.sewing.styleName} in ${i.name}` : i.styleName);
+
+/** The measurements a garment will be cut to, or what we're still waiting for. */
+function ItemMeasures({ i }) {
+  if (!i.measurements) {
+    return (
+      <p className={s.flagGold}>
+        <Ruler size={12} aria-hidden="true" />{' '}
+        {i.measurementMode === 'visit'
+          ? 'To be measured at the visit'
+          : 'Customer will send measurements'}
+      </p>
+    );
+  }
+  return (
+    <details className={s.measures}>
+      <summary>
+        <Ruler size={13} aria-hidden="true" /> {i.measurements.label} ({i.measurements.unit}
+        {i.measurements.source === 'in_person' ? ', taken here' : ', customer’s own'})
+      </summary>
+      <dl>
+        {MEASUREMENT_FIELDS.filter((f) => typeof i.measurements.values?.[f] === 'number').map(
+          (f) => (
+            <div key={f}>
+              <dt>{fieldLabel(f, i.measurements.gender)}</dt>
+              <dd>{i.measurements.values[f]}</dd>
+            </div>
+          )
+        )}
+      </dl>
+    </details>
+  );
+}
+
 function RecordMeasurements({ order, onClose }) {
-  const pending = order.items.filter((i) => !i.measurements);
-  const [form, setForm] = useState({ label: `${order.contact?.name?.split(' ')[0] || 'Customer'} (workshop)`, gender: 'men', unit: 'cm', values: {}, notes: '' });
-  const [items, setItems] = useState(() => (pending.length ? pending : order.items).map((i) => i.id));
+  const garments = tailoredItems(order);
+  const pending = garments.filter((i) => !i.measurements);
+  const [form, setForm] = useState({
+    label: `${order.contact?.name?.split(' ')[0] || 'Customer'} (workshop)`,
+    gender: 'men',
+    unit: 'cm',
+    values: {},
+    notes: '',
+  });
+  const [items, setItems] = useState(() => (pending.length ? pending : garments).map((i) => i.id));
   const [errors, setErrors] = useState({});
-  const save = useOrderMutation(order.id, (body) => adminCommerceApi.recordMeasurements(order.id, body), 'Measurements saved to the order and the customer’s account');
-  const warnings = useMemo(() => measurementWarnings(form.values, form.unit), [form.values, form.unit]);
+  const save = useOrderMutation(
+    order.id,
+    (body) => adminCommerceApi.recordMeasurements(order.id, body),
+    'Measurements saved to the order and the customer’s account'
+  );
+  const warnings = useMemo(
+    () => measurementWarnings(form.values, form.unit),
+    [form.values, form.unit]
+  );
 
   const setValue = (f, raw) => {
     const v = raw === '' ? undefined : Number(raw);
@@ -123,10 +253,32 @@ function RecordMeasurements({ order, onClose }) {
 
   return (
     <div className={s.drawerBody}>
-      <Input label="Profile name" value={form.label} onChange={(e) => setForm((x) => ({ ...x, label: e.target.value }))} />
+      <Input
+        label="Profile name"
+        value={form.label}
+        onChange={(e) => setForm((x) => ({ ...x, label: e.target.value }))}
+      />
       <div className={s.twoCol}>
-        <Select label="Cut" value={form.gender} onChange={(e) => setForm((x) => ({ ...x, gender: e.target.value }))} options={[{ value: 'men', label: 'Men’s' }, { value: 'women', label: 'Women’s' }, { value: 'boys', label: 'Boys’' }, { value: 'girls', label: 'Girls’' }]} />
-        <Select label="Unit" value={form.unit} onChange={(e) => setForm((x) => ({ ...x, unit: e.target.value }))} options={[{ value: 'cm', label: 'Centimetres' }, { value: 'in', label: 'Inches' }]} />
+        <Select
+          label="Cut"
+          value={form.gender}
+          onChange={(e) => setForm((x) => ({ ...x, gender: e.target.value }))}
+          options={[
+            { value: 'men', label: 'Men’s' },
+            { value: 'women', label: 'Women’s' },
+            { value: 'boys', label: 'Boys’' },
+            { value: 'girls', label: 'Girls’' },
+          ]}
+        />
+        <Select
+          label="Unit"
+          value={form.unit}
+          onChange={(e) => setForm((x) => ({ ...x, unit: e.target.value }))}
+          options={[
+            { value: 'cm', label: 'Centimetres' },
+            { value: 'in', label: 'Inches' },
+          ]}
+        />
       </div>
       <div className={s.measureGrid}>
         {MEASUREMENT_FIELDS.map((f) => (
@@ -150,11 +302,25 @@ function RecordMeasurements({ order, onClose }) {
           ))}
         </ul>
       )}
-      <Textarea label="Notes" optional rows={2} value={form.notes} onChange={(e) => setForm((x) => ({ ...x, notes: e.target.value }))} placeholder="Prefers a looser fit at the chest." />
+      <Textarea
+        label="Notes"
+        optional
+        rows={2}
+        value={form.notes}
+        onChange={(e) => setForm((x) => ({ ...x, notes: e.target.value }))}
+        placeholder="Prefers a looser fit at the chest."
+      />
       <fieldset className={s.fieldset}>
         <legend>Apply to</legend>
-        {order.items.map((i) => (
-          <Checkbox key={i.id} label={`${i.styleName}${i.measurements ? ' (replace existing)' : ''}`} checked={items.includes(i.id)} onChange={() => setItems((x) => (x.includes(i.id) ? x.filter((y) => y !== i.id) : [...x, i.id]))} />
+        {garments.map((i) => (
+          <Checkbox
+            key={i.id}
+            label={`${garmentName(i)}${i.measurements ? ' (replace existing)' : ''}`}
+            checked={items.includes(i.id)}
+            onChange={() =>
+              setItems((x) => (x.includes(i.id) ? x.filter((y) => y !== i.id) : [...x, i.id]))
+            }
+          />
         ))}
       </fieldset>
       <div className={s.drawerActions}>
@@ -166,8 +332,24 @@ function RecordMeasurements({ order, onClose }) {
           disabled={!items.length || Object.values(errors).some(Boolean)}
           onClick={() =>
             save.mutate(
-              { ...form, notes: form.notes || undefined, values: Object.fromEntries(Object.entries(form.values).filter(([, v]) => typeof v === 'number')), items },
-              { onSuccess: onClose, onError: (e) => e.fields && setErrors(Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k.replace(/^values\./, ''), v]))) }
+              {
+                ...form,
+                notes: form.notes || undefined,
+                values: Object.fromEntries(
+                  Object.entries(form.values).filter(([, v]) => typeof v === 'number')
+                ),
+                items,
+              },
+              {
+                onSuccess: onClose,
+                onError: (e) =>
+                  e.fields &&
+                  setErrors(
+                    Object.fromEntries(
+                      Object.entries(e.fields).map(([k, v]) => [k.replace(/^values\./, ''), v])
+                    )
+                  ),
+              }
             )
           }
         >
@@ -182,7 +364,11 @@ function PaymentsPanel({ order }) {
   const [amount, setAmount] = useState(order.balanceDue || '');
   const [method, setMethod] = useState('cash');
   const [note, setNote] = useState('');
-  const record = useOrderMutation(order.id, (body) => adminCommerceApi.recordPayment(order.id, body), (_o, v) => `${formatNaira(v.amount)} recorded`);
+  const record = useOrderMutation(
+    order.id,
+    (body) => adminCommerceApi.recordPayment(order.id, body),
+    (_o, v) => `${formatNaira(v.amount)} recorded`
+  );
   useEffect(() => setAmount(order.balanceDue || ''), [order.balanceDue]);
 
   return (
@@ -196,7 +382,9 @@ function PaymentsPanel({ order }) {
           <dd>{formatNaira(order.total)}</dd>
         </div>
         <div>
-          <dt>Paid · {order.paymentPlan === 'deposit' ? 'deposit plan' : 'paid in full at checkout'}</dt>
+          <dt>
+            Paid · {order.paymentPlan === 'deposit' ? 'deposit plan' : 'paid in full at checkout'}
+          </dt>
           <dd>{formatNaira(order.amountPaid)}</dd>
         </div>
         <div className={order.balanceDue > 0 ? s.moneyDue : undefined}>
@@ -210,9 +398,23 @@ function PaymentsPanel({ order }) {
             <li key={p.id}>
               <span>
                 <strong>{formatNaira(p.amount)}</strong> · {p.method}
-                <span className={s.mutedSmall}> {formatDate(p.paidAt || p.createdAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
+                <span className={s.mutedSmall}>
+                  {' '}
+                  {formatDate(p.paidAt || p.createdAt, {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}
+                </span>
               </span>
-              <Badge tone={p.status === 'success' ? 'success' : p.status === 'pending' ? 'gold' : 'outline'}>{p.statusLabel}</Badge>
+              <Badge
+                tone={
+                  p.status === 'success' ? 'success' : p.status === 'pending' ? 'gold' : 'outline'
+                }
+              >
+                {p.statusLabel}
+              </Badge>
             </li>
           ))}
         </ul>
@@ -228,11 +430,38 @@ function PaymentsPanel({ order }) {
             columns={3}
             value={method}
             onChange={setMethod}
-            options={Object.entries(MANUAL_PAYMENT_METHODS).map(([value, label]) => ({ value, label }))}
+            options={Object.entries(MANUAL_PAYMENT_METHODS).map(([value, label]) => ({
+              value,
+              label,
+            }))}
           />
-          <Input label="Amount" type="number" inputMode="numeric" prefix="₦" value={amount} onChange={(e) => setAmount(e.target.value)} max={order.balanceDue} />
-          <Input label="Reference or note" optional value={note} onChange={(e) => setNote(e.target.value)} placeholder="Transfer from GTBank, ref 0012…" />
-          <Button variant="secondary" loading={record.isPending} disabled={!Number(amount)} onClick={() => record.mutate({ amount: Number(amount), method, note: note || undefined }, { onSuccess: () => setNote('') })}>
+          <Input
+            label="Amount"
+            type="number"
+            inputMode="numeric"
+            prefix="₦"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            max={order.balanceDue}
+          />
+          <Input
+            label="Reference or note"
+            optional
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Transfer from GTBank, ref 0012…"
+          />
+          <Button
+            variant="secondary"
+            loading={record.isPending}
+            disabled={!Number(amount)}
+            onClick={() =>
+              record.mutate(
+                { amount: Number(amount), method, note: note || undefined },
+                { onSuccess: () => setNote('') }
+              )
+            }
+          >
             Record {Number(amount) ? formatNaira(Number(amount)) : 'payment'}
           </Button>
         </div>
@@ -242,15 +471,25 @@ function PaymentsPanel({ order }) {
 }
 
 function AssignPanel({ order }) {
-  const { data: staff = [] } = useQuery({ queryKey: qk.adminStaff, queryFn: adminCommerceApi.staff, staleTime: 5 * 60_000 });
+  const { data: staff = [] } = useQuery({
+    queryKey: qk.adminStaff,
+    queryFn: adminCommerceApi.staff,
+    staleTime: 5 * 60_000,
+  });
   const [chosen, setChosen] = useState(order.assignedStaff || []);
   const [due, setDue] = useState(dateInput(order.dueDate));
-  const save = useOrderMutation(order.id, (body) => adminCommerceApi.update(order.id, body), 'Saved');
+  const save = useOrderMutation(
+    order.id,
+    (body) => adminCommerceApi.update(order.id, body),
+    'Saved'
+  );
   useEffect(() => {
     setChosen(order.assignedStaff || []);
     setDue(dateInput(order.dueDate));
   }, [order.assignedStaff, order.dueDate]);
-  const dirty = chosen.slice().sort().join() !== (order.assignedStaff || []).slice().sort().join() || due !== dateInput(order.dueDate);
+  const dirty =
+    chosen.slice().sort().join() !== (order.assignedStaff || []).slice().sort().join() ||
+    due !== dateInput(order.dueDate);
 
   return (
     <section className={s.panel} aria-labelledby="as-title">
@@ -261,11 +500,31 @@ function AssignPanel({ order }) {
         <legend>Assigned to</legend>
         {staff.length === 0 && <p className={s.mutedSmall}>No staff set up yet.</p>}
         {staff.map((st) => (
-          <Checkbox key={st.id} label={st.name} description={st.title} checked={chosen.includes(st.id)} onChange={() => setChosen((x) => (x.includes(st.id) ? x.filter((y) => y !== st.id) : [...x, st.id]))} />
+          <Checkbox
+            key={st.id}
+            label={st.name}
+            description={st.title}
+            checked={chosen.includes(st.id)}
+            onChange={() =>
+              setChosen((x) => (x.includes(st.id) ? x.filter((y) => y !== st.id) : [...x, st.id]))
+            }
+          />
         ))}
       </fieldset>
-      <Input label="Promised date" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-      <Button variant="secondary" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate({ assignedStaff: chosen, dueDate: due ? `${due}T12:00:00+01:00` : null })}>
+      <Input
+        label="Promised date"
+        type="date"
+        value={due}
+        onChange={(e) => setDue(e.target.value)}
+      />
+      <Button
+        variant="secondary"
+        disabled={!dirty}
+        loading={save.isPending}
+        onClick={() =>
+          save.mutate({ assignedStaff: chosen, dueDate: due ? `${due}T12:00:00+01:00` : null })
+        }
+      >
         Save
       </Button>
     </section>
@@ -286,14 +545,32 @@ function NotesPanel({ order }) {
             <li key={n.id}>
               <p>{n.text}</p>
               <span className={s.mutedSmall}>
-                {n.by || 'Staff'} · {formatDate(n.at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                {n.by || 'Staff'} ·{' '}
+                {formatDate(n.at, {
+                  day: 'numeric',
+                  month: 'short',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
               </span>
             </li>
           ))}
         </ul>
       )}
-      <Textarea label="Add a note" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Fabric cut short by 20 cm; ordered more." />
-      <Button size="sm" variant="secondary" disabled={!text.trim()} loading={add.isPending} onClick={() => add.mutate(text.trim(), { onSuccess: () => setText('') })}>
+      <Textarea
+        label="Add a note"
+        rows={2}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Fabric cut short by 20 cm; ordered more."
+      />
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={!text.trim()}
+        loading={add.isPending}
+        onClick={() => add.mutate(text.trim(), { onSuccess: () => setText('') })}
+      >
         Add note
       </Button>
     </section>
@@ -304,7 +581,13 @@ export default function OrderAdminPage() {
   const { id } = useParams();
   const [measuring, setMeasuring] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const { data: order, isLoading, isError, error, refetch } = useQuery({ queryKey: qk.adminOrder(id), queryFn: () => adminCommerceApi.order(id) });
+  const {
+    data: order,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({ queryKey: qk.adminOrder(id), queryFn: () => adminCommerceApi.order(id) });
 
   if (isLoading)
     return (
@@ -319,7 +602,11 @@ export default function OrderAdminPage() {
   if (isError)
     return (
       <div className={s.page}>
-        <EmptyState title="Couldn’t load this order" description={error.message} action={<Button onClick={() => refetch()}>Try again</Button>} />
+        <EmptyState
+          title="Couldn’t load this order"
+          description={error.message}
+          action={<Button onClick={() => refetch()}>Try again</Button>}
+        />
       </div>
     );
 
@@ -343,12 +630,19 @@ export default function OrderAdminPage() {
       </PrefetchLink>
       <header className={s.head}>
         <div>
-          <p className={s.eyebrow}>Placed {formatDate(order.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p className={s.eyebrow}>
+            Placed {formatDate(order.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
           <h1 className={s.title}>
             {order.orderNo} <StatusBadge status={order.status} size="md" />
           </h1>
         </div>
-        <Button variant="secondary" iconLeft={<Download size={15} />} loading={downloading} onClick={invoice}>
+        <Button
+          variant="secondary"
+          iconLeft={<Download size={15} />}
+          loading={downloading}
+          onClick={invoice}
+        >
           Invoice
         </Button>
       </header>
@@ -357,7 +651,13 @@ export default function OrderAdminPage() {
         <div className={s.mainCol}>
           <section className={s.panel} aria-labelledby="cust-title">
             <h2 id="cust-title" className={s.panelTitle}>
-              {order.customer?.id ? <PrefetchLink to={`/admin/customers?open=${order.customer.id}`}>{order.contact?.name || order.customer?.name}</PrefetchLink> : order.contact?.name}
+              {order.customer?.id ? (
+                <PrefetchLink to={`/admin/customers?open=${order.customer.id}`}>
+                  {order.contact?.name || order.customer?.name}
+                </PrefetchLink>
+              ) : (
+                order.contact?.name
+              )}
             </h2>
             <p className={s.contact}>
               <a href={`tel:${order.contact?.phone}`}>
@@ -370,7 +670,14 @@ export default function OrderAdminPage() {
             <p className={s.mutedSmall}>
               {order.delivery?.method === 'delivery' ? (
                 <>
-                  <Truck size={14} aria-hidden="true" /> Deliver to {[order.delivery.address?.line1, order.delivery.address?.city, order.delivery.address?.state].filter(Boolean).join(', ')}
+                  <Truck size={14} aria-hidden="true" /> Deliver to{' '}
+                  {[
+                    order.delivery.address?.line1,
+                    order.delivery.address?.city,
+                    order.delivery.address?.state,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
                   {order.delivery.address?.notes ? ` (${order.delivery.address.notes})` : ''}
                 </>
               ) : (
@@ -379,10 +686,13 @@ export default function OrderAdminPage() {
                 </>
               )}
             </p>
-            {order.customerNotes && <blockquote className={s.quote}>“{order.customerNotes}”</blockquote>}
+            {order.customerNotes && (
+              <blockquote className={s.quote}>“{order.customerNotes}”</blockquote>
+            )}
             {appt && (
               <p className={s.mutedSmall}>
-                <MapPin size={14} aria-hidden="true" /> {APPOINTMENT_TYPE_LABELS[appt.type]}: {formatSlot(appt.start)} ({appt.status})
+                <MapPin size={14} aria-hidden="true" /> {APPOINTMENT_TYPE_LABELS[appt.type]}:{' '}
+                {formatSlot(appt.start)} ({appt.status})
               </p>
             )}
           </section>
@@ -390,47 +700,87 @@ export default function OrderAdminPage() {
           <section className={s.panel} aria-labelledby="it-title">
             <div className={s.panelHead}>
               <h2 id="it-title" className={s.panelTitle}>
-                Garments
+                {order.kind === 'market'
+                  ? 'Market items'
+                  : order.kind === 'mixed'
+                    ? 'Garments and Market items'
+                    : 'Garments'}
               </h2>
-              <Button size="sm" variant={order.awaitingMeasurements ? 'primary' : 'ghost'} iconLeft={<Ruler size={15} />} onClick={() => setMeasuring(true)}>
-                {order.awaitingMeasurements ? 'Record measurements' : 'Re-measure'}
-              </Button>
+              {tailoredItems(order).length > 0 && (
+                <Button
+                  size="sm"
+                  variant={order.awaitingMeasurements ? 'primary' : 'ghost'}
+                  iconLeft={<Ruler size={15} />}
+                  onClick={() => setMeasuring(true)}
+                >
+                  {order.awaitingMeasurements ? 'Record measurements' : 'Re-measure'}
+                </Button>
+              )}
             </div>
             <ul className={s.items}>
-              {order.items.map((i) => (
-                <li key={i.id} className={s.item}>
-                  <div className={s.itemImg}>
-                    <Img src={i.styleImage || undefined} alt="" ratio={4 / 5} sizes="72px" />
-                  </div>
-                  <div className={s.itemBody}>
-                    <p className={s.strong}>
-                      {i.styleName} {i.qty > 1 && `× ${i.qty}`} <span className={s.mutedSmall}>{formatNaira(i.lineTotal)}</span>
-                    </p>
-                    <p className={s.mutedSmall}>{[i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}</p>
-                    {i.monogram && <p className={s.mutedSmall}>Monogram “{i.monogram}”</p>}
-                    {i.measurements ? (
-                      <details className={s.measures}>
-                        <summary>
-                          <Ruler size={13} aria-hidden="true" /> {i.measurements.label} ({i.measurements.unit}
-                          {i.measurements.source === 'in_person' ? ', taken here' : ', customer’s own'})
-                        </summary>
-                        <dl>
-                          {MEASUREMENT_FIELDS.filter((f) => typeof i.measurements.values?.[f] === 'number').map((f) => (
-                            <div key={f}>
-                              <dt>{fieldLabel(f, i.measurements.gender)}</dt>
-                              <dd>{i.measurements.values[f]}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </details>
-                    ) : (
-                      <p className={s.flagGold}>
-                        <Ruler size={12} aria-hidden="true" /> {i.measurementMode === 'visit' ? 'To be measured at the visit' : 'Customer will send measurements'}
+              {order.items.map((i) =>
+                i.kind === 'product' ? (
+                  <li key={i.id} className={s.item}>
+                    <div className={s.itemImg}>
+                      <Img src={i.image || undefined} alt="" ratio={4 / 5} sizes="72px" />
+                    </div>
+                    <div className={s.itemBody}>
+                      <p className={s.strong}>
+                        {i.name} <span className={s.mutedSmall}>{formatNaira(i.lineTotal)}</span>
                       </p>
-                    )}
-                  </div>
-                </li>
-              ))}
+                      <p className={s.mutedSmall}>
+                        {[
+                          i.variantLabel,
+                          `${i.qty} ${unitLabel(i.unit, i.qty)}`,
+                          i.productSlug && (
+                            <PrefetchLink key="l" to={`/admin/market/${i.product}`}>
+                              edit product
+                            </PrefetchLink>
+                          ),
+                        ]
+                          .filter(Boolean)
+                          .reduce((acc, x, k) => (k ? [...acc, ' · ', x] : [x]), [])}
+                      </p>
+                      {i.sewing ? (
+                        <>
+                          <p className={s.mutedSmall}>
+                            <Scissors size={12} aria-hidden="true" /> Cut {i.qty}{' '}
+                            {unitLabel(i.unit, i.qty)}, then sew into{' '}
+                            <strong>{i.sewing.styleName}</strong> ·{' '}
+                            {formatNaira(i.sewing.price)} sewing
+                          </p>
+                          {i.sewing.notes && (
+                            <p className={s.mutedSmall}>Customer’s note: “{i.sewing.notes}”</p>
+                          )}
+                          <ItemMeasures i={i} />
+                        </>
+                      ) : (
+                        <p className={s.flagGold}>
+                          <Store size={12} aria-hidden="true" /> Market: pick and pack, no
+                          measurements
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ) : (
+                  <li key={i.id} className={s.item}>
+                    <div className={s.itemImg}>
+                      <Img src={i.styleImage || undefined} alt="" ratio={4 / 5} sizes="72px" />
+                    </div>
+                    <div className={s.itemBody}>
+                      <p className={s.strong}>
+                        {i.styleName} {i.qty > 1 && `× ${i.qty}`}{' '}
+                        <span className={s.mutedSmall}>{formatNaira(i.lineTotal)}</span>
+                      </p>
+                      <p className={s.mutedSmall}>
+                        {[i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}
+                      </p>
+                      {i.monogram && <p className={s.mutedSmall}>Monogram “{i.monogram}”</p>}
+                      <ItemMeasures i={i} />
+                    </div>
+                  </li>
+                )
+              )}
             </ul>
           </section>
 
@@ -450,7 +800,12 @@ export default function OrderAdminPage() {
         </div>
       </div>
 
-      <Drawer open={measuring} onClose={() => setMeasuring(false)} title="Record measurements" width={560}>
+      <Drawer
+        open={measuring}
+        onClose={() => setMeasuring(false)}
+        title="Record measurements"
+        width={560}
+      >
         {measuring && <RecordMeasurements order={order} onClose={() => setMeasuring(false)} />}
       </Drawer>
     </div>

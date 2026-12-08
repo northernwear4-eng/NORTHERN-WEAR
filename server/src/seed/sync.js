@@ -24,7 +24,8 @@ import { jobs as jobRows } from './data/careers.js';
 import { testimonials, faqs, settings } from './data/content.js';
 import { posts, moreFaqs, contactMessages } from './data/journal.js';
 import { seedCareersProgress } from './data/careersProgress.js';
-import { insertProgramme } from './index.js';
+import { insertMarket, insertProgramme } from './index.js';
+import { categories as marketCategoryRows, products as productRows } from './data/market.js';
 
 /** Seed rows that have been removed from the seed. Apprentices now enrol (and pay) through the Academy. */
 const RETIRED_JOBS = ['apprentice-tailor-2027-intake'];
@@ -86,6 +87,15 @@ export async function syncSeed({ apply = false, log = console.log } = {}) {
       const order = await M.Collection.countDocuments({});
       await M.Collection.insertMany(newCollections.map((c, i) => ({ ...c, order: order + i, styles: c.styles.map((n) => styleByName[n]).filter(Boolean) })));
     });
+  }
+
+  /* Market */
+  const haveMarketCategories = names(await M.MarketCategory.find({}, 'slug').setOptions({ withDeleted: true }).lean(), 'slug');
+  const haveProducts = names(await M.Product.find({}, 'name').setOptions({ withDeleted: true }).lean());
+  const newMarketCategories = marketCategoryRows.filter((c) => !haveMarketCategories.has(c.slug));
+  const newProducts = productRows.filter((p) => !haveProducts.has(p.name));
+  if (newMarketCategories.length || newProducts.length) {
+    await step(`Add the Market: ${newMarketCategories.length} categor${newMarketCategories.length === 1 ? 'y' : 'ies'} and ${newProducts.length} product(s)`, () => insertMarket({ by: users.staff?._id || users.admin?._id }));
   }
 
   /* Academy */

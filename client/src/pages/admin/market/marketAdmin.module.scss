@@ -1,0 +1,395 @@
+/* Admin → Market: the product list, the product editor and categories. */
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* Status chips (also filters) */
+.chips {
+  display: flex;
+  gap: var(--s-2);
+  /* Swipes sideways on a phone instead of stretching the page. */
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  margin-bottom: var(--s-4);
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.chip {
+  @include reset-button;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  font-size: var(--fs-14);
+  &:focus-visible {
+    @include focus-ring;
+  }
+  @include hover {
+    border-color: var(--color-ink);
+  }
+}
+.chipCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+/* Something needs attention: low stock in gold, sold out in red. */
+.chip_low .chipCount {
+  color: var(--color-gold-ink);
+  font-weight: 700;
+}
+.chip_out .chipCount {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+.chipOn {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+  font-weight: 600;
+  .chipCount {
+    color: inherit !important;
+    opacity: 0.8;
+  }
+}
+
+.toolbar {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+  @include up(sm) {
+    grid-template-columns: minmax(0, 420px) minmax(0, 240px);
+  }
+}
+
+/* Table cells */
+.productCell {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  img,
+  .noImg {
+    flex: none;
+    width: 40px;
+    height: 50px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--color-bg-alt);
+  }
+  > span:last-child {
+    display: grid;
+    min-width: 0;
+  }
+}
+.stockBtn {
+  @include reset-button;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--color-line-strong);
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  &:focus-visible {
+    @include focus-ring;
+  }
+  @include hover {
+    border-style: solid;
+    border-color: var(--color-ink);
+  }
+}
+.stock_low {
+  background: var(--color-gold-soft);
+  border-color: transparent;
+  color: var(--color-gold-ink);
+  font-weight: 600;
+}
+.stock_out {
+  background: var(--color-danger-soft);
+  border-color: transparent;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.switch {
+  /* Anchors the hidden checkbox, so it scrolls with the table instead of widening the page. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-14);
+  cursor: pointer;
+  white-space: nowrap;
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  span {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--color-line-strong);
+    transition: background var(--dur-fast);
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+      transition: transform var(--dur-fast);
+    }
+  }
+  input:checked + span {
+    background: var(--color-accent);
+    &::after {
+      transform: translateX(16px);
+    }
+  }
+  input:focus-visible + span {
+    @include focus-ring;
+  }
+  input:disabled + span {
+    opacity: 0.5;
+  }
+}
+.stockForm {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* ── Product editor ── */
+.back {
+  margin-left: -4px;
+  margin-bottom: var(--s-2);
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+.editorMain,
+.editorSide {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.editorSide {
+  @include up(lg) {
+    position: sticky;
+    top: var(--s-4);
+  }
+}
+.card {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+  @include down(sm) {
+    padding: var(--s-4);
+  }
+}
+.cardTitle {
+  @include eyebrow;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
+}
+.row2 {
+  display: grid;
+  gap: var(--s-3);
+  @include up(sm) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.narrow {
+  max-width: 260px;
+}
+.formError {
+  grid-column: 1 / -1;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-input);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--fs-14);
+}
+.fieldError {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-danger);
+}
+.warnNote {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-input);
+  background: var(--color-gold-soft);
+  color: var(--color-gold-ink);
+  font-size: var(--fs-14);
+}
+
+/* Options (sizes, colours, lengths) */
+.variants {
+  display: grid;
+  gap: var(--s-3);
+}
+.presets {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.presetsLabel {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.presetBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.variantList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+/* Phones: each option is a small card with labelled boxes. Wider: a tidy table with one header row. */
+.variantRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: start;
+  padding: var(--s-3);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-bg-alt);
+  > button {
+    justify-self: end;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  > :first-child {
+    grid-column: 1;
+  }
+  @include up(md) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+    align-items: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    > button,
+    > :first-child {
+      grid-row: auto;
+      grid-column: auto;
+    }
+    label {
+      @include visually-hidden;
+    }
+  }
+}
+.variantHead {
+  display: none;
+  @include up(md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: var(--s-2);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+.iconDanger {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  color: var(--color-muted);
+  @include hover {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.addVariant {
+  justify-self: start;
+}
+
+/* Save bar: always within reach on a long form. */
+.saveBar {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 12px var(--s-4) calc(12px + env(safe-area-inset-bottom));
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.06);
+  @include down(sm) {
+    padding-inline: var(--s-3);
+  }
+}
+.saveRight {
+  display: flex;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* Category drawer */
+.drawerForm {
+  display: grid;
+  gap: var(--s-4);
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--color-line);
+}
+.footerRight {
+  display: flex;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* Phones: the top of the page already has "All products", so the save bar drops Cancel. */
+.hidePhone {
+  @include down(sm) {
+    display: none !important;
+  }
+}

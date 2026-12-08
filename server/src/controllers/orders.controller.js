@@ -1,3 +1,4 @@
+import { isTailored } from '@northwear/shared/pricing';
 import logger from '../config/logger.js';
 import { Order, MeasurementProfile, Review } from '../models/index.js';
 import { ok } from '../utils/respond.js';
@@ -9,6 +10,9 @@ import { snapshotProfile } from '../services/orders/checkout.js';
 import { changeStatus } from '../services/orders/status.js';
 import { renderInvoice } from '../services/orders/invoice.js';
 
+/** Reviews belong to made-to-measure styles, so only orders with one can be reviewed. */
+const hasTailored = (order) => order.items.some((i) => i.kind !== 'product');
+
 export async function listOrders(req, res) {
   const filter = { user: req.user._id };
   if (req.query.status === 'active') filter.status = { $nin: ['delivered', 'cancelled'] };
@@ -17,7 +21,7 @@ export async function listOrders(req, res) {
   const reviewed = new Set((await Review.find({ user: req.user._id, order: { $in: items.map((o) => o._id) } }, 'order').lean()).map((r) => String(r.order)));
   return ok(
     res,
-    items.map((o) => ({ ...orderRow(o), reviewed: reviewed.has(String(o._id)), canReview: o.status === 'delivered' && !reviewed.has(String(o._id)) })),
+    items.map((o) => ({ ...orderRow(o), reviewed: reviewed.has(String(o._id)), canReview: o.status === 'delivered' && hasTailored(o) && !reviewed.has(String(o._id)) })),
     meta
   );
 }
@@ -34,7 +38,7 @@ async function fullView(order, userId) {
   return {
     ...serializeOrder(order),
     review: review ? { id: String(review._id), rating: review.rating, text: review.text, approved: review.approved, createdAt: review.createdAt } : null,
-    canReview: order.status === 'delivered' && !review,
+    canReview: order.status === 'delivered' && hasTailored(order) && !review,
   };
 }
 
@@ -55,7 +59,7 @@ export async function attachMeasurements(req, res) {
   const ids = new Set(req.body.items);
   let changed = 0;
   for (const item of order.items) {
-    if (!ids.has(String(item._id))) continue;
+    if (!ids.has(String(item._id)) || !isTailored(item)) continue;
     item.measurementProfile = profile._id;
     item.measurementsSnapshot = snapshotProfile(profile);
     item.measurementMode = 'profile';
@@ -63,7 +67,7 @@ export async function attachMeasurements(req, res) {
   }
   if (!changed) throw AppError.badRequest('Those items aren’t on this order.');
   order.markModified('items');
-  if (order.status === 'awaiting_measurements' && order.items.every((i) => i.measurementsSnapshot)) {
+  if (order.status === 'awaiting_measurements' && order.items.every((i) => !isTailored(i) || i.measurementsSnapshot)) {
     await changeStatus(order, 'received', { note: `Measurements received (${profile.label}). Your tailor takes it from here.`, notify: false, by: req.user._id });
   } else {
     order.timeline.push({ status: order.status, note: `Measurements updated (${profile.label}).`, by: req.user._id });

@@ -8,6 +8,7 @@ import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CartLine } from './CartLine';
+import { isTailored } from '@northwear/shared/pricing';
 import s from './commerce.module.scss';
 
 /** The bag slides in when something is added. You stay on the page you were on. */
@@ -20,6 +21,7 @@ export function CartDrawer() {
   const requireAuth = useRequireAuth();
   const items = cart?.items || [];
   const blocked = items.some((i) => i.available === false);
+  const tailored = items.some(isTailored);
   const free = cart?.deliveryRules?.freeOver;
 
   const checkout = () =>
@@ -45,9 +47,19 @@ export function CartDrawer() {
               <strong aria-live="polite">{formatNaira(cart.subtotal)}</strong>
             </div>
             <p className={s.drawerNote}>
-              Delivery and measurements are sorted at checkout. Pay in full or a {cart.depositPct}% deposit.
+              {blocked
+                ? 'Something in your bag needs a look before checkout.'
+                : tailored
+                  ? `Delivery and measurements are sorted at checkout. Tailoring can start with a ${cart.depositPct}% deposit.`
+                  : 'Delivery is sorted at checkout. Market items are paid in full and packed within two days.'}
             </p>
-            <Button fullWidth size="lg" onClick={checkout} disabled={blocked} onMouseEnter={() => preloadRoute('/checkout')}>
+            <Button
+              fullWidth
+              size="lg"
+              onClick={checkout}
+              disabled={blocked}
+              onMouseEnter={() => preloadRoute('/checkout')}
+            >
               Checkout
             </Button>
             <Button fullWidth variant="ghost" to="/cart" onClick={hide}>
@@ -65,11 +77,16 @@ export function CartDrawer() {
             compact
             icon={<ShoppingBag />}
             title="Your bag is empty"
-            description="Choose a style, make it yours, and it will wait here while you browse."
+            description="Choose a style to have made, or pick up something ready from the Market. It will wait here while you browse."
             action={
-              <Button to="/collections" onClick={hide}>
-                Browse styles
-              </Button>
+              <div className={s.emptyActions}>
+                <Button to="/collections" onClick={hide}>
+                  Browse styles
+                </Button>
+                <Button to="/market" variant="secondary" onClick={hide}>
+                  Visit the Market
+                </Button>
+              </div>
             }
           />
         )
@@ -77,12 +94,20 @@ export function CartDrawer() {
         <>
           {free > 0 && cart.subtotal < free && (
             <p className={s.freeBar}>
-              <Truck size={15} aria-hidden="true" /> Free delivery anywhere in Nigeria on orders over {formatNaira(free)}.
+              <Truck size={15} aria-hidden="true" /> Free delivery anywhere in Nigeria on orders
+              over {formatNaira(free)}.
             </p>
           )}
           <ul className={s.lines}>
             {items.map((item) => (
-              <CartLine key={item.id} item={item} compact highlight={item.id === highlight} onQty={(it, qty) => update.mutate({ id: it.id, qty })} onRemove={removal.remove} />
+              <CartLine
+                key={item.id}
+                item={item}
+                compact
+                highlight={item.id === highlight}
+                onQty={(it, qty) => update.mutate({ id: it.id, qty })}
+                onRemove={removal.remove}
+              />
             ))}
           </ul>
         </>

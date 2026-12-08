@@ -10,6 +10,7 @@ import {
   draftKey,
   cartItemInput,
   cartItemUpdate,
+  cartProductInput,
   checkoutInput,
   slotsQuery,
   appointmentInput,
@@ -53,6 +54,7 @@ export function mountCommerce(router) {
   c.use(optionalAuth);
   c.get('/', h(cart.getCart));
   c.post('/items', ensureGuest, validate({ body: cartItemInput }), h(cart.addItem));
+  c.post('/products', ensureGuest, validate({ body: cartProductInput }), h(cart.addProduct));
   c.patch('/items/:itemId', validate({ params: z.object({ itemId: objectId }), body: cartItemUpdate }), h(cart.updateItem));
   c.delete('/items/:itemId', validate({ params: z.object({ itemId: objectId }) }), h(cart.removeItem));
   c.delete('/', h(cart.clearCart));

@@ -15,7 +15,7 @@ import sharp from 'sharp';
 import { JOB_TYPE_LABELS } from '@northwear/shared/constants';
 import env from '../../config/env.js';
 import logger from '../../config/logger.js';
-import { Style, Collection, Fabric, Programme, Job, BlogPost } from '../../models/index.js';
+import { Style, Collection, Fabric, Programme, Job, BlogPost, MarketCategory, Product } from '../../models/index.js';
 import { localStorage } from '../storage/local.js';
 import { homePhotos } from '../siteSettings.js';
 
@@ -29,6 +29,7 @@ const STATIC_PAGES = [
   ['/', 'daily', 1.0],
   ['/collections', 'daily', 0.9],
   ['/fabrics', 'weekly', 0.7],
+  ['/market', 'daily', 0.8],
   ['/try-on', 'monthly', 0.8],
   ['/book', 'monthly', 0.7],
   ['/academy', 'weekly', 0.8],
@@ -43,13 +44,15 @@ const STATIC_PAGES = [
 
 export async function sitemapXml() {
   const pub = { published: true };
-  const [styles, collections, fabrics, programmes, jobs, posts] = await Promise.all([
+  const [styles, collections, fabrics, programmes, jobs, posts, shelves, products] = await Promise.all([
     Style.find(pub, 'slug updatedAt').lean(),
     Collection.find(pub, 'slug updatedAt').lean(),
     Fabric.find(pub, 'slug updatedAt').lean(),
     Programme.find(pub, 'slug updatedAt').lean(),
     Job.find({ open: true }, 'slug updatedAt').lean(),
     BlogPost.find(pub, 'slug updatedAt').lean(),
+    MarketCategory.find(pub, 'slug updatedAt').lean(),
+    Product.find(pub, 'slug updatedAt').lean(),
   ]);
   const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
   const urls = [
@@ -60,6 +63,8 @@ export async function sitemapXml() {
     ...programmes.map((d) => ({ loc: `/academy/${d.slug}`, mod: day(d.updatedAt), freq: 'weekly', pr: 0.7 })),
     ...jobs.map((d) => ({ loc: `/careers/${d.slug}`, mod: day(d.updatedAt), freq: 'weekly', pr: 0.5 })),
     ...posts.map((d) => ({ loc: `/blog/${d.slug}`, mod: day(d.updatedAt), freq: 'monthly', pr: 0.6 })),
+    ...shelves.map((d) => ({ loc: `/market/c/${d.slug}`, mod: day(d.updatedAt), freq: 'weekly', pr: 0.6 })),
+    ...products.map((d) => ({ loc: `/market/${d.slug}`, mod: day(d.updatedAt), freq: 'weekly', pr: 0.6 })),
   ];
   const body = urls
     .map((u) => `  <url><loc>${xml(SITE() + u.loc)}</loc>${u.mod ? `<lastmod>${u.mod}</lastmod>` : ''}<changefreq>${u.freq}</changefreq><priority>${u.pr.toFixed(1)}</priority></url>`)
@@ -90,6 +95,7 @@ const DEFAULT_DESCRIPTION = 'Bespoke kaftans, babban riga, senators, suits and b
 const STATIC_META = {
   '/': { title: 'North Wear · Bespoke tailoring from the North', description: DEFAULT_DESCRIPTION },
   '/collections': { title: 'Collections', description: 'Kaftans, babban riga, senators, suits and bridal, each cut to your measurements.' },
+  '/market': { title: 'The Market', description: 'Ready-to-wear kaftans and jalabiya, shadda and lace by the yard, caps and accessories from our Kano workshop.' },
   '/fabrics': { title: 'Fabric library', description: 'Brocade, cashmere wool, voile, atiku and lace, chosen for the Northern climate.' },
   '/try-on': { title: 'AI Try-On', description: 'Upload one full-length photo and try any style and fabric on yourself in seconds.' },
   '/book': { title: 'Book a fitting', description: 'Fittings, consultations, measurements and home visits in Kano.' },
@@ -131,6 +137,16 @@ export async function pageMeta(rawPath) {
     case 'careers': {
       const j = await Job.findOne({ slug, open: true }, 'title summary location').lean();
       return j && { path: p, type: 'website', title: j.title, description: clip(j.summary || `Join the North Wear workshop in ${j.location}.`), image: og('job') };
+    }
+    case 'market': {
+      // /market/c/<shelf> or /market/<product>
+      if (slug === 'c') {
+        const shelf = p.split('/')[3];
+        const c = shelf && (await MarketCategory.findOne({ slug: shelf, published: true }, 'name description').lean());
+        return c && { path: p, type: 'website', title: `${c.name} · Market`, description: clip(c.description || STATIC_META['/market'].description), image: `${SITE()}/api/v1/og/page/home.jpg` };
+      }
+      const pr = await Product.findOne({ slug, published: true }, 'name summary price unit images').lean();
+      return pr && { path: p, type: 'product', title: pr.name, description: clip(`${pr.summary || ''} ${naira(pr.price)}${pr.unit && pr.unit !== 'piece' ? ` per ${pr.unit}` : ''} in the North Wear Market.`.trim()), image: pr.images?.[0]?.url || `${SITE()}/api/v1/og/page/home.jpg` };
     }
     case 'blog': {
       const b = await BlogPost.findOne({ slug, published: true }, 'title excerpt').lean();

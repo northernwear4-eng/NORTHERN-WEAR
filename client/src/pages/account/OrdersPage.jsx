@@ -19,13 +19,13 @@ function OrderRow({ order }) {
         <div className={s.orderBody}>
           <div className={s.orderTop}>
             <p className={s.orderNo}>{order.orderNo}</p>
-            <StatusBadge status={order.status} />
+            <StatusBadge status={order.status} kind={order.kind} />
           </div>
           <p className={s.orderItems}>
             {order.items.join(', ')}
             {order.itemCount > order.items.length ? ` (${order.itemCount} pieces)` : ''}
           </p>
-          {!['delivered', 'cancelled'].includes(order.status) && <StageProgress status={order.status} className={s.orderProgress} />}
+          {!['delivered', 'cancelled'].includes(order.status) && <StageProgress status={order.status} kind={order.kind} className={s.orderProgress} />}
           <p className={s.orderMeta}>
             Placed {formatDate(order.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })} · {formatNaira(order.total)}
             {order.balanceDue > 0 && order.status !== 'cancelled' && <strong className={s.due}> · {formatNaira(order.balanceDue)} balance</strong>}

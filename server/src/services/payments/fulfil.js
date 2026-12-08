@@ -4,6 +4,7 @@
  * after a server-to-server verify call. Safe to run twice for the same ref.
  */
 import { ERROR_CODES, APPOINTMENT_TYPE_LABELS } from '@northwear/shared/constants';
+import { isTailored } from '@northwear/shared/pricing';
 import env from '../../config/env.js';
 import logger from '../../config/logger.js';
 import { Payment, Order, Cart, User, nextSeq } from '../../models/index.js';
@@ -12,9 +13,12 @@ import { emitOrderUpdate, emitPaymentUpdate } from '../events.js';
 import { sendEmail } from '../email/mailer.js';
 import { bookAppointment, formatWhen } from '../appointments.js';
 import { fulfilAcademyPayment } from '../academy/enrolment.js';
+import { takeStock } from '../market/index.js';
 
 const naira = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
 const DAY = 86_400_000;
+/** Days to pack and hand over a Market-only order. */
+const MARKET_PACKING_DAYS = 2;
 
 /** Handles a raw webhook request for a provider. Throws 401 on a bad signature. */
 export async function handleWebhook(provider, raw, headers) {
@@ -114,9 +118,12 @@ async function createOrder(payment) {
 
   const d = payment.metadata.draft;
   const paidAt = payment.paidAt || new Date();
-  const awaiting = d.items.some((i) => !i.measurementsSnapshot);
+  // Market products come off the shelf; only workshop lines (garments, sewn cloth) wait for measurements and the bench.
+  const tailored = d.items.filter(isTailored);
+  const marketOnly = tailored.length === 0;
+  const awaiting = tailored.some((i) => !i.measurementsSnapshot);
   const status = awaiting ? 'awaiting_measurements' : 'received';
-  const longest = Math.max(...d.items.map((i) => i.turnaroundDays || 14));
+  const longest = Math.max(MARKET_PACKING_DAYS, ...tailored.map((i) => i.turnaroundDays || 14));
   const visitNote = d.visit ? ` Measurement visit booked for ${formatWhen(new Date(d.visit.start))}.` : '';
 
   let order;
@@ -137,7 +144,7 @@ async function createOrder(payment) {
         {
           status,
           at: paidAt,
-          note: `Order placed. ${naira(payment.amount)} paid${d.paymentPlan === 'deposit' ? ' as a deposit' : ''}.${awaiting ? ' We need your measurements before cutting.' : ''}${visitNote}`,
+          note: `Order placed. ${naira(payment.amount)} paid${d.paymentPlan === 'deposit' ? ' as a deposit' : ''}.${awaiting ? ' We need your measurements before cutting.' : ''}${marketOnly ? ' We’re packing your items.' : ''}${visitNote}`,
         },
       ],
       contact: d.contact,
@@ -150,6 +157,13 @@ async function createOrder(payment) {
   } catch (err) {
     if (err.code === 11000) return Order.findOne({ paymentRef: payment.ref }); // a parallel run won
     throw err;
+  }
+
+  // Market goods leave the shelf now. A shortfall never blocks a paid order: the team is told to sort it.
+  const short = await takeStock(d.items);
+  if (short.length) {
+    order.internalNotes.push({ text: `Sold beyond the stock we had: ${short.join(', ')}. Check the shelf and call the customer if anything is missing.` });
+    await order.save();
   }
 
   // Booked visit: try the chosen slot; if it went in the meantime, the team calls to rearrange.
@@ -211,7 +225,7 @@ async function sendOrderConfirmation(order, payment) {
     await sendEmail(order.contact.email, 'orderConfirmation', {
       name: order.contact.name,
       orderNo: order.orderNo,
-      items: order.items.map((i) => ({ name: i.styleName, fabric: i.fabricName, qty: i.qty, price: naira(i.lineTotal) })),
+      items: order.items.map((i) => ({ name: i.kind === 'product' ? (i.sewing ? `${i.sewing.styleName} in ${i.productName}` : i.productName) : i.styleName, fabric: i.kind === 'product' ? [i.variantLabel, i.sewing && `${i.qty} ${i.unit || 'yard'}s, sewn to measure`].filter(Boolean).join(' · ') : i.fabricName, qty: i.qty, price: naira(i.lineTotal) })),
       total: naira(order.total),
       paid: naira(payment.amount),
       balance: order.balanceDue > 0 ? naira(order.balanceDue) : null,

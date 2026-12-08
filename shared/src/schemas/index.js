@@ -6,3 +6,4 @@ export * from './commerce.js';
 export * from './academy.js';
 export * from './careers.js';
 export * from './site.js';
+export * from './market.js';

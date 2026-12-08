@@ -1,3 +1,4 @@
+import { isTailored } from '@northwear/shared/pricing';
 import crypto from 'node:crypto';
 import { ORDER_ACTIVE_STATUSES, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, MANUAL_PAYMENT_METHODS } from '@northwear/shared/constants';
 import { Order, Payment, User, Staff, MeasurementProfile, Appointment, TryOnJob, Review, SavedDesign } from '../models/index.js';
@@ -47,7 +48,7 @@ function orderFilter(q) {
   }
   if (q.q) {
     const rx = new RegExp(escapeRegex(q.q), 'i');
-    f.$or = [{ orderNo: rx }, { 'contact.name': rx }, { 'contact.email': rx }, { 'contact.phone': rx }, { 'items.styleName': rx }];
+    f.$or = [{ orderNo: rx }, { 'contact.name': rx }, { 'contact.email': rx }, { 'contact.phone': rx }, { 'items.styleName': rx }, { 'items.productName': rx }];
   }
   return f;
 }
@@ -168,13 +169,13 @@ export async function recordMeasurements(req, res) {
   }
   const ids = new Set(items);
   for (const item of order.items) {
-    if (!ids.has(String(item._id))) continue;
+    if (!ids.has(String(item._id)) || !isTailored(item)) continue;
     item.measurementProfile = profile._id;
     item.measurementsSnapshot = snapshotProfile(profile.toObject());
     item.measurementMode = 'profile';
   }
   order.markModified('items');
-  if (order.status === 'awaiting_measurements' && order.items.every((i) => i.measurementsSnapshot)) {
+  if (order.status === 'awaiting_measurements' && order.items.every((i) => !isTailored(i) || i.measurementsSnapshot)) {
     await changeStatus(order, 'received', { note: 'Measurements taken at the workshop. Your tailor takes it from here.', by: req.user._id });
   } else {
     order.timeline.push({ status: order.status, note: 'Measurements recorded by the workshop.', by: req.user._id });

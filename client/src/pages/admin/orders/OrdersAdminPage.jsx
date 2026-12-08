@@ -83,7 +83,7 @@ function OrdersTable({ params, setParam }) {
       ),
     },
     { key: 'items', header: 'Garments', hideable: true, cell: (o) => <span className={s.clip}>{o.items.join(', ')}</span> },
-    { key: 'status', header: 'Stage', sortable: true, cell: (o) => <StatusBadge status={o.status} /> },
+    { key: 'status', header: 'Stage', sortable: true, cell: (o) => <StatusBadge status={o.status} kind={o.kind} /> },
     { key: 'total', header: 'Total', sortable: true, align: 'right', cell: (o) => formatNaira(o.total) },
     { key: 'balanceDue', header: 'Balance', sortable: true, align: 'right', hideable: true, cell: (o) => (o.balanceDue > 0 ? <span className={s.due}>{formatNaira(o.balanceDue)}</span> : <span className={s.mutedSmall}>Paid</span>) },
     { key: 'paymentPlan', header: 'Plan', hideable: true, defaultHidden: true, cell: (o) => PAYMENT_PLAN_LABELS[o.paymentPlan] },

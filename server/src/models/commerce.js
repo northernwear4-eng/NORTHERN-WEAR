@@ -13,15 +13,30 @@ import {
 const { Schema, model } = mongoose;
 
 /* ─────────────────────────── Cart ─────────────────────────── */
+/** "Sew it for me" on Market cloth: the style to make, its sewing charge, and a note for the tailor. */
+const cartSewingSchema = new Schema(
+  {
+    style: { type: Schema.Types.ObjectId, ref: 'Style', required: true },
+    price: { type: Number, required: true, min: 0 },
+    notes: String,
+  },
+  { _id: false }
+);
+
 const cartItemSchema = new Schema({
-  style: { type: Schema.Types.ObjectId, ref: 'Style', required: true },
+  /** 'tailored': a configured garment made to measure. 'product': a ready-made item from the Market. */
+  kind: { type: String, enum: ['tailored', 'product'], default: 'tailored' },
+  style: { type: Schema.Types.ObjectId, ref: 'Style' },
+  product: { type: Schema.Types.ObjectId, ref: 'Product' },
+  variant: { type: Schema.Types.ObjectId },
   fabric: { type: Schema.Types.ObjectId, ref: 'Fabric' },
   selections: { type: Schema.Types.Mixed, default: {} },
   monogram: String,
   measurementProfile: { type: Schema.Types.ObjectId, ref: 'MeasurementProfile' },
-  qty: { type: Number, default: 1, min: 1, max: 20 },
+  qty: { type: Number, default: 1, min: 1, max: 100 },
   unitPrice: { type: Number, required: true, min: 0 },
   tryOnJob: { type: Schema.Types.ObjectId, ref: 'TryOnJob' },
+  sewing: { type: cartSewingSchema, default: undefined },
 });
 
 const cartSchema = new Schema(
@@ -37,6 +52,29 @@ export const Cart = model('Cart', cartSchema);
 /* ─────────────────────────── Order ────────────────────────── */
 // Items are snapshots: later catalogue edits never change a placed order.
 const orderItemSchema = new Schema({
+  kind: { type: String, enum: ['tailored', 'product'], default: 'tailored' },
+  // Market lines (snapshots, like the rest):
+  product: { type: Schema.Types.ObjectId, ref: 'Product' },
+  productName: String,
+  productImage: String,
+  variant: { type: Schema.Types.ObjectId },
+  variantLabel: String,
+  unit: String,
+  /** Market cloth we sew: a snapshot of the style and its charge. The line then needs measurements like any garment. */
+  sewing: {
+    type: new Schema(
+      {
+        style: { type: Schema.Types.ObjectId, ref: 'Style' },
+        styleName: String,
+        styleImage: String,
+        price: Number,
+        notes: String,
+      },
+      { _id: false }
+    ),
+    default: undefined,
+  },
+  // Made-to-measure lines:
   style: { type: Schema.Types.ObjectId, ref: 'Style' },
   styleName: String,
   styleImage: String,

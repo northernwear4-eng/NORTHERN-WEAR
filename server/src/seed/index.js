@@ -19,6 +19,7 @@ import { testimonials, faqs, settings } from './data/content.js';
 import { posts, moreFaqs, contactMessages } from './data/journal.js';
 import { seedCommerce } from './data/orders.js';
 import { seedCareersProgress } from './data/careersProgress.js';
+import { categories as marketCategoryRows, products as productRows } from './data/market.js';
 
 const DEMO_PASSWORD = env.SEED_ADMIN_PASSWORD;
 
@@ -33,6 +34,21 @@ const people = [
 
 const addDays = (d, n) => new Date(new Date(d).getTime() + n * 86400000);
 const monthYear = (d) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+
+/**
+ * Adds Market categories and products from seed data, skipping any that exist
+ * (matched by category slug and product name). Shared by the full seed and `seed:sync`.
+ */
+export async function insertMarket({ categories = marketCategoryRows, products = productRows, by } = {}) {
+  const have = new Map((await M.MarketCategory.find({}, 'slug').setOptions({ withDeleted: true }).lean()).map((c) => [c.slug, c._id]));
+  const newCategories = categories.filter((c) => !have.has(c.slug));
+  const after = have.size; // new categories go after the ones the shop already has
+  for (const [i, c] of newCategories.entries()) have.set(c.slug, (await M.MarketCategory.create({ ...c, order: after + i }))._id);
+  const haveProducts = new Set((await M.Product.find({}, 'name').setOptions({ withDeleted: true }).lean()).map((p) => p.name));
+  const newProducts = products.filter((p) => !haveProducts.has(p.name) && have.has(p.category));
+  for (const p of newProducts) await M.Product.create({ ...p, category: have.get(p.category), createdBy: by, updatedBy: by });
+  return { categories: newCategories.length, products: newProducts.length };
+}
 
 /**
  * Creates one programme from seed data with its cohorts, lessons and assignments.
@@ -113,6 +129,10 @@ export async function seed({ silent = false } = {}) {
   }
   await M.TryOnAsset.insertMany(assets);
   log(`· ${fabrics.length} fabrics, ${styleDocs.length} styles, ${collectionRows.length} collections, ${assets.length} try-on garments`);
+
+  /* Market */
+  const market = await insertMarket({ by: users.staff._id });
+  log(`· Market: ${market.categories} categories, ${market.products} products`);
 
   /* Academy */
   let lessonCount = 0;

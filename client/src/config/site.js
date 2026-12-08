@@ -46,6 +46,7 @@ export const whatsappLink = (text = 'Salam, I would like to ask about a garment.
 
 export const mainNav = [
   { label: 'Bespoke', to: '/collections' },
+  { label: 'Market', to: '/market' },
   { label: 'Try-On', to: '/try-on' },
   { label: 'Fabrics', to: '/fabrics' },
   { label: 'Academy', to: '/academy' },
@@ -56,6 +57,7 @@ export const mainNav = [
 export const footerNav = {
   Explore: [
     { label: 'Collections', to: '/collections' },
+    { label: 'The Market', to: '/market' },
     { label: 'Fabric library', to: '/fabrics' },
     { label: 'Try-On Studio', to: '/try-on' },
     { label: 'Book a fitting', to: '/book' },

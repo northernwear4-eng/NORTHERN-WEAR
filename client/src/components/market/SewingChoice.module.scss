@@ -1,0 +1,216 @@
+/* "Just the cloth / Sew it for me" and the style picker on cloth product pages. */
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.radio {
+  @include visually-hidden;
+}
+
+/* ── The two ways to buy ── */
+.finish {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.finishGrid {
+  display: grid;
+  gap: var(--s-2);
+  @include up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.finishCard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 26px);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+  /* The radio dot, drawn so it matches the hairline look. */
+  &::before {
+    content: '';
+    position: absolute;
+    left: var(--s-4);
+    top: calc(var(--s-4) + 3px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    transition:
+      border-color var(--dur-fast),
+      box-shadow var(--dur-fast);
+  }
+  @include hover {
+    border-color: var(--color-ink-soft);
+  }
+  &:has(.radio:focus-visible) {
+    @include focus-ring;
+  }
+}
+.finishOn {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+  &::before {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 4px var(--color-surface);
+    background: var(--color-ink);
+  }
+}
+.finishTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.finishText {
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+.finishMeta {
+  margin-top: 4px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-gold-ink);
+}
+
+/* ── Style picker ── */
+.picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tabs {
+  display: flex;
+  gap: var(--s-4);
+  margin-bottom: var(--s-3);
+  border-bottom: 1px solid var(--color-line);
+}
+.tab {
+  @include reset-button;
+  min-height: 36px;
+  margin-bottom: -1px;
+  border-bottom: 1px solid transparent;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  transition:
+    color var(--dur-fast),
+    border-color var(--dur-fast);
+  &:focus-visible {
+    @include focus-ring;
+  }
+  @include hover {
+    color: var(--color-ink);
+  }
+}
+.tabOn {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
+}
+.styles {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 128px;
+  gap: var(--s-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px var(--s-2);
+  scrollbar-width: thin;
+}
+/* Positioned so the hidden radio stays inside the scroller (it would widen the page otherwise). */
+.styleCard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  scroll-snap-align: start;
+  cursor: pointer;
+  &:has(.radio:focus-visible) .styleImg {
+    @include focus-ring;
+  }
+  @include hover {
+    .styleImg img {
+      transform: scale(1.04);
+    }
+  }
+}
+.skeleton {
+  aspect-ratio: 3 / 4;
+  border-radius: 2px;
+  background: var(--color-bg-alt);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.styleImg {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--dur-fast);
+  img {
+    transition: transform 600ms var(--ease-out);
+  }
+}
+.styleOn .styleImg {
+  outline: 2px solid var(--color-ink);
+}
+.tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.styleName {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.styleMeta {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.quiet {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.error {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-14);
+  color: var(--color-danger);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

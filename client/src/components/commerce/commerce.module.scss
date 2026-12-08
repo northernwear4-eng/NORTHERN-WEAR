@@ -93,6 +93,30 @@
   font-size: var(--fs-14);
   color: var(--color-muted);
 }
+/* "Sew it for me" on a Market cloth line. */
+.lineSewing {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+  svg {
+    flex: none;
+    margin-top: 4px;
+    color: var(--color-gold-ink);
+  }
+  strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+}
+.lineSewNote {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  font-style: italic;
+}
 .linePrice {
   margin: 0;
   font-weight: 600;
@@ -261,4 +285,22 @@
   &.heartOn {
     color: var(--color-danger);
   }
+}
+
+/* "6 yards": the unit after a Market quantity. */
+.qtyUnit {
+  font-weight: 400;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+.qty output:has(.qtyUnit) {
+  padding: 0 4px;
+}
+
+/* Two ways out of an empty bag: have something made, or buy it ready. */
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
 }

@@ -62,7 +62,8 @@ export const adminSiteApi = {
 
 /** Everyone who works here: one search box and the bell. */
 export const deskApi = {
-  search: (q, signal) => http.get('/admin/desk/search', { params: { q }, signal }).then((r) => r.data.data),
+  search: (q, signal) =>
+    http.get('/admin/desk/search', { params: { q }, signal }).then((r) => r.data.data),
   notifications: () => get('/admin/desk/notifications'),
   seen: () => post('/admin/desk/notifications/seen'),
 };
@@ -117,10 +118,36 @@ export const adminCatalogueApi = {
   tryOnStats: (days) => get('/admin/catalogue/tryon/stats', { days }),
 };
 
+/** The Market: ready-made clothes, cloth by the yard, caps and accessories. */
+export const marketApi = {
+  categories: () => get('/market/categories'),
+  products: (params) => getPage('/market/products', params),
+  product: (slug) => get(`/market/products/${slug}`),
+  /** Styles we'll sew from Market cloth, with the sewing charge and the yards each takes. */
+  sewingStyles: () => get('/market/sewing-styles'),
+};
+
+/** Admin and staff: stock the Market. Photos upload through catalogueAdminApi.signature('market'). */
+export const adminMarketApi = {
+  categories: () => get('/admin/market/categories'),
+  createCategory: (body) => post('/admin/market/categories', body),
+  updateCategory: (id, body) => put(`/admin/market/categories/${id}`, body),
+  removeCategory: (id) => del(`/admin/market/categories/${id}`),
+  products: (params) => getPage('/admin/market/products', params),
+  product: (id) => get(`/admin/market/products/${id}`),
+  createProduct: (body) => post('/admin/market/products', body),
+  updateProduct: (id, body) => put(`/admin/market/products/${id}`, body),
+  setPublished: (id, published) => patch(`/admin/market/products/${id}/published`, { published }),
+  adjustStock: (id, body) => post(`/admin/market/products/${id}/stock`, body),
+  removeProduct: (id) => del(`/admin/market/products/${id}`),
+};
+
 /* ── Phase 3: bespoke commerce ── */
 export const cartApi = {
   get: () => get('/cart'),
   add: (body) => post('/cart/items', body),
+  /** A Market product: { product, variant?, qty }. */
+  addProduct: (body) => post('/cart/products', body),
   update: (id, body) => patch(`/cart/items/${id}`, body),
   remove: (id) => del(`/cart/items/${id}`),
   clear: () => del('/cart'),
@@ -187,7 +214,12 @@ export const adminCommerceApi = {
   stats: () => get('/admin/commerce/stats'),
   staff: () => get('/admin/staff'),
   orders: (params) => getPage('/admin/orders', params),
-  ordersCsv: (params) => download('/admin/orders', { ...params, format: 'csv', page: undefined, limit: undefined }, 'north-wear-orders.csv'),
+  ordersCsv: (params) =>
+    download(
+      '/admin/orders',
+      { ...params, format: 'csv', page: undefined, limit: undefined },
+      'north-wear-orders.csv'
+    ),
   board: () => get('/admin/orders/board'),
   order: (id) => get(`/admin/orders/${id}`),
   setStatus: (id, body) => post(`/admin/orders/${id}/status`, body),
@@ -197,7 +229,8 @@ export const adminCommerceApi = {
   recordMeasurements: (id, body) => post(`/admin/orders/${id}/measurements`, body),
   recordPayment: (id, body) => post(`/admin/orders/${id}/payments`, body),
   photoSignature: (id) => post(`/admin/orders/${id}/photos/signature`),
-  invoice: (id, orderNo) => download(`/admin/orders/${id}/invoice.pdf`, {}, `north-wear-${orderNo}.pdf`),
+  invoice: (id, orderNo) =>
+    download(`/admin/orders/${id}/invoice.pdf`, {}, `north-wear-${orderNo}.pdf`),
   appointments: (params) => getPage('/admin/appointments', params),
   createAppointment: (body) => post('/admin/appointments', body),
   updateAppointment: (id, body) => patch(`/admin/appointments/${id}`, body),
@@ -207,7 +240,12 @@ export const adminCommerceApi = {
   moderateReview: (id, approved) => patch(`/admin/reviews/${id}`, { approved }),
   removeReview: (id) => del(`/admin/reviews/${id}`),
   payments: (params) => getPage('/admin/payments', params),
-  paymentsCsv: (params) => download('/admin/payments', { ...params, format: 'csv', page: undefined, limit: undefined }, 'north-wear-payments.csv'),
+  paymentsCsv: (params) =>
+    download(
+      '/admin/payments',
+      { ...params, format: 'csv', page: undefined, limit: undefined },
+      'north-wear-payments.csv'
+    ),
 };
 
 export const academyApi = {
@@ -225,14 +263,25 @@ export const learnApi = {
   overview: (id) => get(`/learn/${id}`),
   lessons: (id) => get(`/learn/${id}/lessons`),
   progress: (id, lessonId, body) => patch(`/learn/${id}/lessons/${lessonId}`, body),
-  patternSheet: (id, lesson) => download(`/learn/${id}/lessons/${lesson.id}/pattern.pdf`, {}, `pattern-week-${lesson.week}-${lesson.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`),
+  patternSheet: (id, lesson) =>
+    download(
+      `/learn/${id}/lessons/${lesson.id}/pattern.pdf`,
+      {},
+      `pattern-week-${lesson.week}-${lesson.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`
+    ),
   assignments: (id) => get(`/learn/${id}/assignments`),
   signature: (id) => post(`/learn/${id}/uploads/signature`),
-  submit: (id, assignmentId, body) => post(`/learn/${id}/assignments/${assignmentId}/submission`, body),
+  submit: (id, assignmentId, body) =>
+    post(`/learn/${id}/assignments/${assignmentId}/submission`, body),
   attendance: (id) => get(`/learn/${id}/attendance`),
   pay: (id, scope = 'next') => post(`/learn/${id}/pay`, { scope }),
   certificates: () => get('/certificates/mine'),
-  certificatePdf: (certNo) => download(`/certificates/${encodeURIComponent(certNo)}/pdf`, {}, `north-wear-certificate-${certNo}.pdf`),
+  certificatePdf: (certNo) =>
+    download(
+      `/certificates/${encodeURIComponent(certNo)}/pdf`,
+      {},
+      `north-wear-certificate-${certNo}.pdf`
+    ),
 };
 
 export const adminAcademyApi = {
@@ -243,10 +292,12 @@ export const adminAcademyApi = {
   createProgramme: (body) => post('/admin/academy/programmes', body),
   updateProgramme: (id, body) => put(`/admin/academy/programmes/${id}`, body),
   removeProgramme: (id) => del(`/admin/academy/programmes/${id}`),
-  createLesson: (programmeId, body) => post(`/admin/academy/programmes/${programmeId}/lessons`, body),
+  createLesson: (programmeId, body) =>
+    post(`/admin/academy/programmes/${programmeId}/lessons`, body),
   updateLesson: (id, body) => put(`/admin/academy/lessons/${id}`, body),
   removeLesson: (id) => del(`/admin/academy/lessons/${id}`),
-  createAssignment: (programmeId, body) => post(`/admin/academy/programmes/${programmeId}/assignments`, body),
+  createAssignment: (programmeId, body) =>
+    post(`/admin/academy/programmes/${programmeId}/assignments`, body),
   updateAssignment: (id, body) => put(`/admin/academy/assignments/${id}`, body),
   removeAssignment: (id) => del(`/admin/academy/assignments/${id}`),
   cohorts: (params) => get('/admin/academy/cohorts', params),
@@ -268,7 +319,8 @@ export const adminAcademyApi = {
   issue: (body) => post('/admin/academy/certificates', body),
   revoke: (id, reason) => post(`/admin/academy/certificates/${id}/revoke`, { reason }),
   reinstate: (id) => post(`/admin/academy/certificates/${id}/reinstate`),
-  certificatePdf: (c) => download(`/admin/academy/certificates/${c.id}/pdf`, {}, `certificate-${c.certNo}.pdf`),
+  certificatePdf: (c) =>
+    download(`/admin/academy/certificates/${c.id}/pdf`, {}, `certificate-${c.certNo}.pdf`),
 };
 
 export const careersApi = {
@@ -280,7 +332,10 @@ export const careersApi = {
     const form = new FormData();
     form.append('file', file);
     return http
-      .post('/careers/cv', form, { timeout: 60_000, onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)) })
+      .post('/careers/cv', form, {
+        timeout: 60_000,
+        onUploadProgress: (e) => e.total && onProgress?.(Math.round((e.loaded / e.total) * 100)),
+      })
       .then((r) => r.data.data);
   },
   checkCertificate: (body) => post('/careers/certificate-check', body),
@@ -330,6 +385,13 @@ export const qk = {
   adminAssets: ['admin', 'catalogue', 'assets'],
   adminTryOnStats: (days) => ['admin', 'tryon-stats', days],
   cart: ['cart'],
+  marketCategories: ['public', 'market', 'categories'],
+  marketProducts: (params) => ['public', 'market', 'products', params],
+  marketProduct: (slug) => ['public', 'market', 'product', slug],
+  marketSewingStyles: ['public', 'market', 'sewing-styles'],
+  adminMarketCategories: ['admin', 'market', 'categories'],
+  adminMarketProducts: (params) => ['admin', 'market', 'products', params],
+  adminMarketProduct: (id) => ['admin', 'market', 'product', id],
   measurements: ['me', 'measurements'],
   wishlist: ['me', 'wishlist'],
   designs: ['me', 'designs'],

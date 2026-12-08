@@ -100,7 +100,8 @@ export const cartItemInput = z.object({
 
 export const cartItemUpdate = z
   .object({
-    qty: z.coerce.number().int().min(1).max(20).optional(),
+    // Market lines go up to PRODUCT_MAX_QTY; the server holds tailored lines to 20.
+    qty: z.coerce.number().int().min(1).max(100).optional(),
     measurementProfile: objectId.nullable().optional(),
     fabric: objectId.optional(),
     selections: selectionsSchema.optional(),
@@ -137,9 +138,8 @@ export const checkoutInput = z
   .object({
     contact: contactSchema,
     delivery: deliverySchema,
-    measurements: z
-      .array(z.object({ itemId: objectId, mode: z.enum(MEASUREMENT_MODES), profile: objectId.optional() }))
-      .min(1, 'Your bag is empty'),
+    /** One per made-to-measure line; market products need none (a market-only bag sends an empty list). */
+    measurements: z.array(z.object({ itemId: objectId, mode: z.enum(MEASUREMENT_MODES), profile: objectId.optional() })).default([]),
     visit: z.object({ start: z.coerce.date(), type: z.enum(['measurement', 'home_visit']) }).optional(),
     paymentPlan: z.enum(PAYMENT_PLAN.values).default('full'),
     notes: optionalText(500),

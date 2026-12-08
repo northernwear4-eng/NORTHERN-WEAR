@@ -19,7 +19,7 @@ export function VisitUs() {
         <p className={s.subcaps}>Tea is always on</p>
       </Reveal>
       <div className={s.visitGrid}>
-        <Img src={workshop.src} alt={workshop.alt} ratio={4 / 5} sizes="(min-width: 1024px) 30vw, 100vw" />
+        <Img  src={workshop.src} alt={workshop.alt} ratio={4 / 5} sizes="(min-width: 1024px) 30vw, 100vw" />
         <div className={s.visitInfo}>
           <p className={s.bodyText}>
             Come and feel the fabrics, see work in progress on the benches, and talk through what you have in mind. Walk-ins are welcome; book

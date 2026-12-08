@@ -7,7 +7,7 @@ import { Style, Fabric } from '../../models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { getSetting } from '../settings.js';
 
-export const STYLE_FIELDS = 'name slug images basePrice optionGroups allowedFabrics defaultFabric turnaroundDays published category';
+export const STYLE_FIELDS = 'name slug images basePrice sewingPrice optionGroups allowedFabrics defaultFabric turnaroundDays published category';
 export const FABRIC_FIELDS = 'name slug hex pattern swatch images material published';
 
 export async function orderSettings() {

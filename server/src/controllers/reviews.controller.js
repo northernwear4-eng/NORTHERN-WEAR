@@ -38,8 +38,9 @@ export async function create(req, res) {
   const order = await Order.findOne({ _id: b.order, user: req.user._id }).lean();
   if (!order) throw AppError.notFound('We couldn’t find that order.');
   if (order.status !== 'delivered') throw AppError.conflict('You can review your order once you’ve collected it.');
-  const styles = order.items.map((i) => String(i.style)).filter(Boolean);
+  const styles = order.items.filter((i) => i.style).map((i) => String(i.style));
   const style = b.style || styles[0];
+  if (!style) throw AppError.badRequest('Reviews are for garments we made for you. This order only had Market items.');
   if (!styles.includes(String(style))) throw AppError.badRequest('That style isn’t on this order.', { style: 'Not on this order' });
   const own = `reviews/${req.user._id}/`;
   if (b.images.some((id) => !id.includes(own))) throw AppError.badRequest('Please upload photos again.', { images: 'Upload again' });

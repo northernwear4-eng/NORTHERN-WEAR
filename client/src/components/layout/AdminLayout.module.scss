@@ -1,6 +1,8 @@
 .shell {
   --sidebar-w: 248px;
   display: grid;
+  /* One column on phones and tablets that never grows past the screen: wide tables scroll inside it. */
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   background: var(--color-bg);
   @include up(lg) {

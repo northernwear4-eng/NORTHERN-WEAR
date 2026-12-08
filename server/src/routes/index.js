@@ -42,6 +42,7 @@ import * as tryon from '../controllers/tryon.controller.js';
 import * as uploads from '../controllers/uploads.controller.js';
 import { localStorage } from '../services/storage/local.js';
 import { mountCommerce } from './commerce.js';
+import { mountMarket } from './market.js';
 import { mountAcademy } from './academy.js';
 import { mountCareers } from './careers.js';
 import { mountSite } from './site.js';
@@ -151,6 +152,9 @@ cat.get('/tryon/stats', h(adminCat.tryOnStats));
 /* ── Bespoke commerce: bag, checkout, orders, bookings, reviews ── */
 const commerce = mountCommerce(router);
 
+/* ── The Market: ready-made clothes, cloth by the yard, caps ── */
+const market = mountMarket(router);
+
 /* ── Academy: programmes, enrolment, workspace, certificates ── */
 const academy = mountAcademy(router);
 
@@ -161,6 +165,7 @@ const careers = mountCareers(router);
 const site = mountSite(router);
 
 router.use('/admin/catalogue', cat); // before /admin, which is admin-only
+router.use('/admin/market', market.admin); // admin + staff
 router.use('/admin/academy', academy.admin); // admin + tutors
 router.use('/admin/careers', careers.admin); // admin only
 router.use('/admin/desk', site.desk); // admin, staff and tutors

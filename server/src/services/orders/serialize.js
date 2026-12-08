@@ -1,5 +1,6 @@
 /** What customers and staff see of an order. Internal notes never leave the admin view. */
 import { ORDER_STATUS_LABELS } from '@northwear/shared/constants';
+import { isTailored } from '@northwear/shared/pricing';
 import env from '../../config/env.js';
 import { storage } from '../storage/index.js';
 import { scopedToken, verifyScopedToken } from '../../utils/crypto.js';
@@ -16,10 +17,52 @@ const appointmentCard = (a) =>
     ? { id: String(a._id), type: a.type, start: a.start, end: a.end, status: a.status, location: a.location, address: a.address }
     : null;
 
+const isProduct = (i) => i.kind === 'product';
+/** Workshop lines that still need measurements (garments and sewn cloth; plain Market goods never do). */
+const needsMeasurements = (items = []) => items.some((i) => isTailored(i) && !i.measurementsSnapshot);
+/**
+ * 'market' (only ready-made goods, the short packed-and-sent journey), 'tailored' (all workshop work,
+ * sewn cloth included), or 'mixed': lets the pages show the right journey.
+ */
+export const orderKind = (items = []) => {
+  const workshop = items.filter(isTailored).length;
+  return workshop === items.length ? 'tailored' : workshop === 0 ? 'market' : 'mixed';
+};
+/** A line's display name and picture, whichever kind it is. */
+export const lineName = (i) =>
+  isProduct(i) ? `${i.sewing ? `${i.sewing.styleName} in ` : ''}${i.productName}${i.variantLabel ? ` (${i.variantLabel})` : ''}` : i.styleName;
+const lineImage = (i) => (isProduct(i) ? i.productImage : i.styleImage);
+
 function itemView(i) {
   const job = i.tryOnJob && typeof i.tryOnJob === 'object' ? i.tryOnJob : null;
+  if (isProduct(i)) {
+    return {
+      id: String(i._id),
+      kind: 'product',
+      name: i.productName,
+      image: i.productImage || null,
+      product: i.product ? String(i.product._id || i.product) : null,
+      productSlug: i.product?.slug || null,
+      variantLabel: i.variantLabel || null,
+      unit: i.unit || 'piece',
+      // Kept so older screens that only know garments still show a name and picture.
+      styleName: lineName(i),
+      styleImage: i.productImage || null,
+      selectionLabels: [],
+      qty: i.qty,
+      unitPrice: i.unitPrice,
+      lineTotal: i.lineTotal,
+      // "Sew it for me": the style it's made into, and the measurements like any garment.
+      sewing: i.sewing ? { style: i.sewing.style ? String(i.sewing.style._id || i.sewing.style) : null, styleName: i.sewing.styleName, styleImage: i.sewing.styleImage || null, price: i.sewing.price, notes: i.sewing.notes || null } : null,
+      measurementMode: i.sewing ? i.measurementMode : undefined,
+      measurements: i.sewing ? i.measurementsSnapshot || null : null,
+    };
+  }
   return {
     id: String(i._id),
+    kind: 'tailored',
+    name: i.styleName,
+    image: i.styleImage || null,
     style: i.style ? String(i.style._id || i.style) : null,
     styleSlug: i.style?.slug || null,
     styleName: i.styleName,
@@ -68,7 +111,8 @@ export function serializeOrder(o, { admin = false } = {}) {
     appointment: appointmentCard(o.appointment),
     tailors: (o.assignedStaff || []).map(staffCard).filter(Boolean),
     canPayBalance: o.balanceDue > 0 && o.status !== 'cancelled',
-    awaitingMeasurements: (o.items || []).some((i) => !i.measurementsSnapshot),
+    awaitingMeasurements: needsMeasurements(o.items),
+    kind: orderKind(o.items),
     reviewRequestedAt: o.reviewRequestedAt || null,
   };
   if (!admin) return { ...base, streamToken: orderStreamToken(o._id) };
@@ -91,8 +135,8 @@ export function orderRow(o) {
     customer: o.contact?.name || o.user?.name,
     phone: o.contact?.phone,
     email: o.contact?.email,
-    items: (o.items || []).map((i) => i.styleName),
-    image: o.items?.[0]?.styleImage || null,
+    items: (o.items || []).map(lineName),
+    image: lineImage(o.items?.[0] || {}) || null,
     itemCount: (o.items || []).reduce((n, i) => n + (i.qty || 1), 0),
     total: o.total,
     amountPaid: o.amountPaid,
@@ -102,7 +146,8 @@ export function orderRow(o) {
     dueDate: o.dueDate,
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
-    awaitingMeasurements: (o.items || []).some((i) => !i.measurementsSnapshot),
+    awaitingMeasurements: needsMeasurements(o.items),
+    kind: orderKind(o.items),
     assignedStaff: (o.assignedStaff || []).map((s) => (s && typeof s === 'object' && s.title ? { id: String(s._id), name: s.user?.name, title: s.title } : { id: String(s) })),
   };
 }
@@ -112,6 +157,7 @@ export const ORDER_POPULATE = [
   { path: 'appointment', select: 'type start end status location address' },
   { path: 'items.tryOnJob', select: 'resultImage purgedAt' },
   { path: 'items.style', select: 'slug' },
+  { path: 'items.product', select: 'slug', options: { withDeleted: true } },
 ];
 export const ADMIN_ORDER_POPULATE = [
   ...ORDER_POPULATE,

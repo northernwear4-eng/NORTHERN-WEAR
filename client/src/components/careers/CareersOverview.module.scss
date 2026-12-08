@@ -1,0 +1,180 @@
+/* The careers overview in an applicant's account. */
+
+.summary {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--radius-card);
+  background: var(--color-band);
+  color: var(--color-on-band);
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--s-5) var(--s-6);
+  }
+}
+.kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold-on-band);
+}
+.next {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-18);
+  line-height: 1.45;
+  svg {
+    flex: none;
+    margin-top: 4px;
+    color: var(--color-gold-on-band);
+  }
+  strong {
+    font-weight: 600;
+  }
+}
+.lead {
+  margin: var(--s-2) 0 0;
+  max-width: 52ch;
+  font-size: var(--fs-16);
+  opacity: 0.92;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.title {
+  font-size: var(--fs-28);
+}
+.apps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  text-decoration: none;
+  @include hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.pair {
+  display: grid;
+  gap: var(--s-4);
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.panelTitle {
+  font-size: var(--fs-22);
+}
+.muted {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.contact {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-14);
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  svg {
+    flex: none;
+    color: var(--color-muted);
+  }
+}
+.missing {
+  color: var(--color-gold-ink);
+}
+.roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  li + li {
+    border-top: 1px solid var(--color-line);
+  }
+}
+.role {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+  @include hover {
+    .roleTitle {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.roleTitle {
+  font-weight: 600;
+}
+.roleMeta {
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+}
+
+.learn {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+  > svg {
+    color: var(--color-gold-ink);
+  }
+  @include up(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-4);
+  }
+}
+.foot {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  a {
+    color: var(--color-ink);
+  }
+}

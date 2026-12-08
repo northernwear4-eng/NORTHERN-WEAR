@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { LayoutDashboard, LogOut, Package, Ruler, Settings, User } from 'lucide-react';
+import { Briefcase, LayoutDashboard, LogOut, Package, Ruler, Settings, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthModal } from '@/stores/authModalStore';
 import { IconButton } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { firstName } from '@/lib/format';
-import { dashboardLabel, isMember, isTeam } from '@/lib/dashboards';
+import { dashboardLabel, isMember, isTeam, showsShop } from '@/lib/dashboards';
 import { PrefetchLink } from './PrefetchLink';
 import s from './UserMenu.module.scss';
 
@@ -46,8 +46,13 @@ export function UserMenu() {
     ...(isMember(user)
       ? [
           { to: '/account', label: 'My account', icon: User },
-          { to: '/account/orders', label: 'Orders', icon: Package },
-          { to: '/account/measurements', label: 'Measurements', icon: Ruler },
+          ...(user.roles.includes('applicant') ? [{ to: '/account/applications', label: 'Applications', icon: Briefcase }] : []),
+          ...(showsShop(user)
+            ? [
+                { to: '/account/orders', label: 'Orders', icon: Package },
+                { to: '/account/measurements', label: 'Measurements', icon: Ruler },
+              ]
+            : []),
         ]
       : []),
     { to: '/account/settings', label: 'Settings', icon: Settings },

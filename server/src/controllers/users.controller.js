@@ -1,9 +1,10 @@
 import { ERROR_CODES } from '@northwear/shared/constants';
-import { User, toPublicUser } from '../models/index.js';
+import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { ok } from '../utils/respond.js';
 import { sendEmail } from '../services/email/mailer.js';
 import { issueSession, revokeAllForUser, setRefreshCookie } from '../services/token.service.js';
+import { sessionUser } from '../services/account/sessionUser.js';
 
 export async function updateMe(req, res) {
   const user = await User.findById(req.user._id);
@@ -17,7 +18,7 @@ export async function updateMe(req, res) {
     user.markModified('notificationPrefs');
   }
   await user.save();
-  return ok(res, { user: toPublicUser(user) });
+  return ok(res, { user: await sessionUser(user) });
 }
 
 /** Changes the password, signs out other devices, and keeps this one signed in. */
@@ -36,5 +37,5 @@ export async function changePassword(req, res) {
   const fresh = await User.findById(user._id);
   const { accessToken, refreshToken } = await issueSession(fresh, { userAgent: req.get('user-agent'), ip: req.ip });
   setRefreshCookie(res, refreshToken);
-  return ok(res, { user: toPublicUser(fresh), accessToken });
+  return ok(res, { user: await sessionUser(fresh), accessToken });
 }

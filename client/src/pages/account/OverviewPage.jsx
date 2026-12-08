@@ -10,9 +10,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ROLE_LABELS } from '@northwear/shared/constants';
+import { isCareersOnly } from '@/lib/dashboards';
+import { CareersOverview } from '@/components/careers/CareersOverview';
 import s from './account.module.scss';
 
-function VerifyBanner() {
+function VerifyBanner({ careers }) {
   const resend = useMutation({
     mutationFn: authApi.resendVerification,
     onSuccess: () => toast.success('A fresh confirmation link is on its way.'),
@@ -22,7 +24,7 @@ function VerifyBanner() {
     <div className={s.banner} role="status">
       <MailWarning size={20} aria-hidden="true" />
       <p>
-        <strong>Please confirm your email.</strong> We sent you a link so order updates and receipts reach the right inbox.
+        <strong>Please confirm your email.</strong> We sent you a link so {careers ? 'interview invitations and offers' : 'order updates and receipts'} reach the right inbox.
       </p>
       <Button size="sm" variant="secondary" onClick={() => resend.mutate()} loading={resend.isPending} disabled={resend.isSuccess}>
         {resend.isSuccess ? 'Sent' : 'Resend link'}
@@ -58,8 +60,24 @@ function useOrdersShortcut() {
   };
 }
 
+/** Someone who applied for a job and hasn't shopped: their account is about the application. */
+function CareersAccount({ user }) {
+  return (
+    <div className={s.stack}>
+      <Seo title="My applications" noindex />
+      {!user.emailVerified && <VerifyBanner careers />}
+      <CareersOverview user={user} />
+    </div>
+  );
+}
+
 export default function OverviewPage() {
-  const { user, hasRole } = useAuth();
+  const { user } = useAuth();
+  return isCareersOnly(user) ? <CareersAccount user={user} /> : <ShopOverview user={user} />;
+}
+
+function ShopOverview({ user }) {
+  const { hasRole } = useAuth();
   const ordersCard = useOrdersShortcut();
   const cards = [ordersCard, ...shortcuts.slice(1), hasRole('student') ? LEARNING : hasRole('applicant') ? APPLICATIONS : APPOINTMENTS];
   return (

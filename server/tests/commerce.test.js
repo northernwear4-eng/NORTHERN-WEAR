@@ -105,6 +105,56 @@ describe('bag', () => {
   });
 });
 
+describe('a guest bag that changes hands', () => {
+  test('signing up keeps the bag, even when the browser refuses the guest cookie', async () => {
+    // No cookie jar: like Safari refusing a third-party cookie. The web app sends its own id instead.
+    const guest = { 'X-Guest-Id': crypto.randomUUID() };
+    await request(app).post('/api/v1/cart/items').set(guest).send({ style: String(style._id) }).expect(201);
+    const bag = await request(app).get('/api/v1/cart').set(guest).expect(200);
+    expect(bag.body.data.items).toHaveLength(1);
+
+    const reg = await request(app)
+      .post('/api/v1/auth/register')
+      .set(guest)
+      .send({ name: 'Musa Bello', email: 'musa@example.com', phone: '08031234567', password: 'needle-and-thread-1' })
+      .expect(201);
+    const auth = { Authorization: `Bearer ${reg.body.data.accessToken}` };
+    const mine = await request(app).get('/api/v1/cart').set(auth).expect(200);
+    expect(mine.body.data.items.map((i) => i.style.name)).toEqual(['Test Babban Riga']);
+    // The guest bag is gone, not duplicated.
+    expect((await request(app).get('/api/v1/cart').set(guest).expect(200)).body.data.items).toHaveLength(0);
+  });
+
+  test('signing in folds the guest bag into the one already on the account', async () => {
+    const { user } = await account();
+    await Cart.create({ user: user._id, items: [{ style: style._id, fabric: fabricB._id, qty: 1, unitPrice: 100000 }] });
+    const guest = { 'X-Guest-Id': crypto.randomUUID() };
+    await request(app).post('/api/v1/cart/items').set(guest).send({ style: String(style._id) }).expect(201);
+    const login = await request(app).post('/api/v1/auth/login').set(guest).send({ email: user.email, password: 'kaftan-2026' }).expect(200);
+    const mine = await request(app).get('/api/v1/cart').set({ Authorization: `Bearer ${login.body.data.accessToken}` }).expect(200);
+    expect(mine.body.data.items).toHaveLength(2);
+  });
+});
+
+describe('whose dashboard', () => {
+  test('an applicant who never shopped gets a careers dashboard; a fitting brings the shop back', async () => {
+    const { agent, user, auth } = await account(['customer', 'applicant']);
+    const me = async () => (await agent.get('/api/v1/auth/me').set(auth).expect(200)).body.data.user;
+    expect((await me()).hasShopped).toBe(false);
+
+    // An interview is part of applying, not shopping.
+    const start = new Date(Date.now() + 3 * DAY);
+    await Appointment.create({ user: user._id, type: 'interview', start, end: new Date(start.getTime() + 3_600_000) });
+    expect((await me()).hasShopped).toBe(false);
+
+    await Appointment.create({ user: user._id, type: 'fitting', start: new Date(start.getTime() + DAY), end: new Date(start.getTime() + DAY + 3_600_000) });
+    expect((await me()).hasShopped).toBe(true);
+    // Sign-in carries it too, so the right dashboard shows from the first page.
+    const again = await request(app).post('/api/v1/auth/login').send({ email: user.email, password: 'kaftan-2026' }).expect(200);
+    expect(again.body.data.user.hasShopped).toBe(true);
+  });
+});
+
 describe('checkout and payment', () => {
   test('checkout needs an account; the order only exists after the signed webhook', async () => {
     const guest = request.agent(app);

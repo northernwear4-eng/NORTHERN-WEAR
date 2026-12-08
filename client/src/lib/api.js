@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore, hasSessionHint } from '@/stores/authStore';
+import { getGuestId } from './guestId';
 
 export const API_ORIGIN = import.meta.env.VITE_API_URL || '';
 const BASE = `${API_ORIGIN}/api/v1`;
@@ -30,6 +31,9 @@ export const http = axios.create({ baseURL: BASE, withCredentials: true, timeout
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken;
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // Keeps a guest's bag theirs even where the browser blocks the API's guest cookie.
+  const guest = getGuestId();
+  if (guest) config.headers['X-Guest-Id'] = guest;
   return config;
 });
 

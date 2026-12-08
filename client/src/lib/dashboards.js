@@ -18,6 +18,16 @@ export function dashboardFor(user) {
   return isTeam(user) ? '/admin' : '/account';
 }
 
+/**
+ * Whether the account shows the shop: orders, measurements, wishlist, try-ons. Everyone signs up
+ * as a customer, so for someone who came to apply for a job that would be an empty shop. They get a
+ * careers dashboard until they actually shop (`hasShopped` comes from the server).
+ */
+export const showsShop = (user) => !!user && (!!user.hasShopped || !has(user, ['applicant']));
+
+/** Applied for a job and never shopped: the account is about their applications. */
+export const isCareersOnly = (user) => has(user, ['applicant']) && !showsShop(user);
+
 /** A short name for that dashboard, for menus. */
 export function dashboardLabel(user) {
   if (!isTeam(user)) return 'My account';

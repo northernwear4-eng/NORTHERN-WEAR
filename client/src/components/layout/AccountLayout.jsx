@@ -1,35 +1,54 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import clsx from 'clsx';
 import { Award, Briefcase, CalendarClock, GraduationCap, Heart, LayoutGrid, Package, Ruler, Scissors, Settings, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { firstName, greeting } from '@/lib/format';
-import { dashboardFor, dashboardLabel, isTeam, MEMBER_ROLES } from '@/lib/dashboards';
+import { authApi } from '@/lib/endpoints';
+import { useAuthStore } from '@/stores/authStore';
+import { dashboardFor, dashboardLabel, isCareersOnly, isTeam, MEMBER_ROLES, showsShop } from '@/lib/dashboards';
 import { PrefetchNavLink } from './PrefetchLink';
 import s from './AccountLayout.module.scss';
 
-/** `roles`: who sees the item (matches the route guards in routes.jsx). No roles = everyone. */
+/**
+ * `roles`: who sees the item (matches the route guards in routes.jsx). No roles = everyone.
+ * `shop`: only once the account shops (see showsShop): an applicant who never has gets a
+ * careers dashboard, not an empty shop. The pages themselves stay reachable from links.
+ */
 const NAV = [
   { to: '/account', label: 'Overview', icon: LayoutGrid, end: true, roles: MEMBER_ROLES },
-  { to: '/account/orders', label: 'Orders', icon: Package, roles: MEMBER_ROLES },
-  { to: '/account/measurements', label: 'Measurements', icon: Ruler, roles: MEMBER_ROLES },
-  { to: '/account/saved-designs', label: 'Saved designs', icon: Scissors, roles: MEMBER_ROLES },
-  { to: '/account/wishlist', label: 'Wishlist', icon: Heart, roles: MEMBER_ROLES },
-  { to: '/account/appointments', label: 'Appointments', icon: CalendarClock, roles: MEMBER_ROLES },
-  { to: '/account/try-ons', label: 'My try-ons', icon: Sparkles, roles: MEMBER_ROLES },
+  { to: '/account/applications', label: 'Applications', icon: Briefcase, roles: ['applicant'] },
   { to: '/account/learning', label: 'Learning', icon: GraduationCap, roles: ['student'] },
   { to: '/account/certificates', label: 'Certificates', icon: Award, roles: ['student'] },
-  { to: '/account/applications', label: 'Applications', icon: Briefcase, roles: ['applicant'] },
+  { to: '/account/orders', label: 'Orders', icon: Package, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/measurements', label: 'Measurements', icon: Ruler, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/saved-designs', label: 'Saved designs', icon: Scissors, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/wishlist', label: 'Wishlist', icon: Heart, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/appointments', label: 'Appointments', icon: CalendarClock, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/try-ons', label: 'My try-ons', icon: Sparkles, roles: MEMBER_ROLES, shop: true },
   { to: '/account/settings', label: 'Settings', icon: Settings },
 ];
 
 export function AccountLayout() {
   const { user, hasRole } = useAuth();
-  const nav = NAV.filter((item) => !item.roles || hasRole(...item.roles));
+  const shop = showsShop(user);
+  const nav = NAV.filter((item) => (!item.roles || hasRole(...item.roles)) && (!item.shop || shop));
+  const careersOnly = isCareersOnly(user);
+
+  // Check once on arrival: an applicant who has since ordered or booked a fitting gets the shop
+  // back, and details they gave in an application (their phone) show up.
+  useEffect(() => {
+    if (!careersOnly) return;
+    authApi
+      .me()
+      .then(({ user: fresh }) => useAuthStore.getState().setUser(fresh))
+      .catch(() => {});
+  }, [careersOnly]);
   return (
     <div className={s.wrap}>
       <header className={s.head}>
-        <p className={s.eyebrow}>Your account</p>
+        <p className={s.eyebrow}>{careersOnly ? 'Careers at North Wear' : 'Your account'}</p>
         <h1 className={s.title}>
           {greeting()}, {firstName(user?.name)}.
         </h1>

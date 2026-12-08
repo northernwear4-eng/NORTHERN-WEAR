@@ -4,9 +4,14 @@ import env from '../config/env.js';
 export const GUEST_COOKIE = 'nw_gid';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Reads the anonymous guest id (used for guest try-ons and carts). */
+/**
+ * Reads the anonymous guest id (used for guest try-ons and carts): the cookie, or else the
+ * X-Guest-Id header the web app sends. The header matters when the site and the API are on
+ * different hosts, where many browsers refuse the cookie as a third-party one; without it a
+ * guest's bag would be lost the moment they sign up.
+ */
 export const readGuest = (req, _res, next) => {
-  const id = req.cookies?.[GUEST_COOKIE];
+  const id = req.cookies?.[GUEST_COOKIE] || req.get('x-guest-id');
   if (id && UUID.test(id)) req.guestId = id;
   next();
 };

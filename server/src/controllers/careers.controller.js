@@ -150,6 +150,8 @@ export async function apply(req, res) {
     throw err;
   }
   await User.updateOne({ _id: req.user._id }, { $addToSet: { roles: 'applicant' } });
+  // The phone they gave us becomes the account's too, if it has none: it's how we'll call about interviews.
+  if (d.phone) await User.updateOne({ _id: req.user._id, $or: [{ phone: null }, { phone: '' }] }, { $set: { phone: d.phone } });
 
   await sendEmail(d.email, 'applicationReceived', {
     name: d.name,

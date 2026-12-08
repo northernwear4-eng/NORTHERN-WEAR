@@ -148,6 +148,10 @@ describe('applying', () => {
     expect(a.portfolioImages).toHaveLength(3);
     expect(a.stageHistory.map((h) => h.status)).toEqual(['applied']);
     expect((await User.findById(u._id)).roles).toContain('applicant');
+    // Her account had no phone: the one on the application is how we'll call her, so it's kept.
+    expect((await User.findById(u._id)).phone).toBe(a.phone);
+    const me = await guest.get('/api/v1/auth/me').set(auth).expect(200);
+    expect(me.body.data.user).toMatchObject({ roles: ['customer', 'applicant'], hasShopped: false });
     expect(outbox.find((m) => m.templateName === 'applicationReceived').data).toMatchObject({ job: 'Master Tailor', talentPool: false });
 
     // The job page now knows they've applied.

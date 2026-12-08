@@ -1,11 +1,12 @@
 import env from '../config/env.js';
 import { ERROR_CODES } from '@northwear/shared/constants';
-import { User, toPublicUser } from '../models/index.js';
+import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { ok, created } from '../utils/respond.js';
 import { randomToken, sha256 } from '../utils/crypto.js';
 import { sendEmail } from '../services/email/mailer.js';
 import { claimGuestData } from '../services/guestClaim.js';
+import { sessionUser } from '../services/account/sessionUser.js';
 import {
   REFRESH_COOKIE,
   issueSession,
@@ -35,7 +36,7 @@ async function startSession(res, req, user, status = 200) {
   // Try-ons and cart items made before signing in come along with the customer.
   if (req.guestId) await claimGuestData(user, req.guestId);
   setRefreshCookie(res, refreshToken);
-  const payload = { user: toPublicUser(user), accessToken };
+  const payload = { user: await sessionUser(user), accessToken };
   return status === 201 ? created(res, payload) : ok(res, payload);
 }
 
@@ -70,7 +71,7 @@ export async function refresh(req, res) {
   try {
     const { user, accessToken, refreshToken } = await rotateSession(req.cookies?.[REFRESH_COOKIE], meta(req));
     setRefreshCookie(res, refreshToken);
-    return ok(res, { user: toPublicUser(user), accessToken });
+    return ok(res, { user: await sessionUser(user), accessToken });
   } catch (err) {
     clearRefreshCookie(res);
     throw err;
@@ -90,7 +91,7 @@ export async function logoutAll(req, res) {
 }
 
 export async function me(req, res) {
-  return ok(res, { user: toPublicUser(req.user) });
+  return ok(res, { user: await sessionUser(req.user) });
 }
 
 export async function verifyEmail(req, res) {
@@ -105,7 +106,7 @@ export async function verifyEmail(req, res) {
   user.emailVerifyTokenHash = undefined;
   user.emailVerifyExpires = undefined;
   await user.save();
-  return ok(res, { user: toPublicUser(user) });
+  return ok(res, { user: await sessionUser(user) });
 }
 
 export async function resendVerification(req, res) {

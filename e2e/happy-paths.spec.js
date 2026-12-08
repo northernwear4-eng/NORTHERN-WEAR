@@ -78,9 +78,9 @@ test('enrol on a programme and pay the fee', async ({ page }) => {
   ).toBeVisible({ timeout: 45_000 });
 });
 
-test('apply for a job with a portfolio', async ({ page }) => {
-  await signIn(page, 'zainab@northwear.test');
-  await page.goto('/careers/apply/client-stylist');
+/** Fills in and sends a job application, three portfolio photos included. */
+async function sendApplication(page, slug = 'client-stylist') {
+  await page.goto(`/careers/apply/${slug}`);
 
   // A half-finished application is kept between visits; start from the first step either way.
   const firstStep = page.getByRole('navigation', { name: 'Progress' }).getByRole('button').first();
@@ -106,7 +106,10 @@ test('apply for a job with a portfolio', async ({ page }) => {
       await photo('work-2', { colour: '#7a2e2e' }),
       await photo('work-3', { colour: '#c9b38a' }),
     ]);
-  await page.locator('input[name="skills"]').first().check({ force: true });
+  // Tick a skill the way a person does: on its label (the box itself is styled away).
+  const skill = page.locator('input[name="skills"]').first();
+  if (!(await skill.isChecked())) await page.locator('label:has(input[name="skills"])').first().click();
+  await expect(skill).toBeChecked();
   await expect(
     page.getByRole('heading', { name: /Photos of things you’ve made 3 \/ 10/ })
   ).toBeVisible({ timeout: 60_000 });
@@ -116,6 +119,30 @@ test('apply for a job with a portfolio', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Application sent' })).toBeVisible({
     timeout: 30_000,
   });
+}
+
+test('apply for a job with a portfolio', async ({ page }) => {
+  await signIn(page, 'zainab@northwear.test');
+  await sendApplication(page);
+});
+
+test('someone who signs up only to apply gets a careers dashboard, not a shop', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('Hauwa Sani');
+  await page.getByLabel('Email').fill(`hauwa${Date.now()}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('needle-and-thread-1');
+  await page.locator('#main').getByRole('button', { name: 'Create my account' }).click();
+  await expect(page).not.toHaveURL(/\/register/);
+  await sendApplication(page);
+
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { name: 'Your applications' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Client Stylist' })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Account' });
+  await expect(nav.getByRole('link', { name: 'Applications' })).toBeVisible();
+  for (const shop of ['Orders', 'Measurements', 'Wishlist', 'My try-ons']) {
+    await expect(nav.getByRole('link', { name: shop })).toHaveCount(0);
+  }
 });
 
 test('everyone lands on their own dashboard, and only sees theirs', async ({ page }) => {

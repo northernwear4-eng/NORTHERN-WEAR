@@ -22,7 +22,7 @@
   margin: 0 0 var(--s-4);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
   line-height: 1.04;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -43,7 +43,7 @@
   margin: 0 0 var(--s-5);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: var(--lh-tight);
 }
 
@@ -107,7 +107,7 @@
   padding-left: var(--s-5);
   border-left: 2px solid var(--color-gold);
   font-family: var(--font-display);
-  font-size: clamp(var(--fs-22), 3vw, var(--fs-28));
+  font-size: var(--fs-28);
   line-height: 1.3;
   color: var(--color-ink);
 }
@@ -179,7 +179,7 @@
     margin: 0 0 var(--s-2);
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+    font-size: var(--fs-48);
     line-height: 1.1;
   }
   p {
@@ -546,7 +546,7 @@ mark {
   margin: 0 0 var(--s-3);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -749,4 +749,89 @@ mark {
       border-color: var(--color-ink);
     }
   }
+}
+
+/* ── Privacy and terms ── */
+.policy {
+  @include container;
+  display: grid;
+  gap: var(--s-6);
+  @include up(lg) {
+    grid-template-columns: 220px minmax(0, 720px);
+    gap: var(--s-8);
+    align-items: start;
+  }
+}
+.policyIndex {
+  display: none;
+  @include up(lg) {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 var(--s-4);
+    border-left: 1px solid var(--color-line);
+    display: grid;
+    gap: var(--s-2);
+  }
+  a {
+    font-size: var(--fs-14);
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    @include hover {
+      color: var(--color-ink);
+      text-decoration: underline;
+    }
+  }
+}
+.policyBody {
+  section {
+    padding-block: var(--s-5);
+    border-top: 1px solid var(--color-line);
+    scroll-margin-top: calc(var(--header-h) + var(--s-4));
+  }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-28);
+    line-height: var(--lh-tight);
+    span {
+      font-family: var(--font-body);
+      font-size: var(--fs-12);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--color-gold-ink);
+    }
+  }
+  p,
+  li {
+    color: var(--color-ink-soft);
+    max-width: 64ch;
+  }
+  p + p {
+    margin-top: var(--s-3);
+  }
+  ul {
+    margin: var(--s-3) 0 0;
+    padding-left: 1.2em;
+    display: grid;
+    gap: var(--s-2);
+  }
+  a {
+    color: var(--color-accent-ink);
+  }
+}
+.policyContact {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--fs-14);
+  color: var(--color-muted) !important;
 }

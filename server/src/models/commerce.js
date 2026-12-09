@@ -8,6 +8,7 @@ import {
   APPOINTMENT_TYPES,
   APPOINTMENT_STATUS,
   DELIVERY_METHODS,
+  OWN_FABRIC_HANDOVER,
 } from '@northwear/shared/constants';
 
 const { Schema, model } = mongoose;
@@ -23,6 +24,14 @@ const cartSewingSchema = new Schema(
   { _id: false }
 );
 
+/** The customer's own cloth, in place of one of ours: what it is, how much they have, and how it reaches us. */
+const ownFabricFields = {
+  description: { type: String, required: true },
+  yards: Number,
+  handover: { type: String, enum: OWN_FABRIC_HANDOVER.values, default: 'dropoff' },
+};
+const cartOwnFabricSchema = new Schema(ownFabricFields, { _id: false });
+
 const cartItemSchema = new Schema({
   /** 'tailored': a configured garment made to measure. 'product': a ready-made item from the Market. */
   kind: { type: String, enum: ['tailored', 'product'], default: 'tailored' },
@@ -37,6 +46,7 @@ const cartItemSchema = new Schema({
   unitPrice: { type: Number, required: true, min: 0 },
   tryOnJob: { type: Schema.Types.ObjectId, ref: 'TryOnJob' },
   sewing: { type: cartSewingSchema, default: undefined },
+  ownFabric: { type: cartOwnFabricSchema, default: undefined },
 });
 
 const cartSchema = new Schema(
@@ -80,6 +90,14 @@ const orderItemSchema = new Schema({
   styleImage: String,
   fabric: { type: Schema.Types.ObjectId, ref: 'Fabric' },
   fabricName: String,
+  /** The customer brings the cloth: no cutting until the workshop marks it received. */
+  ownFabric: {
+    type: new Schema(
+      { ...ownFabricFields, receivedAt: Date, receivedBy: { type: Schema.Types.ObjectId, ref: 'User' } },
+      { _id: false }
+    ),
+    default: undefined,
+  },
   selections: Schema.Types.Mixed,
   selectionLabels: [String],
   monogram: String,

@@ -12,7 +12,7 @@
   color: var(--color-gold-ink);
 }
 .title {
-  font-size: clamp(2.4rem, 6vw, var(--fs-64));
+  font-size: clamp(2.25rem, 6vw, var(--fs-64));
   line-height: 1.02;
 }
 .lead {
@@ -237,7 +237,7 @@
   gap: var(--s-4);
 }
 .detailName {
-  font-size: clamp(2.2rem, 5vw, var(--fs-48));
+  font-size: clamp(2.25rem, 5vw, var(--fs-48));
   line-height: 1.05;
 }
 .detailPrice {

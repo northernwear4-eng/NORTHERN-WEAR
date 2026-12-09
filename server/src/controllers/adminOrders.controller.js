@@ -205,6 +205,29 @@ export async function recordMeasurements(req, res) {
   return created(res, await adminView(order._id));
 }
 
+/**
+ * The customer's own fabric has arrived (or the tick was a mistake). Recorded on the
+ * line with who and when; the customer sees a note on their order page.
+ */
+export async function fabricReceived(req, res) {
+  const order = await loadOrder(req.params.id);
+  const item = order.items.id(req.params.itemId);
+  if (!item?.ownFabric) throw AppError.badRequest('That garment isn’t being made from the customer’s own fabric.');
+  const { received } = req.body;
+  if (!!item.ownFabric.receivedAt === received) return ok(res, await adminView(order._id));
+  item.ownFabric.receivedAt = received ? new Date() : undefined;
+  item.ownFabric.receivedBy = received ? req.user._id : undefined;
+  order.markModified('items');
+  order.timeline.push({
+    status: order.status,
+    note: received ? `Your fabric for the ${item.styleName} has arrived at the workshop.` : `Fabric for the ${item.styleName} marked as not received yet.`,
+    by: req.user._id,
+  });
+  await order.save();
+  emitOrderUpdate(String(order._id));
+  return ok(res, await adminView(order._id));
+}
+
 /** Cash, transfer or POS taken at the counter. */
 export async function recordPayment(req, res) {
   const order = await loadOrder(req.params.id);

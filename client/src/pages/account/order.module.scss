@@ -67,7 +67,7 @@
   margin: 0 0 var(--s-1);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 4vw, var(--fs-36));
+  font-size: var(--fs-36);
   line-height: var(--lh-tight);
 }
 .muted {

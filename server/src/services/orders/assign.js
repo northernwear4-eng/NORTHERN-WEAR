@@ -65,6 +65,8 @@ export async function notifyAssigned(order, staffIds, byUserId) {
       stage: ORDER_STATUS_LABELS[order.status],
       dueDate: order.dueDate ? dayFmt.format(order.dueDate) : null,
       measurementsNeeded: tailored.some((i) => !i.measurementsSnapshot),
+      // null: all our own cloth. Otherwise whether the customer's fabric has reached us.
+      ownFabric: tailored.some((i) => i.ownFabric) ? (tailored.every((i) => !i.ownFabric || i.ownFabric.receivedAt) ? 'received' : 'awaited') : null,
       customerNotes: order.customerNotes || null,
       url: `${env.CLIENT_URL}/admin/orders/${order._id}`,
     };

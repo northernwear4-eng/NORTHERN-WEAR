@@ -14,6 +14,7 @@ import { sendEmail } from '../email/mailer.js';
 import { bookAppointment, formatWhen } from '../appointments.js';
 import { fulfilAcademyPayment } from '../academy/enrolment.js';
 import { takeStock } from '../market/index.js';
+import { readSetting } from '../siteSettings.js';
 
 const naira = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
 const DAY = 86_400_000;
@@ -125,6 +126,7 @@ async function createOrder(payment) {
   const status = awaiting ? 'awaiting_measurements' : 'received';
   const longest = Math.max(MARKET_PACKING_DAYS, ...tailored.map((i) => i.turnaroundDays || 14));
   const visitNote = d.visit ? ` Measurement visit booked for ${formatWhen(new Date(d.visit.start))}.` : '';
+  const fabricNote = d.items.some((i) => i.ownFabric) ? ' We’ll start cutting once your fabric reaches us.' : '';
 
   let order;
   try {
@@ -144,7 +146,7 @@ async function createOrder(payment) {
         {
           status,
           at: paidAt,
-          note: `Order placed. ${naira(payment.amount)} paid${d.paymentPlan === 'deposit' ? ' as a deposit' : ''}.${awaiting ? ' We need your measurements before cutting.' : ''}${marketOnly ? ' We’re packing your items.' : ''}${visitNote}`,
+          note: `Order placed. ${naira(payment.amount)} paid${d.paymentPlan === 'deposit' ? ' as a deposit' : ''}.${awaiting ? ' We need your measurements before cutting.' : ''}${marketOnly ? ' We’re packing your items.' : ''}${visitNote}${fabricNote}`,
         },
       ],
       contact: d.contact,
@@ -220,12 +222,26 @@ async function applyBalance(payment) {
   return order;
 }
 
+/** What the customer needs to get their own fabric to us, for the confirmation email (null when there's none). */
+async function ownFabricBrief(order) {
+  const lines = order.items.filter((i) => i.ownFabric);
+  if (!lines.length) return null;
+  const business = await readSetting('business');
+  return {
+    items: lines.map((i) => `${i.styleName}: ${i.ownFabric.description}${i.ownFabric.yards ? ` (${i.ownFabric.yards} yards)` : ''}`),
+    courier: lines.some((i) => i.ownFabric.handover === 'courier'),
+    address: business.address,
+    phone: business.phone,
+  };
+}
+
 async function sendOrderConfirmation(order, payment) {
   try {
     await sendEmail(order.contact.email, 'orderConfirmation', {
+      ownFabric: await ownFabricBrief(order),
       name: order.contact.name,
       orderNo: order.orderNo,
-      items: order.items.map((i) => ({ name: i.kind === 'product' ? (i.sewing ? `${i.sewing.styleName} in ${i.productName}` : i.productName) : i.styleName, fabric: i.kind === 'product' ? [i.variantLabel, i.sewing && `${i.qty} ${i.unit || 'yard'}s, sewn to measure`].filter(Boolean).join(' · ') : i.fabricName, qty: i.qty, price: naira(i.lineTotal) })),
+      items: order.items.map((i) => ({ name: i.kind === 'product' ? (i.sewing ? `${i.sewing.styleName} in ${i.productName}` : i.productName) : i.styleName, fabric: i.kind === 'product' ? [i.variantLabel, i.sewing && `${i.qty} ${i.unit || 'yard'}s, sewn to measure`].filter(Boolean).join(' · ') : i.ownFabric ? 'In your own fabric' : i.fabricName, qty: i.qty, price: naira(i.lineTotal) })),
       total: naira(order.total),
       paid: naira(payment.amount),
       balance: order.balanceDue > 0 ? naira(order.balanceDue) : null,

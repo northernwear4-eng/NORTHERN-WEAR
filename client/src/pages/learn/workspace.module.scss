@@ -17,7 +17,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 4.4vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: var(--lh-tight);
   text-wrap: balance;
 }
@@ -488,7 +488,7 @@
   margin: calc(var(--s-2) * -1) 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 3.6vw, var(--fs-36));
+  font-size: var(--fs-36);
   line-height: var(--lh-tight);
   outline: none;
 }
@@ -973,20 +973,20 @@
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(var(--fs-22), 3.4vw, var(--fs-36));
+  font-size: var(--fs-36);
 }
 .certName {
   margin: var(--s-2) 0 0;
   font-family: var(--font-display);
   font-weight: 700;
   font-style: italic;
-  font-size: clamp(var(--fs-28), 4.6vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: 1.05;
 }
 .certProgramme {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(var(--fs-18), 2.6vw, var(--fs-28));
+  font-size: var(--fs-28);
   color: #1f4d3a;
 }
 .certMeta {
@@ -1068,7 +1068,7 @@
 .celebrateTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(var(--fs-28), 6vw, var(--fs-48));
+  font-size: var(--fs-48);
   font-weight: 600;
   line-height: var(--lh-tight);
 }

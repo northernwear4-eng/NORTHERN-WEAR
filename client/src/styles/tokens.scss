@@ -37,12 +37,16 @@
   --fs-12: 0.75rem;
   --fs-14: 0.875rem;
   --fs-16: 1rem;
-  --fs-18: 1.125rem;
-  --fs-22: 1.375rem;
-  --fs-28: 1.75rem;
-  --fs-36: 2.25rem;
-  --fs-48: 3rem;
-  --fs-64: 4rem;
+  --fs-18: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem); /* lead text: 17 → 18 */
+  /* The heading steps are fluid: their full size from about 1000px wide, and on a
+     360px phone one consistent scale (card title 20, subhead 22, section 26, page
+     title 32, display 40). Use these rather than a local clamp(), so every page
+     on a phone shares the same rhythm. */
+  --fs-22: clamp(1.25rem, 1.15rem + 0.45vw, 1.375rem);
+  --fs-28: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --fs-36: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  --fs-48: clamp(2rem, 1.55rem + 2vw, 3rem);
+  --fs-64: clamp(2.5rem, 1.8rem + 3.1vw, 4rem);
   --lh-tight: 1.15;
   --lh-snug: 1.35;
   --lh-body: 1.65;
@@ -53,8 +57,8 @@
   --s-3: 12px;
   --s-4: 16px;
   --s-5: 24px;
-  --s-6: 32px;
-  --s-7: 48px;
+  --s-6: clamp(24px, 1.25vw + 19.5px, 32px);
+  --s-7: clamp(32px, 2.5vw + 23px, 48px);
   /* The two section-sized steps breathe with the screen: full size from ~940px wide,
      about two-thirds on a phone, so pages don't turn into long scrolls of empty space. */
   --s-8: clamp(44px, 3.5vw + 31px, 64px);

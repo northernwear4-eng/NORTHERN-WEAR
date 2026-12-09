@@ -21,7 +21,7 @@ const blogPostSchema = new Schema(
   { timestamps: true }
 );
 blogPostSchema.pre('save', function (next) {
-  if (this.isModified('body')) this.readMinutes = Math.max(1, Math.round(String(this.body || '').split(/s+/).length / 220));
+  if (this.isModified('body')) this.readMinutes = Math.max(1, Math.round(String(this.body || '').split(/\s+/).length / 220));
   if (this.published && !this.publishedAt) this.publishedAt = new Date();
   next();
 });

@@ -17,7 +17,7 @@
   text-align: center;
 }
 .sectionTitle {
-  font-size: clamp(var(--fs-36), 4.2vw, var(--fs-48));
+  font-size: var(--fs-48);
 }
 .eyebrowGold {
   @include eyebrow;
@@ -109,7 +109,7 @@
 }
 .heroTitle {
   margin-top: var(--s-3);
-  font-size: clamp(2.4rem, 4.6vw, var(--fs-64));
+  font-size: clamp(2.25rem, 4.6vw, var(--fs-64));
   font-weight: 500;
   line-height: 1.02;
 }
@@ -651,7 +651,7 @@
   }
 }
 .careersTitle {
-  font-size: clamp(var(--fs-28), 3.4vw, var(--fs-48));
+  font-size: var(--fs-48);
   font-style: italic;
   font-weight: 500;
 }

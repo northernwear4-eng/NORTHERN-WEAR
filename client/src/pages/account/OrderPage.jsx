@@ -25,6 +25,7 @@ import { downloadIcs } from '@/lib/ics';
 import { assetUrl } from '@/lib/api';
 import { uploadFile } from '@/lib/upload';
 import { useOrderStream } from '@/hooks/useOrderStream';
+import { useSite } from '@/hooks/useSite';
 import { Seo } from '@/components/layout/Seo';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
 import { Badge, Button, EmptyState, Img, Skeleton, Textarea } from '@/components/ui';
@@ -117,9 +118,17 @@ function OrderItem({ i }) {
           {i.qty > 1 && ` × ${i.qty}`}
         </p>
         <p className={s.itemMeta}>
-          {[i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}
+          {[i.ownFabric ? 'In your own fabric' : i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}
         </p>
         {i.monogram && <p className={s.itemMeta}>Monogram “{i.monogram}”</p>}
+        {i.ownFabric && (
+          <p className={s.itemMeta}>
+            <Scissors size={13} aria-hidden="true" />{' '}
+            {i.ownFabric.receivedAt
+              ? `We have your fabric (since ${formatDate(i.ownFabric.receivedAt, { day: 'numeric', month: 'short' })})`
+              : 'Waiting for your fabric'}
+          </p>
+        )}
         <MeasureNote i={i} />
       </div>
       <p className={s.itemPrice}>{formatNaira(i.lineTotal)}</p>
@@ -207,6 +216,44 @@ function AttachMeasurements({ order }) {
         <Button variant="ghost" to={`/book?type=measurement&order=${order.id}`}>
           Book a measurement visit instead
         </Button>
+      </div>
+    </section>
+  );
+}
+
+/** Where and how to get their own fabric to us, until the workshop has it. */
+function FabricHandover({ order }) {
+  const site = useSite();
+  const waiting = order.items.filter((i) => i.ownFabric && !i.ownFabric.receivedAt);
+  const courier = waiting.some((i) => i.ownFabric.handover === 'courier');
+  const address = site.addressLine || site.address?.join(', ');
+  return (
+    <section className={clsx(s.panel, s.callout)} aria-labelledby="fabric-title">
+      <h2 id="fabric-title" className={s.panelTitle}>
+        <Scissors size={18} aria-hidden="true" /> {courier ? 'Send us your fabric' : 'Bring us your fabric'}
+      </h2>
+      <ul className={s.fabricList}>
+        {waiting.map((i) => (
+          <li key={i.id}>
+            <strong>{i.styleName}</strong>: {i.ownFabric.description}
+            {i.ownFabric.yards ? ` (${i.ownFabric.yards} yards)` : ''}
+          </li>
+        ))}
+      </ul>
+      <p className={s.muted}>
+        {courier ? 'Send it' : 'Bring it'} to <strong>{address}</strong>
+        {courier ? '' : ' during opening hours'}, with <strong>{order.orderNo}</strong> written on the bag
+        {courier ? ' or parcel' : ''}. We start cutting as soon as it’s here, and you’ll see it ticked off on this page.
+      </p>
+      <div className={s.row}>
+        <Button variant="secondary" size="sm" iconLeft={<MapPin size={15} />} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery || address)}`} target="_blank" rel="noreferrer">
+          Directions
+        </Button>
+        {site.phone && (
+          <Button variant="ghost" size="sm" href={`tel:${site.phone.replace(/\s/g, '')}`}>
+            Call {site.phone}
+          </Button>
+        )}
       </div>
     </section>
   );
@@ -475,6 +522,7 @@ function OrderView({ order, autoReview }) {
       {order.awaitingMeasurements && ATTACHABLE.includes(order.status) && (
         <AttachMeasurements order={order} />
       )}
+      {order.awaitingFabric && order.status !== 'cancelled' && <FabricHandover order={order} />}
       {order.canReview && <ReviewForm order={order} autoOpen={autoReview} />}
       {order.review && (
         <section className={clsx(s.panel, s.reviewDone)}>

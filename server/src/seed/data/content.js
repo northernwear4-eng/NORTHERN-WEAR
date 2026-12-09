@@ -11,7 +11,7 @@ export const testimonials = [
 
 export const faqs = [
   { topic: 'orders', question: 'How long does a garment take?', answer: 'Most kaftans and senators take 10 to 14 days. Babban riga, suits and bridal take 4 to 6 weeks because of the hand finishing and fittings.' },
-  { topic: 'orders', question: 'Can I bring my own fabric?', answer: 'Yes. Bring it to your fitting and we will check it is enough for the style you have chosen.' },
+  { topic: 'orders', question: 'Can I bring my own fabric?', answer: 'Yes. When you customise a style, choose “Bring your own fabric”: you pay only for the making. Bring the cloth to the workshop or send it by courier with your order number, and we check it is enough for the style before we cut.' },
   { topic: 'measurements', question: 'What if I can’t measure myself?', answer: 'Book a measurement visit at the workshop, or a home visit within Kano, and we will do it for you.' },
   { topic: 'try-on', question: 'Is the AI try-on accurate?', answer: 'It shows how a style and fabric look on you. The fit always comes from your measurements and your fittings with us.' },
   { topic: 'payments', question: 'Can I pay a deposit?', answer: 'Yes. Pay 50% to start and the balance when your garment is ready.' },

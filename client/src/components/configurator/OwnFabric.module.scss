@@ -1,0 +1,65 @@
+.wrap {
+  margin-top: var(--s-4);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: border-color var(--dur-fast);
+}
+.open {
+  border-style: solid;
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-4);
+  cursor: pointer;
+  border-radius: var(--radius-card);
+  &:has(input:focus-visible) {
+    @include focus-ring;
+  }
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-gold-soft);
+  color: var(--color-gold-ink);
+}
+.text {
+  display: grid;
+  gap: 2px;
+}
+.title {
+  font-weight: 600;
+  font-size: var(--fs-16);
+}
+.sub {
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+  line-height: 1.45;
+}
+.form {
+  display: grid;
+  gap: var(--s-4);
+  padding: 0 var(--s-4) var(--s-4);
+}
+.yards {
+  max-width: 260px;
+}
+.note {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--color-muted);
+  max-width: 56ch;
+}
+.notOffered {
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}

@@ -20,6 +20,10 @@ const appointmentCard = (a) =>
 const isProduct = (i) => i.kind === 'product';
 /** Workshop lines that still need measurements (garments and sewn cloth; plain Market goods never do). */
 const needsMeasurements = (items = []) => items.some((i) => isTailored(i) && !i.measurementsSnapshot);
+/** Lines in the customer's own fabric that haven't reached the workshop yet. */
+const needsFabric = (items = []) => items.some((i) => i.ownFabric && !i.ownFabric.receivedAt);
+const ownFabricView = (f) =>
+  f ? { description: f.description, yards: f.yards || null, handover: f.handover || 'dropoff', receivedAt: f.receivedAt || null, receivedBy: f.receivedBy?.name || null } : null;
 /**
  * 'market' (only ready-made goods, the short packed-and-sent journey), 'tailored' (all workshop work,
  * sewn cloth included), or 'mixed': lets the pages show the right journey.
@@ -69,6 +73,7 @@ function itemView(i) {
     styleImage: i.styleImage,
     fabric: i.fabric ? String(i.fabric._id || i.fabric) : null,
     fabricName: i.fabricName,
+    ownFabric: ownFabricView(i.ownFabric),
     selections: i.selections || {},
     selectionLabels: i.selectionLabels || [],
     monogram: i.monogram || null,
@@ -112,6 +117,7 @@ export function serializeOrder(o, { admin = false } = {}) {
     tailors: (o.assignedStaff || []).map(staffCard).filter(Boolean),
     canPayBalance: o.balanceDue > 0 && o.status !== 'cancelled',
     awaitingMeasurements: needsMeasurements(o.items),
+    awaitingFabric: needsFabric(o.items),
     kind: orderKind(o.items),
     reviewRequestedAt: o.reviewRequestedAt || null,
   };
@@ -203,6 +209,7 @@ export function orderRow(o) {
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
     awaitingMeasurements: needsMeasurements(o.items),
+    awaitingFabric: needsFabric(o.items),
     kind: orderKind(o.items),
     assignedStaff: (o.assignedStaff || []).map((s) => (s && typeof s === 'object' && s.title ? { id: String(s._id), name: s.user?.name, title: s.title } : { id: String(s) })),
   };
@@ -221,5 +228,6 @@ export const ADMIN_ORDER_POPULATE = [
   { path: 'timeline.by', select: 'name' },
   { path: 'internalNotes.by', select: 'name' },
   { path: 'activity.by', select: 'name' },
+  { path: 'items.ownFabric.receivedBy', select: 'name' },
   { path: 'activity.staff', select: 'title user', populate: { path: 'user', select: 'name' } },
 ];

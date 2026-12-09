@@ -39,7 +39,7 @@
   margin: 0 0 var(--s-4);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
   line-height: 1.04;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -91,7 +91,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 4vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: var(--lh-tight);
 }
 .sectionLead {
@@ -338,7 +338,7 @@
   margin: 0 0 var(--s-3);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 3.6vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: var(--lh-tight);
 }
 .bandText {
@@ -361,7 +361,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 3.6vw, var(--fs-36));
+  font-size: var(--fs-36);
 }
 .poolText {
   margin: 0 0 var(--s-2);
@@ -393,7 +393,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
   line-height: 1.06;
   text-wrap: balance;
   max-width: 22ch;

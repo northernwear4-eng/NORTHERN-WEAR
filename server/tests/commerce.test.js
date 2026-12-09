@@ -425,6 +425,82 @@ describe('production board', () => {
   });
 });
 
+describe('the customer’s own fabric', () => {
+  const own = { description: 'Navy Swiss voile, a gift from my uncle', yards: 10, handover: 'dropoff' };
+
+  test('priced as the making alone, kept apart in the bag, and offered only where we make from customers’ cloth', async () => {
+    const agent = request.agent(app);
+    // Babban riga making is ₦75,000; the mandarin collar is +₦5,000 either way.
+    const cart = await addToBag(agent, {}, { ownFabric: own });
+    expect(cart.items[0]).toMatchObject({ unitPrice: 80000, fabric: null, ownFabric: { description: own.description, yards: 10, handover: 'dropoff' } });
+
+    const merged = await addToBag(agent, {}, { ownFabric: own });
+    expect(merged.items).toHaveLength(1);
+    expect(merged.items[0].qty).toBe(2);
+    const ours = await addToBag(agent);
+    expect(ours.items).toHaveLength(2);
+
+    // Back to one of our fabrics: full price, no own fabric.
+    const line = merged.items[0].id;
+    const back = await agent.patch(`/api/v1/cart/items/${line}`).send({ fabric: String(fabricB._id) }).expect(200);
+    expect(back.body.data.items.find((i) => i.id === line)).toMatchObject({ unitPrice: 105000, ownFabric: null, fabric: { name: 'Navy Shadda' } });
+
+    const suit = await Style.create({ name: 'Two-Piece Suit', category: 'suit', gender: 'men', basePrice: 250000, published: true, allowedFabrics: [fabricA._id] });
+    const no = await agent.post('/api/v1/cart/items').send({ style: String(suit._id), ownFabric: own }).expect(400);
+    expect(no.body.error.fields.ownFabric).toBeTruthy();
+    const vague = await agent.post('/api/v1/cart/items').send({ style: String(style._id), ownFabric: { description: 'x', handover: 'pigeon' } }).expect(422);
+    expect(Object.keys(vague.body.error.fields)).toEqual(expect.arrayContaining(['ownFabric.description', 'ownFabric.handover']));
+  });
+
+  test('the order waits for the cloth: no cutting until the workshop marks it received', async () => {
+    const customer = await account();
+    const profile = await MeasurementProfile.create({ user: customer.user._id, label: 'Me', values: { chest: 104 } });
+    const cart = await addToBag(customer.agent, customer.auth, { ownFabric: own });
+    const start = await customer.agent
+      .post('/api/v1/checkout')
+      .set(customer.auth)
+      .send(checkoutBody(cart, { measurements: [{ itemId: cart.items[0].id, mode: 'profile', profile: String(profile._id) }] }))
+      .expect(201);
+    outbox.length = 0;
+    await customer.agent.post(`/api/v1/payments/${start.body.data.ref}/mock`).set(customer.auth).send({}).expect(200);
+    const order = await Order.findOne({ paymentRef: start.body.data.ref });
+    expect(order.total).toBe(80000);
+    expect(order.items[0].ownFabric).toMatchObject({ description: own.description, yards: 10, handover: 'dropoff' });
+    expect(order.timeline[0].note).toContain('once your fabric reaches us');
+
+    // The confirmation tells them where to bring it and what to write on it.
+    const mail = outbox.find((m) => m.templateName === 'orderConfirmation');
+    expect(mail.data.ownFabric).toMatchObject({ courier: false, address: '14 Bompai Road, Nassarawa, Kano' });
+    expect(mail.data.ownFabric.items[0]).toContain('Navy Swiss voile');
+    expect(mail.data.items[0].fabric).toBe('In your own fabric');
+
+    const staff = await account(['staff']);
+    const mine = await customer.agent.get(`/api/v1/orders/${order._id}`).set(customer.auth).expect(200);
+    expect(mine.body.data).toMatchObject({ awaitingFabric: true, items: [{ ownFabric: { receivedAt: null } }] });
+
+    const blocked = await staff.agent.post(`/api/v1/admin/orders/${order._id}/status`).set(staff.auth).send({ status: 'cutting' }).expect(409);
+    expect(blocked.body.error.fields.status).toBe('Fabric not received');
+
+    const itemId = String(order.items[0]._id);
+    const got = await staff.agent.post(`/api/v1/admin/orders/${order._id}/items/${itemId}/fabric`).set(staff.auth).send({ received: true }).expect(200);
+    expect(got.body.data.awaitingFabric).toBe(false);
+    expect(got.body.data.items[0].ownFabric).toMatchObject({ receivedBy: 'Ibrahim Musa' });
+    expect(got.body.data.items[0].ownFabric.receivedAt).toBeTruthy();
+    expect(got.body.data.activity[0]).toMatchObject({ by: 'Ibrahim Musa', detail: 'Your fabric for the Test Babban Riga has arrived at the workshop.' });
+    // Ticking it twice changes nothing.
+    const twice = await staff.agent.post(`/api/v1/admin/orders/${order._id}/items/${itemId}/fabric`).set(staff.auth).send({ received: true }).expect(200);
+    expect(twice.body.data.timeline).toHaveLength(got.body.data.timeline.length);
+
+    await staff.agent.post(`/api/v1/admin/orders/${order._id}/status`).set(staff.auth).send({ status: 'cutting' }).expect(200);
+    const after = await customer.agent.get(`/api/v1/orders/${order._id}`).set(customer.auth).expect(200);
+    expect(after.body.data.timeline.some((t) => t.note === 'Your fabric for the Test Babban Riga has arrived at the workshop.')).toBe(true);
+    expect(after.body.data.items[0].ownFabric.receivedBy).toBeNull(); // staff names stay inside
+
+    // Customers can't tick it themselves.
+    await customer.agent.post(`/api/v1/admin/orders/${order._id}/items/${itemId}/fabric`).set(customer.auth).send({ received: true }).expect(403);
+  });
+});
+
 describe('bookings', () => {
   /** A Monday at least a week out, as YYYY-MM-DD in Kano. */
   const nextMonday = () => {

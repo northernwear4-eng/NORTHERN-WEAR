@@ -751,3 +751,34 @@ p.flagGold {
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* A garment made from the customer's own cloth: what it is, and the tick that lets cutting start. */
+.ownFabric {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--color-gold);
+  background: var(--color-bg-alt);
+  border-radius: 0 8px 8px 0;
+  strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+}
+.ownFabricWait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+.ownFabricDone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--color-success);
+}

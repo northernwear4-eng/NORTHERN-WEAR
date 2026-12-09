@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { AlertCircle, Ruler, Wallet } from 'lucide-react';
+import { AlertCircle, Ruler, Scissors, Wallet } from 'lucide-react';
 import { ORDER_ACTIVE_STATUSES, ORDER_STATUS_LABELS } from '@northwear/shared/constants';
 import { formatNaira } from '@/lib/format';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
@@ -50,6 +50,11 @@ function CardBody({ order, linked }) {
         {order.awaitingMeasurements && order.status !== 'delivered' && (
           <span className={s.flagGold} title="Measurements still needed">
             <Ruler size={12} aria-hidden="true" /> Measurements
+          </span>
+        )}
+        {order.awaitingFabric && order.status !== 'delivered' && (
+          <span className={s.flagGold} title="The customer's own fabric hasn't arrived">
+            <Scissors size={12} aria-hidden="true" /> Fabric
           </span>
         )}
         {order.balanceDue > 0 && (

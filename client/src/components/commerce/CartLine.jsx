@@ -224,10 +224,17 @@ export function CartLine(props) {
             ) : (
               <span className={s.lineName}>No longer available</span>
             )}
-            {item.fabric && (
+            {item.ownFabric ? (
               <p className={s.lineFabric}>
-                <FabricSwatch fabric={item.fabric} size={14} /> {item.fabric.name}
+                <Scissors size={13} aria-hidden="true" /> Your own fabric
+                {item.ownFabric.yards ? ` · ${item.ownFabric.yards} yards` : ''}
               </p>
+            ) : (
+              item.fabric && (
+                <p className={s.lineFabric}>
+                  <FabricSwatch fabric={item.fabric} size={14} /> {item.fabric.name}
+                </p>
+              )
             )}
           </div>
           <p className={s.linePrice}>{formatNaira(item.unitPrice * item.qty)}</p>
@@ -237,8 +244,13 @@ export function CartLine(props) {
         )}
         {item.monogram && <p className={s.lineOpts}>Monogram “{item.monogram}”</p>}
         <PriceNote item={item} />
+        {!compact && item.ownFabric && <p className={s.lineOpts}>“{item.ownFabric.description}”</p>}
         {unavailable && (
-          <p className={s.lineNote}>This style has been retired. Remove it to check out.</p>
+          <p className={s.lineNote}>
+            {item.style && item.ownFabric
+              ? 'We no longer make this style from customers’ fabric. Remove it, or customise it again in one of ours.'
+              : 'This style has been retired. Remove it to check out.'}
+          </p>
         )}
         {item.measurementProfile && !compact && (
           <p className={s.lineOpts}>

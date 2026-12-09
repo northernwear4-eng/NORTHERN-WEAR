@@ -134,6 +134,11 @@ export function mountCommerce(router) {
   a.post('/orders/:id/status', validate({ ...id, body: orderStatusInput }), h(adm.updateStatus));
   a.post('/orders/:id/notes', validate({ ...id, body: orderNoteInput }), h(adm.addNote));
   a.post('/orders/:id/measurements', validate({ ...id, body: recordMeasurementsInput }), h(adm.recordMeasurements));
+  a.post(
+    '/orders/:id/items/:itemId/fabric',
+    validate({ params: z.object({ id: objectId, itemId: objectId }), body: z.object({ received: z.boolean() }) }),
+    h(adm.fabricReceived)
+  );
   a.post('/orders/:id/photos/signature', uploadLimiter, validate(id), h(adm.photoSignature));
   a.get('/appointments', validate({ query: appointmentListQuery }), h(appts.adminList));
   a.post('/appointments', validate({ body: appointmentInput }), h(appts.adminCreate));

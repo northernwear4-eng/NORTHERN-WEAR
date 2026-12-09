@@ -6,6 +6,7 @@ import { CalendarDays, Check, ChevronRight, Clock, Ruler, Scissors } from 'lucid
 import { STYLE_CATEGORY_LABELS, OCCASION_LABELS } from '@northwear/shared/constants';
 import { catalogueApi, qk } from '@/lib/endpoints';
 import { formatNaira } from '@/lib/format';
+import { sewingFor } from '@northwear/shared/pricing';
 import { Seo } from '@/components/layout/Seo';
 import { productLd, breadcrumbLd } from '@/lib/seo';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
@@ -207,6 +208,12 @@ export default function StylePage() {
             <p className={s.book}>
               Prefer to see fabrics in person? <PrefetchLink to="/book">Book a fitting at the workshop</PrefetchLink>
             </p>
+            {sewingFor(style) && (
+              <p className={s.book}>
+                Have your own fabric? We’ll make it from yours for {formatNaira(sewingFor(style).price)}.{' '}
+                <PrefetchLink to={`/customise/${style.slug}`}>Choose it in Customise</PrefetchLink>
+              </p>
+            )}
 
             {(style.details?.length > 0 || style.optionGroups?.length > 0) && (
               <div className={s.accordion}>

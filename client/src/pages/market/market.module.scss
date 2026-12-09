@@ -57,7 +57,7 @@
 }
 .shelfTitle {
   margin-top: var(--s-3);
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
   font-weight: 500;
   line-height: 0.98;
   overflow-wrap: anywhere;
@@ -104,7 +104,7 @@
 }
 .listingTitle {
   margin-top: var(--s-2);
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.625rem, 3.6vw, 2.75rem);
   font-weight: 500;
   line-height: 1.05;
 }
@@ -428,7 +428,7 @@
   gap: var(--s-3);
 }
 .name {
-  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
   font-weight: 500;
   line-height: 1.02;
   overflow-wrap: anywhere;

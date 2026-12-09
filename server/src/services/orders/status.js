@@ -22,6 +22,8 @@ export function assertCanMove(order, status) {
     throw AppError.conflict(`${order.orderNo} still has ${naira(order.balanceDue)} to pay. Record the payment before handing it over.`, { status: 'Balance outstanding' });
   if (NEEDS_MEASUREMENTS.has(status) && order.items.some((i) => isTailored(i) && !i.measurementsSnapshot))
     throw AppError.conflict(`${order.orderNo} is still waiting for measurements. Record them before moving it to ${ORDER_STATUS_LABELS[status].toLowerCase()}.`, { status: 'Measurements missing' });
+  if (NEEDS_MEASUREMENTS.has(status) && order.items.some((i) => i.ownFabric && !i.ownFabric.receivedAt))
+    throw AppError.conflict(`${order.orderNo} is waiting for the customer’s fabric. Mark it received before moving it to ${ORDER_STATUS_LABELS[status].toLowerCase()}.`, { status: 'Fabric not received' });
 }
 
 /**

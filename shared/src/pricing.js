@@ -2,9 +2,11 @@
  * Garment price = style base price + the price deltas of the chosen options.
  * Shared so the configurator preview and the server's cart/order totals agree.
  *   selections: { groupKey: optionKey | optionKey[] }
+ * With { ownFabric: true } the customer brings the cloth, so the base is the making
+ * charge alone (see sewingFor); the options cost the same either way.
  */
-export function computeStylePrice(style, selections = {}) {
-  let total = Number(style?.basePrice) || 0;
+export function computeStylePrice(style, selections = {}, { ownFabric = false } = {}) {
+  let total = ownFabric ? sewingFor(style)?.price || 0 : Number(style?.basePrice) || 0;
   for (const group of style?.optionGroups || []) {
     const chosen = selections[group.key];
     const keys = Array.isArray(chosen) ? chosen : chosen ? [chosen] : [];

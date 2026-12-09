@@ -11,7 +11,7 @@
   }
 }
 .collapsed {
-  --sidebar-w: 72px;
+  --sidebar-w: 84px;
 }
 .sidebar {
   display: none;
@@ -75,6 +75,8 @@
   transition: background-color var(--dur-fast) var(--ease-out);
   svg {
     flex: none;
+    width: 20px;
+    height: 20px;
   }
   @include hover {
     background: var(--color-bg-alt);
@@ -88,36 +90,77 @@
 [data-theme='dark'] .active {
   color: #8fc7ab;
 }
+/* The collapsed rail: icons only, so they get the room. Each is a 52 x 48 target
+   with a 24px glyph, and a hairline between groups stands in for the group names. */
 .collapsed {
   .linkLabel,
   .groupLabel {
     @include visually-hidden;
   }
+  .nav {
+    padding-inline: var(--s-2);
+  }
+  .group + .group {
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--color-line);
+  }
   .link {
     justify-content: center;
+    width: 52px;
+    height: 48px;
+    min-height: 48px;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 12px;
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+  .brand {
+    justify-content: center;
+    padding: 0;
   }
 }
+/* The collapse toggle sits on a hairline at the foot of the sidebar, as big as a nav item. */
 .collapse {
   @include reset-button;
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  margin: var(--s-3);
-  min-height: 40px;
+  margin: 0 var(--s-3) var(--s-3);
+  min-height: 44px;
   padding: 0 var(--s-3);
   border-radius: 8px;
   font-size: var(--fs-14);
-  color: var(--color-muted);
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  box-shadow: 0 -1px 0 var(--color-line);
   @include hover {
     background: var(--color-bg-alt);
+    color: var(--color-ink);
+  }
+  &:focus-visible {
+    @include focus-ring;
   }
   svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
     transition: transform var(--dur-slow) var(--ease-out);
   }
 }
 .collapsed .collapse {
   justify-content: center;
+  width: 52px;
+  height: 48px;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 12px;
   svg {
+    width: 24px;
+    height: 24px;
     transform: rotate(180deg);
   }
 }

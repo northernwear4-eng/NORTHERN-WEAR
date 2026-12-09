@@ -87,7 +87,7 @@ export async function renderInvoice(order, res) {
       ? i.sewing
         ? [`${i.qty} ${i.unit || 'yard'}s of ${i.productName}`, i.variantLabel, `sewn into ${i.sewing.styleName} (sewing ${money(i.sewing.price)})`].filter(Boolean).join(' · ')
         : [i.variantLabel, `Ready-made, sold by the ${i.unit || 'piece'}`].filter(Boolean).join(' · ')
-      : [i.fabricName, ...(i.selectionLabels || []), i.monogram ? `Monogram: ${i.monogram}` : null].filter(Boolean).join(' · ');
+      : [i.ownFabric ? 'In the customer’s own fabric' : i.fabricName, ...(i.selectionLabels || []), i.monogram ? `Monogram: ${i.monogram}` : null].filter(Boolean).join(' · ');
     doc.font('Helvetica-Bold').fontSize(10).fillColor(INK).text(market ? (i.sewing ? `${i.sewing.styleName}, sewn to measure` : i.productName) : i.styleName, cols.item, y, { width: cols.qty - cols.item - 16 });
     const nameBottom = doc.y;
     doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text(detail, cols.item, nameBottom + 2, { width: cols.qty - cols.item - 16, lineGap: 1 });

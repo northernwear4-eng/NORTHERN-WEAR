@@ -181,6 +181,8 @@ export function AdminLayout() {
           className={s.collapse}
           onClick={toggle}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand sidebar' : undefined}
         >
           <ChevronsLeft size={18} />
           <span className={s.linkLabel}>Collapse</span>

@@ -232,6 +232,13 @@ export const CAREERS = Object.freeze({
 });
 
 export const DELIVERY_METHODS = makeEnum(['pickup', 'delivery']);
+
+/** How a customer's own fabric reaches the workshop when they bring their own. */
+export const OWN_FABRIC_HANDOVER = makeEnum(['dropoff', 'courier']);
+export const OWN_FABRIC_HANDOVER_LABELS = {
+  dropoff: 'I’ll bring it to the workshop',
+  courier: 'I’ll send it by courier',
+};
 export const NIGERIAN_STATES = ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
 
 /** Error codes returned in `{ success:false, error:{ code } }`. */

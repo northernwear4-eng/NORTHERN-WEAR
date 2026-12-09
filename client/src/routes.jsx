@@ -182,6 +182,8 @@ export const routes = [
           },
           { path: 'contact', ...page(() => import('@/pages/content/ContactPage')) },
           { path: 'faq', ...page(() => import('@/pages/content/FaqPage')) },
+          { path: 'privacy', ...page(() => import('@/pages/content/PrivacyPage')) },
+          { path: 'terms', ...page(() => import('@/pages/content/TermsPage')) },
 
           { path: '*', ...page(() => import('@/pages/misc/NotFoundPage')) },
         ],

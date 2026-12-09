@@ -1,28 +1,75 @@
+/* One deep-green band. Every row sits on the same container, so the hairlines line up
+   with the content above and below them. */
 .footer {
   margin-top: auto;
+  background: var(--color-band);
+  color: var(--color-on-band);
+  --color-gold-ink: var(--color-gold-on-band); // gold text stays legible on the band
+  --color-danger: #ffb4a6; // error text readable on green
+  --logo-accent: #e6cf9f;
+  --hair: rgb(255 255 255 / 0.14);
 }
-.newsletter {
-  background: var(--color-bg-alt);
-  border-top: 1px solid var(--color-line);
-}
-.newsInner {
+
+/* ── Brand and newsletter ── */
+.top {
   @include container;
   display: grid;
-  gap: var(--s-5);
-  padding-block: var(--s-8);
-  align-items: center;
+  gap: var(--s-7);
+  padding-block: var(--s-8) var(--s-7);
   @include up(lg) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--s-8);
+    align-items: end;
+  }
+}
+.blurb {
+  margin: var(--s-4) 0 0;
+  max-width: 40ch;
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  opacity: 0.82;
+}
+.social {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  a {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    color: inherit;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    @include hover {
+      background: rgb(255 255 255 / 0.1);
+      border-color: rgb(255 255 255 / 0.5);
+    }
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+.newsletter {
+  @include up(lg) {
+    justify-self: end;
+    width: min(100%, 520px);
   }
 }
 .newsTitle {
-  font-size: var(--fs-36);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-28);
+  line-height: var(--lh-tight);
 }
 .newsText {
-  margin-top: var(--s-2);
+  margin: var(--s-2) 0 var(--s-4);
   max-width: 46ch;
-  color: var(--color-muted);
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  opacity: 0.82;
 }
 .newsForm {
   display: flex;
@@ -30,6 +77,7 @@
   align-items: flex-start;
   > :first-child {
     flex: 1;
+    min-width: 0;
   }
   @include down(sm) {
     flex-direction: column;
@@ -40,79 +88,79 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-22);
-  color: var(--color-accent-ink);
+  color: var(--logo-accent);
 }
-[data-theme='dark'] .thanks {
-  color: var(--color-gold-ink);
-}
-.main {
-  background: var(--color-band);
-  --color-gold-ink: var(--color-gold-on-band); // gold text stays legible on the band
-  color: var(--color-on-band);
-  --logo-accent: #e6cf9f;
-}
-.inner {
+
+/* ── Visit, the site's sections, and how to reach us ── */
+.cols {
   @include container;
   display: grid;
-  gap: var(--s-6);
-  padding-block: var(--s-8) var(--s-7);
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-5);
+  padding-block: var(--s-7);
+  position: relative;
+  /* The hairline above the columns, the width of the content. */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+    border-top: 1px solid var(--hair);
+  }
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   @include up(lg) {
-    grid-template-columns: 1.6fr 1.2fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
   }
 }
-.brand {
+/* On phones and tablets the address and hours get a full row of their own. */
+.visit {
   grid-column: 1 / -1;
   @include up(lg) {
     grid-column: auto;
   }
 }
-.blurb {
-  margin-top: var(--s-4);
-  max-width: 36ch;
-  font-size: var(--fs-14);
-  opacity: 0.8;
-}
-.social {
-  display: flex;
-  gap: var(--s-2);
-  margin-top: var(--s-4);
-  a {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.25);
-    color: inherit;
-    transition: background-color var(--dur-fast) var(--ease-out);
-    @include hover {
-      background: rgb(255 255 255 / 0.1);
-    }
-  }
-}
 .colTitle {
   @include eyebrow;
+  margin: 0 0 var(--s-4);
   font-family: var(--font-body);
-  color: #e6cf9f;
-  margin-bottom: var(--s-4);
+  font-size: 11px;
+  color: var(--logo-accent);
 }
 .col ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  li a {
-    display: inline-block;
-    padding: 5px 0;
+  display: grid;
+  gap: 2px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
     font-size: var(--fs-14);
-    text-decoration: none;
     color: inherit;
-    opacity: 0.85;
+    text-decoration: none;
+    opacity: 0.86;
+    overflow-wrap: anywhere;
+    transition: opacity var(--dur-fast) var(--ease-out);
     @include hover {
       opacity: 1;
       text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    &:focus-visible {
+      @include focus-ring;
+    }
+    svg {
+      flex: none;
+      opacity: 0.8;
     }
   }
 }
@@ -121,53 +169,91 @@
   flex-direction: column;
   font-style: normal;
   font-size: var(--fs-14);
-  opacity: 0.85;
-}
-/* Phones and tablets: the address and hours get the full width, so "Monday – Thursday 9:00 – 18:00"
-   reads on one line instead of folding into a narrow half column. */
-.visitCol {
-  grid-column: 1 / -1;
-  @include up(lg) {
-    grid-column: auto;
-  }
-  .hours {
-    max-width: 340px;
-  }
+  line-height: 1.6;
 }
 .hours {
   margin: var(--s-4) 0 0;
+  max-width: 320px;
   font-size: var(--fs-12);
-  dd {
-    white-space: nowrap;
-  }
   div {
     display: flex;
     justify-content: space-between;
     gap: var(--s-3);
-    padding: 3px 0;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--hair);
   }
   dt {
-    opacity: 0.7;
+    opacity: 0.72;
   }
   dd {
     margin: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 }
+.directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: var(--s-3);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--logo-accent);
+  text-decoration: none;
+  @include hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+/* ── The small print ── */
 .bottom {
   @include container;
+}
+.bottomInner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--s-3);
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
   padding-block: var(--s-5);
-  border-top: 1px solid rgb(255 255 255 / 0.12);
+  border-top: 1px solid var(--hair);
   font-size: var(--fs-12);
-  opacity: 0.75;
-  a {
-    color: inherit;
+  span:first-child {
+    opacity: 0.72;
   }
 }
 .legal {
   display: flex;
-  gap: var(--s-4);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+  a {
+    color: inherit;
+    opacity: 0.85;
+    @include hover {
+      opacity: 1;
+    }
+  }
+}
+.toTop {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--logo-accent);
+  @include hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
 }

@@ -2,7 +2,7 @@
  * Prices cart lines from the live catalogue. The client's numbers are never
  * trusted: every checkout reprices from the database.
  */
-import { computeStylePrice, sanitizeSelections, defaultSelections, selectionLabels, DEFAULT_DELIVERY } from '@northwear/shared/pricing';
+import { computeStylePrice, sanitizeSelections, defaultSelections, selectionLabels, sewingFor, DEFAULT_DELIVERY } from '@northwear/shared/pricing';
 import { Style, Fabric } from '../../models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { getSetting } from '../settings.js';
@@ -30,14 +30,22 @@ export async function loadCatalogue(lines) {
  * Validates and prices one configured garment. Returns the clean line or
  * throws a field error the configurator can show.
  */
-export function priceLine({ style, fabric, selections, monogram }) {
+export function priceLine({ style, fabric, selections, monogram, ownFabric }) {
   if (!style || !style.published) throw AppError.badRequest('This style is no longer available.', { style: 'No longer available' });
+  if (ownFabric) {
+    // The cloth is theirs, so the price is the making alone (plus any options).
+    if (!sewingFor(style))
+      throw AppError.badRequest('We can only make this style in one of our fabrics. Talk to us if you have cloth in mind.', { ownFabric: 'Not offered for this style' });
+    const clean = { ...defaultSelections(style), ...sanitizeSelections(style, selections) };
+    const own = { description: ownFabric.description, yards: ownFabric.yards || undefined, handover: ownFabric.handover || 'dropoff' };
+    return { style: style._id, fabric: null, ownFabric: own, selections: clean, monogram: monogram || undefined, unitPrice: computeStylePrice(style, clean, { ownFabric: true }) };
+  }
   const allowed = (style.allowedFabrics || []).map(String);
   const fabricId = fabric ? String(fabric._id || fabric) : style.defaultFabric ? String(style.defaultFabric) : null;
   if (fabricId && allowed.length && !allowed.includes(fabricId))
     throw AppError.badRequest('That fabric isn’t available for this style.', { fabric: 'Choose one of the fabrics shown' });
   const clean = { ...defaultSelections(style), ...sanitizeSelections(style, selections) };
-  return { style: style._id, fabric: fabricId, selections: clean, monogram: monogram || undefined, unitPrice: computeStylePrice(style, clean) };
+  return { style: style._id, fabric: fabricId, ownFabric: undefined, selections: clean, monogram: monogram || undefined, unitPrice: computeStylePrice(style, clean) };
 }
 
 export const lineLabels = (style, selections) => selectionLabels(style, selections);

@@ -53,6 +53,7 @@ export const EMAIL_SAMPLES = {
       stage: 'Cutting',
       dueDate: 'Monday 12 January',
       measurementsNeeded: false,
+      ownFabric: 'awaited',
       customerNotes: 'Please keep the neckline embroidery subtle.',
       url: `${site()}/admin/orders`,
     },

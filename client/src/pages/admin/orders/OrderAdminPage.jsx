@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   ArrowLeft,
   Camera,
+  Check,
   Download,
   Mail,
   MapPin,
@@ -24,6 +25,7 @@ import {
   ORDER_STAGES,
   ORDER_STATUS,
   ORDER_STATUS_LABELS,
+  OWN_FABRIC_HANDOVER_LABELS,
   unitLabel,
 } from '@northwear/shared/constants';
 import { fieldLabel, measurementWarnings, rangeError } from '@northwear/shared/measurements';
@@ -194,6 +196,41 @@ const tailoredItems = (order) => order.items.filter(isTailored);
 const garmentName = (i) => (i.sewing ? `${i.sewing.styleName} in ${i.name}` : i.styleName);
 
 /** The measurements a garment will be cut to, or what we're still waiting for. */
+/** The customer's own cloth on a garment: what they said, and the tick that lets cutting start. */
+function OwnFabric({ order, i }) {
+  const mark = useOrderMutation(
+    order.id,
+    (received) => adminCommerceApi.fabricReceived(order.id, i.id, received),
+    (_o, received) => (received ? 'Fabric received. The customer can see it on their order.' : 'Marked as not received')
+  );
+  const f = i.ownFabric;
+  return (
+    <div className={s.ownFabric}>
+      <p className={s.mutedSmall}>
+        <Scissors size={12} aria-hidden="true" /> <strong>Customer’s own fabric:</strong> “{f.description}”
+        {f.yards ? ` · ${f.yards} yards` : ' · yards not given'} · {OWN_FABRIC_HANDOVER_LABELS[f.handover]?.replace('I’ll', 'they’ll')}
+      </p>
+      {f.receivedAt ? (
+        <p className={s.ownFabricDone}>
+          <Check size={13} aria-hidden="true" /> Received{' '}
+          {formatDate(f.receivedAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+          {f.receivedBy ? ` by ${f.receivedBy}` : ''}
+          <Button size="sm" variant="ghost" loading={mark.isPending} onClick={() => mark.mutate(false)}>
+            Undo
+          </Button>
+        </p>
+      ) : (
+        <div className={s.ownFabricWait}>
+          <span className={s.flagGold}>Not here yet: no cutting until it arrives</span>
+          <Button size="sm" variant="secondary" iconLeft={<Check size={14} />} loading={mark.isPending} onClick={() => mark.mutate(true)}>
+            Fabric received
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ItemMeasures({ i }) {
   if (!i.measurements) {
     return (
@@ -781,9 +818,10 @@ export default function OrderAdminPage() {
                         <span className={s.mutedSmall}>{formatNaira(i.lineTotal)}</span>
                       </p>
                       <p className={s.mutedSmall}>
-                        {[i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}
+                        {[i.ownFabric ? null : i.fabricName, ...(i.selectionLabels || [])].filter(Boolean).join(' · ')}
                       </p>
                       {i.monogram && <p className={s.mutedSmall}>Monogram “{i.monogram}”</p>}
+                      {i.ownFabric && <OwnFabric order={order} i={i} />}
                       <ItemMeasures i={i} />
                     </div>
                   </li>

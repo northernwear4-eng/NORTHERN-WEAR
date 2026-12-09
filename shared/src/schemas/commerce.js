@@ -7,6 +7,7 @@ import {
   PAYMENT_STATUS,
   PAYMENT_PURPOSE,
   DELIVERY_METHODS,
+  OWN_FABRIC_HANDOVER,
   APPOINTMENT_TYPES,
   CUSTOMER_APPOINTMENT_TYPES,
   APPOINTMENT_STATUS,
@@ -89,9 +90,21 @@ export const draftInput = z.object({
 export const draftKey = z.string().regex(/^[a-z0-9:_-]{2,80}$/i, 'Invalid draft key');
 
 /* ─────────────────────────── Cart ─────────────────────────── */
+/** The customer's own fabric, in place of one of ours: what it is, how much, and how it gets to us. */
+export const ownFabricInput = z.object({
+  description: z
+    .string({ required_error: 'Tell us about your fabric' })
+    .trim()
+    .min(3, 'Tell us about your fabric, e.g. navy Swiss voile')
+    .max(300, 'Keep it under 300 characters'),
+  yards: z.coerce.number().min(0.5, 'At least half a yard').max(40, 'Up to 40 yards').optional(),
+  handover: z.enum(OWN_FABRIC_HANDOVER.values, { errorMap: () => ({ message: 'Choose how it reaches us' }) }),
+});
+
 export const cartItemInput = z.object({
   style: objectId,
   fabric: objectId.optional(),
+  ownFabric: ownFabricInput.optional(),
   selections: selectionsSchema,
   monogram: monogramSchema,
   measurementProfile: objectId.nullish(),
@@ -104,6 +117,8 @@ export const cartItemUpdate = z
     qty: z.coerce.number().int().min(1).max(100).optional(),
     measurementProfile: objectId.nullable().optional(),
     fabric: objectId.optional(),
+    // null switches the line back to one of our fabrics.
+    ownFabric: ownFabricInput.nullable().optional(),
     selections: selectionsSchema.optional(),
     monogram: monogramSchema,
   })

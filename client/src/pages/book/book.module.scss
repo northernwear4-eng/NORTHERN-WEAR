@@ -15,7 +15,7 @@
   margin: 0 0 var(--s-2);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(var(--fs-28), 5vw, var(--fs-48));
+  font-size: var(--fs-48);
   line-height: var(--lh-tight);
   text-wrap: balance;
 }

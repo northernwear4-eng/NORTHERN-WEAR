@@ -97,7 +97,7 @@ const firstName = (name) => escape(name?.split(' ')[0] || 'there');
 const row = (left, right, strong = false) =>
   `<tr><td style="padding:6px 0;color:${C.muted}">${left}</td><td style="padding:6px 0;text-align:right;${strong ? 'font-weight:700' : ''}">${right}</td></tr>`;
 
-export function orderConfirmation({ name, orderNo, items = [], total, paid, balance, awaitingMeasurements, dueDate, pickup, visit, url }) {
+export function orderConfirmation({ name, orderNo, items = [], total, paid, balance, awaitingMeasurements, dueDate, pickup, visit, ownFabric, url }) {
   const lines = items
     .map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line}">${escape(i.name)}${i.fabric ? `<br><span style="color:${C.muted};font-size:13px">${escape(i.fabric)}${i.qty > 1 ? ` · ×${i.qty}` : ''}</span>` : ''}</td><td style="padding:8px 0;border-bottom:1px solid ${C.line};text-align:right">${i.price}</td></tr>`)
     .join('');
@@ -106,6 +106,10 @@ export function orderConfirmation({ name, orderNo, items = [], total, paid, bala
       ? `<p><strong>Next:</strong> your measurement visit, ${escape(visit)}. Once we have your measurements, cutting starts.</p>`
       : `<p><strong>Next:</strong> we need your measurements before we cut. Add them from your order page whenever you're ready, or book a visit and we'll take them for you.</p>`
     : `<p><strong>Next:</strong> your tailor checks your measurements and reserves the fabric. We'll email you at every stage.</p>`;
+  // The customer is bringing their own cloth: tell them exactly where it goes and what to write on it.
+  const fabricBlock = ownFabric
+    ? `<div style="margin:16px 0;padding:14px 16px;border-left:3px solid ${C.gold};background:${C.bg}"><p style="margin:0 0 8px"><strong>Your fabric:</strong> we cut once it reaches us.</p><ul style="margin:0 0 8px;padding-left:18px">${ownFabric.items.map((i) => `<li>${escape(i)}</li>`).join('')}</ul><p style="margin:0">${ownFabric.courier ? 'Send it' : 'Bring it'} to <strong>${escape(ownFabric.address)}</strong> with <strong>${escape(orderNo)}</strong> written on the bag or parcel.${ownFabric.phone ? ` Questions? Call ${escape(ownFabric.phone)}.` : ''}</p></div>`
+    : '';
   return {
     subject: `Order ${orderNo} confirmed`,
     html: layout({
@@ -114,17 +118,18 @@ export function orderConfirmation({ name, orderNo, items = [], total, paid, bala
       body: `<p>Order <strong>${escape(orderNo)}</strong> is confirmed and we've received your payment.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;font-size:14px">${lines}
 ${row('Order total', total)}${row('Paid today', paid, true)}${balance ? row('Balance when ready', balance) : ''}</table>
-${next}
+${next}${fabricBlock}
 <p>We expect it to be ready around <strong>${escape(dueDate)}</strong> for ${pickup ? 'pickup at the workshop' : 'delivery'}.</p>`,
       cta: { label: 'Track my order', url },
       footnote: 'Questions about fit or fabric? Reply to this email or message us on WhatsApp.',
     }),
-    text: `Order ${orderNo} confirmed. Paid ${paid} of ${total}.${balance ? ` Balance ${balance} when ready.` : ''} Expected around ${dueDate}. Track it: ${url}`,
+    text: `Order ${orderNo} confirmed. Paid ${paid} of ${total}.${balance ? ` Balance ${balance} when ready.` : ''}${ownFabric ? ` Your fabric: ${ownFabric.courier ? 'send' : 'bring'} it to ${ownFabric.address} marked ${orderNo}; we cut once it arrives.` : ''} Expected around ${dueDate}. Track it: ${url}`,
   };
 }
 
 /** To a tailor, the moment they are put on an order. */
-export function orderAssigned({ name, orderNo, assignedBy, customer, items = [], stage, dueDate, measurementsNeeded, customerNotes, url }) {
+export function orderAssigned({ name, orderNo, assignedBy, customer, items = [], stage, dueDate, measurementsNeeded, ownFabric, customerNotes, url }) {
+  const fabricRow = ownFabric ? row('Fabric', ownFabric === 'received' ? 'The customer’s own, at the workshop' : 'The customer’s own, not here yet') : '';
   const list = items.map((i) => `<li>${escape(i)}</li>`).join('');
   return {
     subject: `${orderNo} is yours: ${items[0] || 'new work'}${items.length > 1 ? ` and ${items.length - 1} more` : ''}`,
@@ -133,7 +138,7 @@ export function orderAssigned({ name, orderNo, assignedBy, customer, items = [],
       heading: `New work for you, ${firstName(name)}`,
       body: `<p>${escape(assignedBy)} has put you on order <strong>${escape(orderNo)}</strong> for ${escape(customer)}.</p>
 <ul style="padding-left:20px;margin:0 0 16px">${list}</ul>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:14px">${row('Stage now', escape(stage))}${row('Promised for', dueDate ? escape(dueDate) : 'No date set yet')}${row('Measurements', measurementsNeeded ? 'Still waiting on the customer' : 'On the order')}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:14px">${row('Stage now', escape(stage))}${row('Promised for', dueDate ? escape(dueDate) : 'No date set yet')}${row('Measurements', measurementsNeeded ? 'Still waiting on the customer' : 'On the order')}${fabricRow}</table>
 ${customerNotes ? `<p style="border-left:3px solid ${C.gold};padding-left:12px"><em>The customer wrote:</em> ${escape(customerNotes)}</p>` : ''}`,
       cta: { label: 'Open the order', url },
       footnote: 'It is on your dashboard under My work too. Move it along the stages there as you go, so everyone can see where it stands.',

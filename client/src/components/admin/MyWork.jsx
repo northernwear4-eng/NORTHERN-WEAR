@@ -92,6 +92,7 @@ export function MyWork() {
                     <span className={s.meta}>
                       <span className={clsx(s.due, s[`due_${due.tone}`])}>{due.text}</span>
                       {o.awaitingMeasurements && <span className={s.flag}>Waiting on measurements</span>}
+                      {o.awaitingFabric && <span className={s.flag}>Waiting on the customer’s fabric</span>}
                       <span className={s.since}>
                         {o.since ? (
                           <>

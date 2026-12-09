@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { signIn } from '../e2e/helpers.js';
 
-const PUBLIC = ['/', '/collections', '/styles/kano-babban-riga', '/customise/kano-babban-riga', '/fabrics', '/market', '/market/c/shadda-and-brocade', '/market/midnight-shadda', '/try-on', '/book', '/academy', '/academy/foundations-of-tailoring', '/careers', '/careers/client-stylist', '/careers/apprenticeship', '/blog', '/blog/how-to-measure-for-a-babban-riga-at-home', '/about', '/contact', '/faq', '/login', '/register', '/verify', '/no-such-page'];
+const PUBLIC = ['/', '/collections', '/styles/kano-babban-riga', '/customise/kano-babban-riga', '/fabrics', '/market', '/market/c/shadda-and-brocade', '/market/midnight-shadda', '/try-on', '/book', '/academy', '/academy/foundations-of-tailoring', '/careers', '/careers/client-stylist', '/careers/apprenticeship', '/blog', '/blog/how-to-measure-for-a-babban-riga-at-home', '/about', '/contact', '/faq', '/privacy', '/terms', '/login', '/register', '/verify', '/no-such-page'];
 const ACCOUNT = ['/account', '/account/orders', '/account/try-ons', '/account/measurements', '/account/appointments', '/account/learning', '/account/settings', '/cart', '/checkout'];
 const ADMIN = ['/admin', '/admin/orders', '/admin/market', '/admin/market/new', '/admin/customers', '/admin/applicants', '/admin/cohorts', '/admin/content', '/admin/content?tab=journal', '/admin/content?tab=faq', '/admin/content?tab=messages', '/admin/settings', '/admin/settings?tab=hours', '/admin/settings?tab=tryon', '/admin/settings?tab=emails'];
 

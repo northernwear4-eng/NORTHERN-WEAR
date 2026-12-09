@@ -39,6 +39,8 @@ const STATIC_PAGES = [
   ['/about', 'monthly', 0.5],
   ['/contact', 'yearly', 0.5],
   ['/faq', 'monthly', 0.5],
+  ['/privacy', 'yearly', 0.2],
+  ['/terms', 'yearly', 0.2],
   ['/verify', 'yearly', 0.3],
 ];
 
@@ -106,6 +108,8 @@ const STATIC_META = {
   '/about': { title: 'Our story', description: 'A tailoring house in Kano, built on fittings, hand finishing and the people who taught us.' },
   '/contact': { title: 'Contact', description: 'Visit the workshop in Kano, call, WhatsApp or write to us.' },
   '/faq': { title: 'Questions & answers', description: 'Orders, measurements, delivery, payments, the AI try-on and the Academy.' },
+  '/privacy': { title: 'Privacy', description: 'What North Wear keeps about you, why, for how long, and how to have it removed.' },
+  '/terms': { title: 'Terms of sale', description: 'How ordering, paying, alterations and bringing your own fabric work at North Wear.' },
 };
 
 /** Title, description, picture and type for any public path, or null for pages we don't describe. */

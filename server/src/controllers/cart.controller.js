@@ -107,9 +107,10 @@ export async function cartView(filter) {
       return line.view;
     }
     const style = item.style && typeof item.style === 'object' ? item.style : null;
-    const available = !!style?.published;
+    // A line in the customer's own fabric needs a style we still make from customers' cloth.
+    const available = !!style?.published && (!item.ownFabric || !!sewingFor(style));
     const selections = available ? { ...defaultSelections(style), ...sanitizeSelections(style, item.selections) } : item.selections || {};
-    const price = available ? computeStylePrice(style, selections) : item.unitPrice;
+    const price = available ? computeStylePrice(style, selections, { ownFabric: !!item.ownFabric }) : item.unitPrice;
     let priceChanged = null;
     if (available && price !== item.unitPrice) {
       priceChanged = { from: item.unitPrice, to: price };
@@ -126,7 +127,8 @@ export async function cartView(filter) {
       style: style
         ? { id: String(style._id), name: style.name, slug: style.slug, image: style.images?.[0] || null, category: style.category, turnaroundDays: style.turnaroundDays }
         : null,
-      fabric: fabric ? { id: String(fabric._id), name: fabric.name, slug: fabric.slug, hex: fabric.hex, pattern: fabric.pattern, swatch: fabric.swatch?.url || null } : null,
+      fabric: fabric && !item.ownFabric ? { id: String(fabric._id), name: fabric.name, slug: fabric.slug, hex: fabric.hex, pattern: fabric.pattern, swatch: fabric.swatch?.url || null } : null,
+      ownFabric: item.ownFabric ? { description: item.ownFabric.description, yards: item.ownFabric.yards || null, handover: item.ownFabric.handover } : null,
       selections,
       selectionLabels: available ? selectionLabels(style, selections) : [],
       monogram: item.monogram || null,
@@ -166,6 +168,7 @@ const sameLine = (a, b) =>
   (a.kind || 'tailored') === 'tailored' &&
   String(a.style) === String(b.style) &&
   String(a.fabric || '') === String(b.fabric || '') &&
+  JSON.stringify(a.ownFabric || null) === JSON.stringify(b.ownFabric || null) &&
   (a.monogram || '') === (b.monogram || '') &&
   String(a.measurementProfile || '') === String(b.measurementProfile || '') &&
   JSON.stringify(a.selections || {}) === JSON.stringify(b.selections || {}) &&
@@ -175,7 +178,7 @@ export async function addItem(req, res) {
   const filter = cartFilter(req);
   if (!filter) throw AppError.badRequest('Please enable cookies to use the bag.');
   const style = await Style.findById(req.body.style, STYLE_FIELDS).lean();
-  const line = priceLine({ style, fabric: req.body.fabric, selections: req.body.selections, monogram: req.body.monogram });
+  const line = priceLine({ style, fabric: req.body.fabric, ownFabric: req.body.ownFabric, selections: req.body.selections, monogram: req.body.monogram });
   if (line.fabric && !(await Fabric.exists({ _id: line.fabric, published: true })))
     throw AppError.badRequest('That fabric isn’t available right now.', { fabric: 'Choose another fabric' });
   const measurementProfile = await checkProfile(req, req.body.measurementProfile);
@@ -253,15 +256,18 @@ export async function updateItem(req, res) {
   if (b.qty !== undefined && b.qty > 20) throw AppError.badRequest('Up to 20 of one garment at a time.', { qty: 'Up to 20' });
   if (b.qty !== undefined) item.qty = b.qty;
   if (b.measurementProfile !== undefined) item.measurementProfile = await checkProfile(req, b.measurementProfile);
-  if (b.fabric !== undefined || b.selections !== undefined || b.monogram !== undefined) {
+  if (b.fabric !== undefined || b.ownFabric !== undefined || b.selections !== undefined || b.monogram !== undefined) {
     const style = await Style.findById(item.style, STYLE_FIELDS).lean();
+    // Choosing one of our fabrics ends "own fabric"; otherwise the line keeps whatever it had.
+    const ownFabric = b.ownFabric !== undefined ? b.ownFabric : b.fabric ? null : item.ownFabric?.toObject?.() || item.ownFabric;
     const line = priceLine({
       style,
+      ownFabric,
       fabric: b.fabric ?? item.fabric,
       selections: b.selections ?? item.selections,
       monogram: b.monogram !== undefined ? b.monogram : item.monogram,
     });
-    Object.assign(item, { fabric: line.fabric, selections: line.selections, monogram: line.monogram, unitPrice: line.unitPrice });
+    Object.assign(item, { fabric: line.fabric, ownFabric: line.ownFabric, selections: line.selections, monogram: line.monogram, unitPrice: line.unitPrice });
     item.markModified('selections');
   }
   await cart.save();

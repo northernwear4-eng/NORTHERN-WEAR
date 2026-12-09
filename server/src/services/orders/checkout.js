@@ -92,7 +92,7 @@ export async function startCheckout(user, input) {
     const style = styles.get(String(item.style));
     let priced;
     try {
-      priced = priceLine({ style, fabric: item.fabric, selections: item.selections, monogram: item.monogram });
+      priced = priceLine({ style, fabric: item.fabric, ownFabric: item.ownFabric?.toObject?.() || item.ownFabric, selections: item.selections, monogram: item.monogram });
     } catch (err) {
       err.fields = { [`items.${i}`]: err.message };
       throw err;
@@ -106,6 +106,7 @@ export async function startCheckout(user, input) {
       styleImage: style.images?.[0]?.url,
       fabric: priced.fabric,
       fabricName: fabric?.name,
+      ...(priced.ownFabric && { ownFabric: priced.ownFabric }),
       selections: priced.selections,
       selectionLabels: lineLabels(style, priced.selections),
       monogram: priced.monogram,

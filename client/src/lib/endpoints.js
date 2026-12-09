@@ -228,6 +228,7 @@ export const adminCommerceApi = {
   update: (id, body) => patch(`/admin/orders/${id}`, body),
   addNote: (id, text) => post(`/admin/orders/${id}/notes`, { text }),
   recordMeasurements: (id, body) => post(`/admin/orders/${id}/measurements`, body),
+  fabricReceived: (id, itemId, received) => post(`/admin/orders/${id}/items/${itemId}/fabric`, { received }),
   recordPayment: (id, body) => post(`/admin/orders/${id}/payments`, body),
   photoSignature: (id) => post(`/admin/orders/${id}/photos/signature`),
   invoice: (id, orderNo) =>

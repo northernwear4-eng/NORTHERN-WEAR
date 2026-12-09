@@ -123,6 +123,28 @@ ${next}
   };
 }
 
+/** To a tailor, the moment they are put on an order. */
+export function orderAssigned({ name, orderNo, assignedBy, customer, items = [], stage, dueDate, measurementsNeeded, customerNotes, url }) {
+  const list = items.map((i) => `<li>${escape(i)}</li>`).join('');
+  return {
+    subject: `${orderNo} is yours: ${items[0] || 'new work'}${items.length > 1 ? ` and ${items.length - 1} more` : ''}`,
+    html: layout({
+      preheader: `${assignedBy} put you on ${orderNo}${dueDate ? `, promised for ${dueDate}` : ''}.`,
+      heading: `New work for you, ${firstName(name)}`,
+      body: `<p>${escape(assignedBy)} has put you on order <strong>${escape(orderNo)}</strong> for ${escape(customer)}.</p>
+<ul style="padding-left:20px;margin:0 0 16px">${list}</ul>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:14px">${row('Stage now', escape(stage))}${row('Promised for', dueDate ? escape(dueDate) : 'No date set yet')}${row('Measurements', measurementsNeeded ? 'Still waiting on the customer' : 'On the order')}</table>
+${customerNotes ? `<p style="border-left:3px solid ${C.gold};padding-left:12px"><em>The customer wrote:</em> ${escape(customerNotes)}</p>` : ''}`,
+      cta: { label: 'Open the order', url },
+      footnote: 'It is on your dashboard under My work too. Move it along the stages there as you go, so everyone can see where it stands.',
+    }),
+    text: `${assignedBy} has put you on ${orderNo} for ${customer}:
+${items.map((i) => `- ${i}`).join('\n')}
+Stage now: ${stage}. Promised for: ${dueDate || 'no date set yet'}. Measurements: ${measurementsNeeded ? 'still waiting on the customer' : 'on the order'}.${customerNotes ? `\nThe customer wrote: ${customerNotes}` : ''}
+${url}`,
+  };
+}
+
 export function orderStatus({ name, orderNo, status, statusLabel, description, note, url, balanceDue, reviewUrl, pickup }) {
   const heading =
     status === 'ready' ? `Your order is ready, ${firstName(name)}` : status === 'delivered' ? 'Wear it well' : status === 'fitting' ? 'Time for your fitting' : `${statusLabel}: ${orderNo}`;

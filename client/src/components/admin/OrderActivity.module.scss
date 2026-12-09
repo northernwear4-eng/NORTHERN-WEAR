@@ -1,0 +1,159 @@
+/* Who has the work */
+.nobody {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.holders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.holder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-3);
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.holderName {
+  display: block;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.holderTitle {
+  font-weight: 400;
+  color: var(--color-ink-soft);
+}
+.holderSince {
+  display: block;
+  font-size: var(--fs-12);
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* The log */
+.log {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.day {
+  width: 100%;
+}
+.dayLabel {
+  @include eyebrow;
+  margin: 0 0 var(--s-2);
+  color: var(--color-gold-ink);
+}
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem 12px minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-bottom: var(--s-3);
+  font-size: var(--fs-14);
+  /* The thread joining one entry's dot to the next. */
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(4.5rem + var(--s-3) + 5px);
+    top: 14px;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+  }
+  &:last-child {
+    padding-bottom: 0;
+    &::before {
+      display: none;
+    }
+  }
+}
+.time {
+  padding-top: 1px;
+  color: var(--color-muted);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  margin-top: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+/* Stage moves and assignments are the milestones: solid dots. */
+.t_status .dot,
+.t_placed .dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.t_assigned .dot,
+.t_unassigned .dot {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+}
+.what {
+  min-width: 0;
+  p {
+    margin: 0;
+    line-height: 1.45;
+    color: var(--color-ink-soft);
+  }
+  strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+}
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.detail {
+  margin-top: 2px !important;
+  font-size: var(--fs-12);
+  color: var(--color-muted) !important;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .entry {
+    grid-template-columns: 3.5rem 12px minmax(0, 1fr);
+    gap: var(--s-2);
+    &::before {
+      left: calc(3.5rem + var(--s-2) + 5px);
+    }
+  }
+}

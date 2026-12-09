@@ -6,13 +6,14 @@
  *   tutor  their own students and the work waiting to be graded
  */
 import { APPOINTMENT_TYPE_LABELS, CUSTOMER_APPOINTMENT_TYPES, ORDER_STATUS_LABELS, APPLICATION_STATUS_LABELS, CONTACT_TOPIC_LABELS } from '@northwear/shared/constants';
-import { Order, User, Application, Certificate, Enrollment, Cohort, Appointment, Review, Submission, Fabric, ContactMessage } from '../models/index.js';
+import { Order, User, Staff, Application, Certificate, Enrollment, Cohort, Appointment, Review, Submission, Fabric, ContactMessage } from '../models/index.js';
 import { ok } from '../utils/respond.js';
 import { escapeRegex } from '../utils/paginate.js';
 
 const naira = (n) => `₦${Math.round(n || 0).toLocaleString('en-NG')}`;
 const has = (user, ...roles) => user.roles?.some((r) => roles.includes(r));
 const timeFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' });
+const dueFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' });
 
 /** Cohorts a tutor teaches (admins: null, meaning all). */
 async function tutorCohorts(user) {
@@ -125,6 +126,27 @@ export async function notifications(req, res) {
         .then((list) =>
           push(list.map((a) => ({ id: `booking-${a._id}`, kind: 'booking', title: `${APPOINTMENT_TYPE_LABELS[a.type]} booked`, body: `${a.user?.name || a.guestContact?.name || 'A guest'} · ${timeFmt.format(a.start)}`, at: a.createdAt, to: '/admin/appointments' })))
         ),
+      // Work given to (or taken from) this person, by someone else.
+      (async () => {
+        const me = await Staff.findOne({ user: user._id }, '_id').lean();
+        if (!me) return;
+        const list = await Order.find({ activity: { $elemMatch: { staff: me._id, at: { $gte: since } } } }, 'orderNo contact status dueDate activity')
+          .populate('activity.by', 'name')
+          .sort({ updatedAt: -1 })
+          .limit(20)
+          .lean();
+        for (const o of list) {
+          o.activity
+            .filter((a) => ['assigned', 'unassigned'].includes(a.type) && String(a.staff) === String(me._id) && a.at >= since && String(a.by?._id) !== String(user._id))
+            .forEach((a) =>
+              items.push(
+                a.type === 'assigned'
+                  ? { id: `assigned-${o._id}-${a.at.getTime()}`, kind: 'assignment', title: `${o.orderNo} is yours`, body: `From ${a.by?.name || 'the workshop'} · ${o.contact?.name || 'Customer'}${o.dueDate ? ` · due ${dueFmt.format(o.dueDate)}` : ''}`, at: a.at, to: `/admin/orders/${o._id}` }
+                  : { id: `unassigned-${o._id}-${a.at.getTime()}`, kind: 'assignment', title: `You're off ${o.orderNo}`, body: `${a.by?.name || 'The workshop'} moved it to someone else`, at: a.at, to: `/admin/orders/${o._id}` }
+              )
+            );
+        }
+      })(),
       Review.find({ createdAt: { $gte: since }, approved: false }, 'rating createdAt user').populate('user', 'name').sort({ createdAt: -1 }).limit(10).lean().then((list) =>
         push(list.map((r) => ({ id: `review-${r._id}`, kind: 'review', title: `New ${r.rating}-star review to read`, body: r.user?.name ? `From ${r.user.name}` : 'Waiting for approval', at: r.createdAt, to: '/admin/reviews' })))
       )

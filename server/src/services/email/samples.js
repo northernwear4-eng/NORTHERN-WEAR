@@ -40,6 +40,23 @@ export const EMAIL_SAMPLES = {
     when: 'Each time an order moves to a new stage',
     data: { name: 'Aminu Danladi', orderNo: 'NW-1042', status: 'ready', statusLabel: 'Ready', description: 'Your garments are finished, pressed and waiting for you.', note: 'We added a spare button inside the left pocket.', url: `${site()}/account/orders`, balanceDue: '₦137,500', pickup: true },
   },
+  orderAssigned: {
+    group: 'Orders',
+    label: 'New work for a tailor (to the team)',
+    when: 'Sent to a tailor when they are assigned to an order',
+    data: {
+      name: 'Musa Bello',
+      orderNo: 'NW-1042',
+      assignedBy: 'Hauwa Garba',
+      customer: 'Aminu Danladi',
+      items: ['The Emir Babban Riga', '2 × Classic Kaftan'],
+      stage: 'Cutting',
+      dueDate: 'Monday 12 January',
+      measurementsNeeded: false,
+      customerNotes: 'Please keep the neckline embroidery subtle.',
+      url: `${site()}/admin/orders`,
+    },
+  },
   paymentReceived: { group: 'Orders', label: 'Balance received', when: 'When the balance on an order is paid', data: { name: 'Aminu Danladi', orderNo: 'NW-1042', amount: '₦137,500', ref: 'NW_SAMPLE_9B21', url: `${site()}/account/orders` } },
   measurementReminder: { group: 'Orders', label: 'We need your measurements', when: 'Two and five days after an order with no measurements', data: { name: 'Aminu Danladi', orderNo: 'NW-1042', url: `${site()}/account/orders`, bookUrl: `${site()}/book`, count: 1 } },
 

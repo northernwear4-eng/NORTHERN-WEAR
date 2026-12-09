@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { MyWork } from '@/components/admin/MyWork';
 import s from './admin.module.scss';
 
 // Recharts is heavy: it only loads with this panel.
@@ -120,6 +121,9 @@ export default function DashboardPage() {
           </h1>
         </div>
       </header>
+
+      {/* A tailor's own bench comes first: it's what they open the dashboard for. */}
+      {hasRole('admin', 'staff') && <MyWork />}
 
       {hasRole('admin', 'staff') && <CommerceOverview isAdmin={isAdmin} />}
 

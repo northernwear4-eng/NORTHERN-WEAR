@@ -126,6 +126,7 @@ export function mountCommerce(router) {
   a.get('/staff', h(appts.staffList));
   a.get('/orders', validate({ query: adminOrderQuery }), h(adm.listOrders));
   a.get('/orders/board', h(adm.board));
+  a.get('/orders/mine', h(adm.myWork));
   a.post('/orders/bulk-status', validate({ body: orderBulkStatusInput }), h(adm.bulkStatus));
   a.get('/orders/:id', validate(id), h(adm.getOrder));
   a.get('/orders/:id/invoice.pdf', validate(id), h(adm.invoice));

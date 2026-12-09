@@ -278,6 +278,79 @@ describe('production board', () => {
     return { customer, order: await Order.findOne({ paymentRef: start.body.data.ref }) };
   }
 
+  test('assigning a tailor logs who and when, emails them, rings their bell and fills their bench', async () => {
+    const { customer, order } = await placeOrder();
+    const manager = await account(['staff']);
+    const tailor = await account(['staff']);
+    await User.updateOne({ _id: manager.user._id }, { name: 'Hauwa Garba' });
+    await User.updateOne({ _id: tailor.user._id }, { name: 'Musa Bello' });
+    const [musa, hauwa] = await Staff.create([
+      { user: tailor.user._id, title: 'Master tailor' },
+      { user: manager.user._id, title: 'Workshop manager' },
+    ]);
+    const bench = () => tailor.agent.get('/api/v1/admin/orders/mine').set(tailor.auth).expect(200);
+    expect((await bench()).body.data).toEqual({ staffId: String(musa._id), items: [] });
+
+    outbox.length = 0;
+    const before = Date.now() - 1000;
+    const body = { assignedStaff: [String(musa._id), String(hauwa._id)], dueDate: '2027-01-12T12:00:00+01:00' };
+    const res = await manager.agent.patch(`/api/v1/admin/orders/${order._id}`).set(manager.auth).send(body).expect(200);
+
+    // Who has it, since when, and who said so.
+    const held = res.body.data.holders.find((h) => h.staffId === String(musa._id));
+    expect(held).toMatchObject({ name: 'Musa Bello', title: 'Master tailor', assignedBy: 'Hauwa Garba' });
+    expect(new Date(held.since).getTime()).toBeGreaterThanOrEqual(before);
+
+    // Musa is emailed; Hauwa put herself on it, so she isn't.
+    const mails = outbox.filter((m) => m.templateName === 'orderAssigned');
+    expect(mails).toHaveLength(1);
+    expect(mails[0]).toMatchObject({ to: tailor.user.email, data: { name: 'Musa Bello', orderNo: order.orderNo, assignedBy: 'Hauwa Garba', items: ['Test Babban Riga'], measurementsNeeded: false } });
+    expect(mails[0].data.url).toContain(`/admin/orders/${order._id}`);
+
+    // One time-stamped log of everything, newest first.
+    const log = res.body.data.activity;
+    expect(log.map((a) => a.text)).toEqual(expect.arrayContaining(['Placed the order', 'Assigned Musa Bello', 'Assigned Hauwa Garba', 'Set the promised date to 12 Jan 2027']));
+    expect(log.at(-1)).toMatchObject({ type: 'placed', actor: 'customer', by: 'Ibrahim Musa' });
+    expect(log.find((a) => a.text === 'Assigned Musa Bello')).toMatchObject({ by: 'Hauwa Garba', actor: 'team' });
+    expect(log.every((a, i) => i === 0 || new Date(log[i - 1].at) >= new Date(a.at))).toBe(true);
+
+    // Saving the same thing again (the same day at another hour too) changes nothing and tells nobody twice.
+    outbox.length = 0;
+    const again = await manager.agent.patch(`/api/v1/admin/orders/${order._id}`).set(manager.auth).send({ ...body, dueDate: '2027-01-12T00:30:00+01:00' }).expect(200);
+    expect(again.body.data.activity).toHaveLength(log.length);
+    expect(outbox).toHaveLength(0);
+
+    // Musa's bell and bench.
+    const bell = await tailor.agent.get('/api/v1/admin/desk/notifications').set(tailor.auth).expect(200);
+    expect(bell.body.data.items.find((n) => n.kind === 'assignment')).toMatchObject({ title: `${order.orderNo} is yours`, unread: true, to: `/admin/orders/${order._id}` });
+    expect(bell.body.data.items.find((n) => n.kind === 'assignment').body).toContain('From Hauwa Garba');
+    const mine = (await bench()).body.data.items;
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toMatchObject({ id: String(order._id), orderNo: order.orderNo, assignedBy: 'Hauwa Garba' });
+    expect(mine[0].since).toBeTruthy();
+    // Hauwa's own bell doesn't ring for work she gave herself.
+    const hers = await manager.agent.get('/api/v1/admin/desk/notifications').set(manager.auth).expect(200);
+    expect(hers.body.data.items.some((n) => n.kind === 'assignment')).toBe(false);
+
+    // Stage moves land in the log with the person who made them; taking Musa off is logged and his bench empties.
+    await manager.agent.post(`/api/v1/admin/orders/${order._id}/status`).set(manager.auth).send({ status: 'cutting' }).expect(200);
+    const off = await manager.agent.patch(`/api/v1/admin/orders/${order._id}`).set(manager.auth).send({ assignedStaff: [String(hauwa._id)] }).expect(200);
+    expect(off.body.data.activity.slice(0, 2).map((a) => [a.by, a.text])).toEqual([
+      ['Hauwa Garba', 'Took Musa Bello off the work'],
+      ['Hauwa Garba', 'Moved it to Cutting'],
+    ]);
+    expect(off.body.data.holders.map((h) => h.name)).toEqual(['Hauwa Garba']);
+    expect((await bench()).body.data.items).toHaveLength(0);
+    const later = await tailor.agent.get('/api/v1/admin/desk/notifications').set(tailor.auth).expect(200);
+    expect(later.body.data.items.some((n) => n.title === `You're off ${order.orderNo}`)).toBe(true);
+
+    // Stored once each: two assignments, the date, one removal. The customer sees none of it.
+    expect((await Order.findById(order._id)).activity.map((a) => a.type)).toEqual(['assigned', 'assigned', 'due_date', 'unassigned']);
+    const theirs = await customer.agent.get(`/api/v1/orders/${order._id}`).set(customer.auth).expect(200);
+    expect(theirs.body.data.activity).toBeUndefined();
+    expect(theirs.body.data.holders).toBeUndefined();
+  });
+
   test('moving a card writes the timeline, emails the customer and pushes a live update', async () => {
     const { customer, order } = await placeOrder();
     const staff = await account(['staff']);

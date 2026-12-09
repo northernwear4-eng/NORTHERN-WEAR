@@ -221,6 +221,7 @@ export const adminCommerceApi = {
       'north-wear-orders.csv'
     ),
   board: () => get('/admin/orders/board'),
+  myWork: () => get('/admin/orders/mine'),
   order: (id) => get(`/admin/orders/${id}`),
   setStatus: (id, body) => post(`/admin/orders/${id}/status`, body),
   bulkStatus: (body) => post('/admin/orders/bulk-status', body),
@@ -407,6 +408,7 @@ export const qk = {
   adminStaff: ['admin', 'staff'],
   adminOrders: (params) => ['admin', 'orders', 'list', params],
   adminBoard: ['admin', 'orders', 'board'],
+  adminMyWork: ['admin', 'orders', 'mine'],
   adminOrder: (id) => ['admin', 'orders', 'detail', id],
   adminAppointments: (params) => ['admin', 'appointments', params],
   adminCustomers: (params) => ['admin', 'customers', params],

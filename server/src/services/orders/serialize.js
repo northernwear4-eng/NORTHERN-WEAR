@@ -123,7 +123,63 @@ export function serializeOrder(o, { admin = false } = {}) {
     assignedStaff: (o.assignedStaff || []).map((s) => String(s._id || s)),
     internalNotes: (o.internalNotes || []).map((n) => ({ id: String(n._id), text: n.text, at: n.at, by: n.by?.name || null })),
     paymentRefs: o.paymentRefs || [],
+    holders: holdersOf(o),
+    activity: activityOf(o),
   };
+}
+
+const idOf = (v) => (v ? String(v._id || v) : null);
+const staffName = (s) => (s && typeof s === 'object' ? s.user?.name || 'A tailor' : 'A tailor');
+
+/**
+ * Who has the work right now: each assigned tailor with the moment they were
+ * last put on it and who did it. Work assigned before the log existed has no
+ * moment to show, so `since` is null.
+ */
+function holdersOf(o) {
+  return (o.assignedStaff || []).map((s) => {
+    const entry = (o.activity || []).findLast((a) => a.type === 'assigned' && idOf(a.staff) === idOf(s));
+    return { staffId: idOf(s), name: staffName(s), title: s?.title || null, since: entry?.at || null, assignedBy: entry?.by?.name || null };
+  });
+}
+
+/**
+ * One time-stamped list of everything that happened to the order, newest
+ * first: stage moves, payments, measurements, bookings (from the customer
+ * timeline), assignments and date changes (from the workshop log) and notes.
+ * `actor` is 'customer' for things the customer did online, 'team' otherwise.
+ */
+function activityOf(o) {
+  const customerId = idOf(o.user);
+  const customerName = o.contact?.name || o.user?.name || 'The customer';
+  const who = (by) => (!by || idOf(by) === customerId ? { by: customerName, actor: 'customer' } : { by: by.name || 'A team member', actor: 'team' });
+  const out = [];
+
+  let last = null;
+  (o.timeline || []).forEach((t, i) => {
+    const moved = t.status !== last;
+    last = t.status;
+    const label = ORDER_STATUS_LABELS[t.status] || t.status;
+    const text = i === 0 ? 'Placed the order' : moved ? `Moved it to ${label}` : 'Updated the order';
+    out.push({ at: t.at, type: i === 0 ? 'placed' : moved ? 'status' : 'update', text, detail: t.note || null, ...who(t.by) });
+  });
+
+  for (const a of o.activity || []) {
+    const name = staffName(a.staff);
+    const text =
+      a.type === 'assigned'
+        ? `Assigned ${name}`
+        : a.type === 'unassigned'
+          ? `Took ${name} off the work`
+          : a.dueDate
+            ? `Set the promised date to ${new Date(a.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Lagos' })}`
+            : 'Cleared the promised date';
+    out.push({ at: a.at, type: a.type, text, detail: null, by: a.by?.name || 'A team member', actor: 'team' });
+  }
+
+  for (const n of o.internalNotes || []) out.push({ at: n.at, type: 'note', text: 'Added an internal note', detail: n.text, by: n.by?.name || 'A team member', actor: 'team' });
+
+  return out.sort((a, b) => new Date(b.at) - new Date(a.at));
 }
 
 /** Compact row for lists, the Kanban and CSV. */
@@ -164,4 +220,6 @@ export const ADMIN_ORDER_POPULATE = [
   { path: 'user', select: 'name email phone' },
   { path: 'timeline.by', select: 'name' },
   { path: 'internalNotes.by', select: 'name' },
+  { path: 'activity.by', select: 'name' },
+  { path: 'activity.staff', select: 'title user', populate: { path: 'user', select: 'name' } },
 ];

@@ -44,6 +44,15 @@ for (const [vp, size] of Object.entries(VIEWPORTS)) {
       test('admin', async ({ page }) => {
         await signIn(page, 'admin@northwear.test');
         for (const p of ADMIN) await audit(page, p, `${vp}/${theme}`);
+        // One order in detail: who has it, the activity log, the side panels.
+        await page.goto('/admin/orders?view=table&status=active');
+        const href = await page.locator('table tbody tr a').first().getAttribute('href', { timeout: 30_000 });
+        await audit(page, href, `${vp}/${theme}`);
+      });
+      test('tailor', async ({ page }) => {
+        // A team member's dashboard leads with My work.
+        await signIn(page, 'tutor@northwear.test');
+        await audit(page, '/admin', `${vp}/${theme}`);
       });
     });
   }

@@ -43,6 +43,12 @@ function BulkStatus({ ids, onDone }) {
   );
 }
 
+/** Narrow the table to one tailor's work: who is holding what. */
+function TailorFilter({ value, onChange }) {
+  const { data: staff = [] } = useQuery({ queryKey: qk.adminStaff, queryFn: adminCommerceApi.staff, staleTime: 5 * 60_000 });
+  return <Select aria-label="Tailor" value={value} onChange={(e) => onChange(e.target.value)} placeholder="Any tailor" options={staff.map((st) => ({ value: st.id, label: st.name }))} />;
+}
+
 function OrdersTable({ params, setParam }) {
   const navigate = useNavigate();
   const [selected, setSelected] = useState(new Set());
@@ -57,6 +63,7 @@ function OrdersTable({ params, setParam }) {
       status: params.get('status') || undefined,
       plan: params.get('plan') || undefined,
       balance: params.get('balance') || undefined,
+      staff: params.get('staff') || undefined,
       from: params.get('from') || undefined,
       to: params.get('to') || undefined,
     }),
@@ -84,6 +91,7 @@ function OrdersTable({ params, setParam }) {
     },
     { key: 'items', header: 'Garments', hideable: true, cell: (o) => <span className={s.clip}>{o.items.join(', ')}</span> },
     { key: 'status', header: 'Stage', sortable: true, cell: (o) => <StatusBadge status={o.status} kind={o.kind} /> },
+    { key: 'assignedStaff', header: 'With', hideable: true, cell: (o) => (o.assignedStaff?.length ? <span className={s.clip}>{o.assignedStaff.map((st) => st.name).join(', ')}</span> : <span className={s.mutedSmall}>Nobody yet</span>) },
     { key: 'total', header: 'Total', sortable: true, align: 'right', cell: (o) => formatNaira(o.total) },
     { key: 'balanceDue', header: 'Balance', sortable: true, align: 'right', hideable: true, cell: (o) => (o.balanceDue > 0 ? <span className={s.due}>{formatNaira(o.balanceDue)}</span> : <span className={s.mutedSmall}>Paid</span>) },
     { key: 'paymentPlan', header: 'Plan', hideable: true, defaultHidden: true, cell: (o) => PAYMENT_PLAN_LABELS[o.paymentPlan] },
@@ -191,6 +199,7 @@ export default function OrdersAdminPage() {
           <>
             <Select aria-label="Stage" value={params.get('status') || ''} onChange={(e) => setParam('status', e.target.value)} placeholder="Any stage" options={STATUS_OPTIONS} />
             <Select aria-label="Payment plan" value={params.get('plan') || ''} onChange={(e) => setParam('plan', e.target.value)} placeholder="Any plan" options={Object.entries(PAYMENT_PLAN_LABELS).map(([value, label]) => ({ value, label }))} />
+            <TailorFilter value={params.get('staff') || ''} onChange={(v) => setParam('staff', v)} />
             <Select
               aria-label="Balance"
               value={params.get('balance') || ''}

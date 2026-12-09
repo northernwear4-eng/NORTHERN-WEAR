@@ -47,6 +47,7 @@ import {
   Textarea,
 } from '@/components/ui';
 import { OrderTimeline, StatusBadge } from '@/components/orders/OrderTimeline';
+import { ActivityLog, HolderLine } from '@/components/admin/OrderActivity';
 import { formatSlot } from '@/components/booking/SlotPicker';
 import s from '../commerce.module.scss';
 
@@ -66,6 +67,7 @@ function useOrderMutation(id, fn, success) {
       qc.invalidateQueries({ queryKey: ['admin', 'orders', 'list'] });
       qc.invalidateQueries({ queryKey: qk.adminBoard });
       qc.invalidateQueries({ queryKey: qk.adminCommerceStats });
+      qc.invalidateQueries({ queryKey: qk.adminMyWork });
       if (success) toast.success(typeof success === 'function' ? success(order, vars) : success);
     },
     onError: (e) => toast.error(e.message),
@@ -481,7 +483,12 @@ function AssignPanel({ order }) {
   const save = useOrderMutation(
     order.id,
     (body) => adminCommerceApi.update(order.id, body),
-    'Saved'
+    // Say who has been told, so nobody wonders whether the tailor knows.
+    (_next, body) => {
+      const added = (body.assignedStaff || []).filter((sid) => !(order.assignedStaff || []).includes(sid));
+      const names = added.map((sid) => staff.find((st) => st.id === sid)?.name).filter(Boolean);
+      return names.length ? `Saved. ${names.join(' and ')} will get an email and see it on their dashboard.` : 'Saved';
+    }
   );
   useEffect(() => {
     setChosen(order.assignedStaff || []);
@@ -494,10 +501,11 @@ function AssignPanel({ order }) {
   return (
     <section className={s.panel} aria-labelledby="as-title">
       <h2 id="as-title" className={s.panelTitle}>
-        Tailors and date
+        Who has it
       </h2>
+      <HolderLine holders={order.holders} />
       <fieldset className={s.fieldset}>
-        <legend>Assigned to</legend>
+        <legend>Tailors on this order</legend>
         {staff.length === 0 && <p className={s.mutedSmall}>No staff set up yet.</p>}
         {staff.map((st) => (
           <Checkbox
@@ -789,6 +797,14 @@ export default function OrderAdminPage() {
               Timeline
             </h2>
             <OrderTimeline order={order} />
+          </section>
+
+          <section className={s.panel} aria-labelledby="ac-title">
+            <h2 id="ac-title" className={s.panelTitle}>
+              Activity <span className={s.mutedSmall}>(staff only)</span>
+            </h2>
+            <p className={s.mutedSmall}>Everything done on this order: who did it, and when.</p>
+            <ActivityLog items={order.activity} />
           </section>
         </div>
 

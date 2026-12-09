@@ -105,6 +105,22 @@ const timelineEntrySchema = new Schema(
   { _id: false }
 );
 
+/**
+ * The workshop's own log, for what the customer timeline doesn't carry: who put
+ * a tailor on (or took them off) the work and who moved the promised date.
+ * Append-only, so "who has this, and since when" always has an answer.
+ */
+const activityEntrySchema = new Schema(
+  {
+    type: { type: String, enum: ['assigned', 'unassigned', 'due_date'], required: true },
+    at: { type: Date, default: Date.now },
+    by: { type: Schema.Types.ObjectId, ref: 'User' },
+    staff: { type: Schema.Types.ObjectId, ref: 'Staff' },
+    dueDate: Date,
+  },
+  { _id: false }
+);
+
 const orderSchema = new Schema(
   {
     orderNo: { type: String, required: true, unique: true },
@@ -119,7 +135,8 @@ const orderSchema = new Schema(
     balanceDue: { type: Number, default: 0 },
     status: { type: String, enum: ORDER_STATUS.values, default: 'received', index: true },
     timeline: [timelineEntrySchema],
-    assignedStaff: [{ type: Schema.Types.ObjectId, ref: 'Staff' }],
+    assignedStaff: [{ type: Schema.Types.ObjectId, ref: 'Staff', index: true }],
+    activity: [activityEntrySchema],
     contact: { name: String, email: String, phone: String },
     delivery: {
       method: { type: String, enum: DELIVERY_METHODS.values, default: 'pickup' },

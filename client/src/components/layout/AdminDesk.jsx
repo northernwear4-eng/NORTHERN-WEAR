@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Bell, CalendarDays, FileText, Loader2, Mail, Package, Search, Star, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarDays, FileText, Loader2, Mail, Package, Scissors, Search, Star, UserPlus, X } from 'lucide-react';
 import { deskApi, qk } from '@/lib/endpoints';
 import { timeAgo } from '@/lib/format';
 import { useDebounced } from '@/hooks/useDebounced';
@@ -211,7 +211,7 @@ export function GlobalSearch() {
 
 /* ───────────────────────── Notifications ───────────────────────── */
 
-const KIND_ICON = { order: Package, booking: CalendarDays, review: Star, application: UserPlus, message: Mail, stock: AlertTriangle, submission: FileText };
+const KIND_ICON = { order: Package, assignment: Scissors, booking: CalendarDays, review: Star, application: UserPlus, message: Mail, stock: AlertTriangle, submission: FileText };
 
 export function NotificationsBell() {
   const qc = useQueryClient();

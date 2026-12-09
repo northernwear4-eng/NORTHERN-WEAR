@@ -8,6 +8,7 @@ import { AppError } from '../utils/AppError.js';
 import { storage } from '../services/storage/index.js';
 import { emitOrderUpdate } from '../services/events.js';
 import { changeStatus } from '../services/orders/status.js';
+import { setAssignedStaff, setDueDate, notifyAssigned } from '../services/orders/assign.js';
 import { snapshotProfile, newRef } from '../services/orders/checkout.js';
 import { serializeOrder, orderRow, ADMIN_ORDER_POPULATE } from '../services/orders/serialize.js';
 import { renderInvoice } from '../services/orders/invoice.js';
@@ -90,6 +91,28 @@ export async function board(_req, res) {
   return ok(res, [...active, ...recent].map(orderRow));
 }
 
+/**
+ * The signed-in team member's own bench: unfinished orders they are on, with
+ * when they were put on each one and by whom. Soonest promised date first.
+ */
+export async function myWork(req, res) {
+  const staff = await Staff.findOne({ user: req.user._id }, '_id').lean();
+  if (!staff) return ok(res, { staffId: null, items: [] });
+  const list = await Order.find({ assignedStaff: staff._id, status: { $in: ORDER_ACTIVE_STATUSES } })
+    .limit(100)
+    .populate([ROW_POPULATE, { path: 'activity.by', select: 'name' }])
+    .lean();
+  const time = (d) => (d ? new Date(d).getTime() : Infinity);
+  list.sort((a, b) => time(a.dueDate) - time(b.dueDate) || time(a.createdAt) - time(b.createdAt));
+  return ok(res, { staffId: String(staff._id), items: list.map((o) => ({ ...orderRow(o), ...heldBy(o, staff._id) })) });
+}
+
+/** When this tailor was last put on the order, and by whom (null for work assigned before the log existed). */
+function heldBy(order, staffId) {
+  const entry = (order.activity || []).findLast((a) => a.type === 'assigned' && String(a.staff?._id || a.staff) === String(staffId));
+  return { since: entry?.at || null, assignedBy: entry?.by?.name || null };
+}
+
 async function loadOrder(id) {
   const o = await Order.findById(id);
   if (!o) throw AppError.notFound('We couldn’t find that order.');
@@ -140,14 +163,11 @@ export async function bulkStatus(req, res) {
 export async function updateOrder(req, res) {
   const order = await loadOrder(req.params.id);
   const b = req.body;
-  if (b.assignedStaff) {
-    const found = await Staff.countDocuments({ _id: { $in: b.assignedStaff }, active: true });
-    if (found !== new Set(b.assignedStaff).size) throw AppError.badRequest('Choose from the active team.', { assignedStaff: 'Unknown staff member' });
-    order.assignedStaff = [...new Set(b.assignedStaff)];
-  }
-  if (b.dueDate !== undefined) order.dueDate = b.dueDate;
+  const added = b.assignedStaff ? await setAssignedStaff(order, b.assignedStaff, req.user._id) : [];
+  if (b.dueDate !== undefined) setDueDate(order, b.dueDate, req.user._id);
   await order.save();
   emitOrderUpdate(String(order._id));
+  await notifyAssigned(order, added, req.user._id);
   return ok(res, await adminView(order._id));
 }
 

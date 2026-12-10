@@ -11,7 +11,7 @@
   }
 }
 .collapsed {
-  --sidebar-w: 84px;
+  --sidebar-w: 72px;
 }
 .sidebar {
   display: none;
@@ -90,8 +90,8 @@
 [data-theme='dark'] .active {
   color: #8fc7ab;
 }
-/* The collapsed rail: icons only, so they get the room. Each is a 52 x 48 target
-   with a 24px glyph, and a hairline between groups stands in for the group names. */
+/* The collapsed rail: icons only. Each is a 44 x 40 target with a 20px glyph, the
+   same size as in the open menu; a hairline between groups stands in for their names. */
 .collapsed {
   .linkLabel,
   .groupLabel {
@@ -107,15 +107,15 @@
   }
   .link {
     justify-content: center;
-    width: 52px;
-    height: 48px;
-    min-height: 48px;
+    width: 44px;
+    height: 40px;
+    min-height: 40px;
     margin-inline: auto;
     padding: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     svg {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
     }
   }
   .brand {
@@ -153,14 +153,14 @@
 }
 .collapsed .collapse {
   justify-content: center;
-  width: 52px;
-  height: 48px;
+  width: 44px;
+  height: 40px;
   margin-inline: auto;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     transform: rotate(180deg);
   }
 }

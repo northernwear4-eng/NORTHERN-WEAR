@@ -24,7 +24,7 @@ import { categories as marketCategoryRows, products as productRows } from './dat
 const DEMO_PASSWORD = env.SEED_ADMIN_PASSWORD;
 
 const people = [
-  { key: 'admin', name: 'Hauwa Abdullahi', email: env.SEED_ADMIN_EMAIL, roles: ['admin', 'staff', 'customer'] },
+  { key: 'admin', name: 'Manager', email: env.SEED_ADMIN_EMAIL, roles: ['admin', 'staff', 'customer'] },
   { key: 'tutor', name: 'Malam Sani Garba', email: 'tutor@northwear.test', roles: ['tutor', 'staff'] },
   { key: 'staff', name: 'Yusuf Bello', email: 'staff@northwear.test', roles: ['staff'] },
   { key: 'amina', name: 'Amina Yusuf', email: 'amina@northwear.test', roles: ['customer', 'student'], phone: '+2348031234567' },

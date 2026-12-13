@@ -13,7 +13,7 @@ import { Cart, Style, Fabric, MeasurementProfile, Product } from '../models/inde
 import { ok, created } from '../utils/respond.js';
 import { AppError } from '../utils/AppError.js';
 import { storage } from '../services/storage/index.js';
-import { STYLE_FIELDS, FABRIC_FIELDS, priceLine, orderSettings } from '../services/orders/pricing.js';
+import { STYLE_FIELDS, FABRIC_FIELDS, priceLine, orderSettings, styleOpenTo } from '../services/orders/pricing.js';
 import { PRODUCT_FIELDS, priceProductLine, productLineState } from '../services/market/index.js';
 
 const MAX_LINES = 30;
@@ -108,7 +108,7 @@ export async function cartView(filter) {
     }
     const style = item.style && typeof item.style === 'object' ? item.style : null;
     // A line in the customer's own fabric needs a style we still make from customers' cloth.
-    const available = !!style?.published && (!item.ownFabric || !!sewingFor(style));
+    const available = styleOpenTo(style, filter.user) && (!item.ownFabric || !!sewingFor(style));
     const selections = available ? { ...defaultSelections(style), ...sanitizeSelections(style, item.selections) } : item.selections || {};
     const price = available ? computeStylePrice(style, selections, { ownFabric: !!item.ownFabric }) : item.unitPrice;
     let priceChanged = null;
@@ -125,7 +125,7 @@ export async function cartView(filter) {
       kind: 'tailored',
       available,
       style: style
-        ? { id: String(style._id), name: style.name, slug: style.slug, image: style.images?.[0] || null, category: style.category, turnaroundDays: style.turnaroundDays }
+        ? { id: String(style._id), name: style.name, slug: style.slug, image: style.images?.[0] || null, category: style.category, turnaroundDays: style.turnaroundDays, custom: !!style.customFor }
         : null,
       fabric: fabric && !item.ownFabric ? { id: String(fabric._id), name: fabric.name, slug: fabric.slug, hex: fabric.hex, pattern: fabric.pattern, swatch: fabric.swatch?.url || null } : null,
       ownFabric: item.ownFabric ? { description: item.ownFabric.description, yards: item.ownFabric.yards || null, handover: item.ownFabric.handover } : null,
@@ -178,7 +178,7 @@ export async function addItem(req, res) {
   const filter = cartFilter(req);
   if (!filter) throw AppError.badRequest('Please enable cookies to use the bag.');
   const style = await Style.findById(req.body.style, STYLE_FIELDS).lean();
-  const line = priceLine({ style, fabric: req.body.fabric, ownFabric: req.body.ownFabric, selections: req.body.selections, monogram: req.body.monogram });
+  const line = priceLine({ style, fabric: req.body.fabric, ownFabric: req.body.ownFabric, selections: req.body.selections, monogram: req.body.monogram, userId: req.user?._id });
   if (line.fabric && !(await Fabric.exists({ _id: line.fabric, published: true })))
     throw AppError.badRequest('That fabric isn’t available right now.', { fabric: 'Choose another fabric' });
   const measurementProfile = await checkProfile(req, req.body.measurementProfile);
@@ -266,6 +266,7 @@ export async function updateItem(req, res) {
       fabric: b.fabric ?? item.fabric,
       selections: b.selections ?? item.selections,
       monogram: b.monogram !== undefined ? b.monogram : item.monogram,
+      userId: req.user?._id,
     });
     Object.assign(item, { fabric: line.fabric, ownFabric: line.ownFabric, selections: line.selections, monogram: line.monogram, unitPrice: line.unitPrice });
     item.markModified('selections');

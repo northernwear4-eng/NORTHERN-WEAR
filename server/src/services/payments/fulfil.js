@@ -15,6 +15,7 @@ import { bookAppointment, formatWhen } from '../appointments.js';
 import { fulfilAcademyPayment } from '../academy/enrolment.js';
 import { takeStock } from '../market/index.js';
 import { readSetting } from '../siteSettings.js';
+import { markRequestsOrdered } from '../orders/styleRequests.js';
 
 const naira = (n) => `₦${Math.round(n).toLocaleString('en-NG')}`;
 const DAY = 86_400_000;
@@ -191,6 +192,7 @@ async function createOrder(payment) {
   }
 
   await Cart.updateOne({ user: payment.user }, { $pull: { items: { _id: { $in: d.items.map((i) => i.cartItemId) } } } });
+  await markRequestsOrdered(order);
   await sendOrderConfirmation(order, payment);
   return order;
 }

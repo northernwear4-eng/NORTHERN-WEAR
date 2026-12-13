@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import clsx from 'clsx';
-import { Award, Briefcase, CalendarClock, GraduationCap, Heart, LayoutGrid, Package, Ruler, Scissors, Settings, Sparkles } from 'lucide-react';
+import { Award, Briefcase, CalendarClock, GraduationCap, Heart, LayoutGrid, Package, Palette, Ruler, Scissors, Settings, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { firstName, greeting } from '@/lib/format';
 import { authApi } from '@/lib/endpoints';
@@ -24,6 +24,7 @@ const NAV = [
   { to: '/account/orders', label: 'Orders', icon: Package, roles: MEMBER_ROLES, shop: true },
   { to: '/account/measurements', label: 'Measurements', icon: Ruler, roles: MEMBER_ROLES, shop: true },
   { to: '/account/saved-designs', label: 'Saved designs', icon: Scissors, roles: MEMBER_ROLES, shop: true },
+  { to: '/account/your-styles', label: 'Your own styles', icon: Palette, roles: MEMBER_ROLES, shop: true },
   { to: '/account/wishlist', label: 'Wishlist', icon: Heart, roles: MEMBER_ROLES, shop: true },
   { to: '/account/appointments', label: 'Appointments', icon: CalendarClock, roles: MEMBER_ROLES, shop: true },
   { to: '/account/try-ons', label: 'My try-ons', icon: Sparkles, roles: MEMBER_ROLES, shop: true },

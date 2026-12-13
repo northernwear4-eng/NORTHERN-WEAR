@@ -9,6 +9,8 @@ import {
   APPOINTMENT_STATUS,
   DELIVERY_METHODS,
   OWN_FABRIC_HANDOVER,
+  STYLE_CATEGORIES,
+  STYLE_REQUEST_STATUS,
 } from '@northwear/shared/constants';
 
 const { Schema, model } = mongoose;
@@ -264,3 +266,36 @@ const draftSchema = new Schema(
 draftSchema.index({ user: 1, key: 1 }, { unique: true });
 draftSchema.index({ updatedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 60 });
 export const Draft = model('Draft', draftSchema);
+
+/* ── Your own style ── */
+const requestPhotoSchema = new Schema({ url: { type: String, required: true }, publicId: String, alt: String }, { _id: false });
+
+/**
+ * A customer's own design, to be sewn in one of our fabrics. The workshop prices it;
+ * pricing creates a private Style (customFor: the customer) that goes through the bag and
+ * checkout like any other, and paying for it marks the request ordered.
+ */
+const styleRequestSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    fabric: { type: Schema.Types.ObjectId, ref: 'Fabric', required: true },
+    category: { type: String, enum: STYLE_CATEGORIES.values, required: true },
+    gender: { type: String, enum: ['men', 'women', 'boys', 'girls'], required: true },
+    description: { type: String, required: true },
+    photos: [requestPhotoSchema],
+    status: { type: String, enum: STYLE_REQUEST_STATUS.values, default: 'new', index: true },
+    quote: {
+      price: Number,
+      turnaroundDays: Number,
+      message: String,
+      by: { type: Schema.Types.ObjectId, ref: 'User' },
+      at: Date,
+    },
+    declineMessage: String,
+    closedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    style: { type: Schema.Types.ObjectId, ref: 'Style' },
+    order: { type: Schema.Types.ObjectId, ref: 'Order' },
+  },
+  { timestamps: true }
+);
+export const StyleRequest = model('StyleRequest', styleRequestSchema);

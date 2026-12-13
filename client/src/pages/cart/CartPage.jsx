@@ -99,7 +99,7 @@ export default function CartPage() {
                 onQty={(it, qty) => update.mutate({ id: it.id, qty })}
                 onRemove={removal.remove}
               >
-                {item.kind !== 'product' && item.style && item.available !== false && (
+                {item.kind !== 'product' && item.style && !item.style.custom && item.available !== false && (
                   <Button
                     variant="link"
                     size="sm"

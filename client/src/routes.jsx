@@ -107,6 +107,12 @@ export const routes = [
             path: 'fabrics/:slug',
             ...page(() => import('@/pages/catalogue/FabricPage'), { prefetch: prefetchFabric }),
           },
+          {
+            // "Your own style": send us a design to be sewn in this fabric.
+            path: 'fabrics/:slug/your-style',
+            element: <RequireAuth />,
+            children: [{ index: true, ...page(() => import('@/pages/catalogue/YourStylePage')) }],
+          },
           { path: 'try-on', ...page(() => import('@/pages/tryon/TryOnPage')) },
           {
             path: 'customise/:styleSlug',
@@ -226,6 +232,10 @@ export const routes = [
                   },
                   { path: 'wishlist', ...page(() => import('@/pages/account/WishlistPage')) },
                   {
+                    path: 'your-styles',
+                    ...page(() => import('@/pages/account/YourStylesPage')),
+                  },
+                  {
                     path: 'appointments',
                     ...page(() => import('@/pages/account/AppointmentsPage')),
                   },
@@ -281,6 +291,10 @@ export const routes = [
                 ...page(() => import('@/pages/admin/AppointmentsAdminPage')),
               },
               { path: 'customers', ...page(() => import('@/pages/admin/CustomersPage')) },
+              {
+                path: 'your-styles',
+                ...page(() => import('@/pages/admin/YourStylesAdminPage')),
+              },
               { path: 'reviews', ...page(() => import('@/pages/admin/ReviewsAdminPage')) },
             ],
           },

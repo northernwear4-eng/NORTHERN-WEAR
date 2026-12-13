@@ -210,6 +210,20 @@ export const reviewsApi = {
   create: (body) => post('/reviews', body),
 };
 
+/** Your own style: a design the customer sends, priced by the workshop. */
+export const styleRequestsApi = {
+  signature: () => post('/style-requests/upload-signature'),
+  create: (body) => post('/style-requests', body),
+  mine: () => get('/style-requests/mine'),
+  cancel: (id) => post(`/style-requests/${id}/cancel`),
+};
+
+export const adminStyleRequestsApi = {
+  list: (status = 'open') => get('/admin/style-requests', { status }),
+  quote: (id, body) => post(`/admin/style-requests/${id}/quote`, body),
+  decline: (id, body) => post(`/admin/style-requests/${id}/decline`, body),
+};
+
 export const adminCommerceApi = {
   stats: () => get('/admin/commerce/stats'),
   staff: () => get('/admin/staff'),
@@ -368,6 +382,8 @@ export const adminCareersApi = {
 
 /** Query keys in one place so invalidation never misses. */
 export const qk = {
+  myStyleRequests: ['style-requests', 'mine'],
+  adminStyleRequests: (status) => ['admin', 'style-requests', status],
   me: ['me'],
   testimonials: ['public', 'testimonials'],
   adminStats: ['admin', 'stats'],

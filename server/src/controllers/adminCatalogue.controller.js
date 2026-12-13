@@ -5,7 +5,7 @@ import { escapeRegex } from '../utils/paginate.js';
 import { storage } from '../services/storage/index.js';
 
 /* Shared CRUD for the three catalogue models. Slugs are unique, so a clash comes back as a field error. */
-function crud(Model, { label, searchFields = ['name'], sortable = { name: 1 }, populate } = {}) {
+function crud(Model, { label, searchFields = ['name'], sortable = { name: 1 }, populate, baseFilter = {} } = {}) {
   const duplicate = (err) => {
     if (err?.code === 11000) throw AppError.conflict(`Another ${label} already uses this slug.`, { slug: 'Already in use. Pick another.' });
     throw err;
@@ -13,7 +13,7 @@ function crud(Model, { label, searchFields = ['name'], sortable = { name: 1 }, p
   return {
     async list(req, res) {
       const { page, limit, q, sort } = req.query;
-      const filter = {};
+      const filter = { ...baseFilter };
       if (q) {
         const rx = new RegExp(escapeRegex(q), 'i');
         filter.$or = searchFields.map((f) => ({ [f]: rx }));
@@ -50,13 +50,14 @@ function crud(Model, { label, searchFields = ['name'], sortable = { name: 1 }, p
   };
 }
 
-export const styles = crud(Style, { label: 'style', searchFields: ['name', 'category'], sortable: { createdAt: -1 } });
+// Styles made from one customer's design live with their request (Orders → Your own styles), not in the catalogue.
+export const styles = crud(Style, { label: 'style', searchFields: ['name', 'category'], sortable: { createdAt: -1 }, baseFilter: { customFor: null } });
 export const fabrics = crud(Fabric, { label: 'fabric', searchFields: ['name', 'material', 'colourFamily'], sortable: { material: 1, name: 1 } });
 export const collections = crud(Collection, { label: 'collection', sortable: { order: 1 } });
 
 /** Lightweight lists for pickers (style → fabrics, collection → styles). */
 export async function options(_req, res) {
-  const [s, f] = await Promise.all([Style.find({}, 'name slug category images tryOnEnabled').sort({ name: 1 }).lean(), Fabric.find({}, 'name slug hex material pattern swatch').sort({ name: 1 }).lean()]);
+  const [s, f] = await Promise.all([Style.find({ customFor: null }, 'name slug category images tryOnEnabled').sort({ name: 1 }).lean(), Fabric.find({}, 'name slug hex material pattern swatch').sort({ name: 1 }).lean()]);
   return ok(res, { styles: s, fabrics: f });
 }
 

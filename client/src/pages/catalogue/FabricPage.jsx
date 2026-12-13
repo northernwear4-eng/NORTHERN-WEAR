@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, CalendarDays, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, Camera, ChevronRight } from 'lucide-react';
 import clsx from 'clsx';
 import { assetUrl } from '@/lib/api';
 import { imageUrl } from '@/lib/media';
@@ -85,6 +85,8 @@ export default function FabricPage() {
     );
   }
 
+  const ownStyle = `/fabrics/${f.slug}/your-style`;
+
   return (
     <>
       <Seo title={f.name} description={f.description?.slice(0, 155)} />
@@ -143,11 +145,21 @@ export default function FabricPage() {
                   </Button>
                 </>
               ) : (
-                <Button to="/book" size="lg" iconLeft={<CalendarDays size={16} />}>
-                  Book a fitting to see it
-                </Button>
+                <>
+                  <Button to={ownStyle} size="lg" iconLeft={<Camera size={16} />}>
+                    Have your own design made
+                  </Button>
+                  <Button to="/book" variant="secondary" size="lg" iconLeft={<CalendarDays size={16} />}>
+                    Book a fitting to see it
+                  </Button>
+                </>
               )}
             </div>
+            {f.styles?.length > 0 && (
+              <PrefetchLink to={ownStyle} className={s.ownLink}>
+                <Camera size={16} aria-hidden="true" /> Or send us a photo of your own design to sew in it
+              </PrefetchLink>
+            )}
             <p className={s.note}>Colours vary a little from screen to screen. Ask for a free swatch at your fitting.</p>
           </div>
         </div>
@@ -162,6 +174,22 @@ export default function FabricPage() {
               {f.styles.map((st) => (
                 <StyleCard key={st.id} style={st} fabricId={f._id} />
               ))}
+              {/* Nothing here quite right? Their own design, in this cloth. */}
+              <PrefetchLink to={ownStyle} className={s.ownCard}>
+                <span className={s.ownArt}>
+                  <FabricSwatch fabric={f} size="100%" className={s.ownSwatch} />
+                  <span className={s.ownBadge}>
+                    <Camera size={22} aria-hidden="true" />
+                  </span>
+                </span>
+                <span className={s.ownBody}>
+                  <span className={s.ownEyebrow}>Your own style</span>
+                  <span className={s.ownTitle}>Have your own design made in {f.name}</span>
+                  <span className={s.ownText}>
+                    Send a photo, we send the price <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                </span>
+              </PrefetchLink>
             </div>
           </section>
         )}

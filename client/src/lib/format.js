@@ -35,3 +35,6 @@ export function timeAgo(d, now = Date.now()) {
   }
   return rtf.format(Math.round(secs / 60), 'minute');
 }
+
+/** A price range, "₦80,000 – ₦95,000", or one price when both ends meet. */
+export const formatNairaRange = ({ low, high }) => (low === high ? formatNaira(low) : `${formatNaira(low)} – ${formatNaira(high)}`);

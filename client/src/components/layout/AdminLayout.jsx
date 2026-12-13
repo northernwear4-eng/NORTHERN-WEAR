@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   CalendarDays,
+  Camera,
   ChevronsLeft,
   CreditCard,
   ExternalLink,
@@ -58,6 +59,7 @@ const GROUPS = [
     label: 'Commerce',
     items: [
       { to: '/admin/orders', label: 'Orders', icon: Package, roles: ['admin', 'staff'] },
+      { to: '/admin/your-styles', label: 'Own styles', icon: Camera, roles: ['admin', 'staff'] },
       {
         to: '/admin/appointments',
         label: 'Appointments',

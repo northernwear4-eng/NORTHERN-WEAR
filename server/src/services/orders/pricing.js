@@ -7,7 +7,7 @@ import { Style, Fabric } from '../../models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { getSetting } from '../settings.js';
 
-export const STYLE_FIELDS = 'name slug images basePrice sewingPrice optionGroups allowedFabrics defaultFabric turnaroundDays published category';
+export const STYLE_FIELDS = 'name slug images basePrice sewingPrice optionGroups allowedFabrics defaultFabric turnaroundDays published category customFor';
 export const FABRIC_FIELDS = 'name slug hex pattern swatch images material published';
 
 export async function orderSettings() {
@@ -27,11 +27,19 @@ export async function loadCatalogue(lines) {
 }
 
 /**
+ * Can this person buy this style? Published styles are open to everyone; a style made from
+ * a customer's own design (customFor) only to that customer.
+ */
+export const styleOpenTo = (style, userId) =>
+  !!style && (!!style.published || (!!style.customFor && !!userId && String(style.customFor) === String(userId)));
+
+/**
  * Validates and prices one configured garment. Returns the clean line or
  * throws a field error the configurator can show.
  */
-export function priceLine({ style, fabric, selections, monogram, ownFabric }) {
-  if (!style || !style.published) throw AppError.badRequest('This style is no longer available.', { style: 'No longer available' });
+export function priceLine({ style, fabric, selections, monogram, ownFabric, userId }) {
+  if (!styleOpenTo(style, userId)) throw AppError.badRequest('This style is no longer available.', { style: 'No longer available' });
+  if (ownFabric && style.customFor) throw AppError.badRequest('Your own style is priced in the fabric you chose.', { ownFabric: 'Not for your own style' });
   if (ownFabric) {
     // The cloth is theirs, so the price is the making alone (plus any options).
     if (!sewingFor(style))

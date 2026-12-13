@@ -1,0 +1,168 @@
+/* "Your own style": the fabric on the left (kept in view on large screens), the form on the right. */
+.layout {
+  display: grid;
+  gap: var(--s-6);
+  @include up(lg) {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+}
+
+.fabric {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  @include up(lg) {
+    position: sticky;
+    top: 96px;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+.fabricSwatch {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  border-radius: 10px !important;
+}
+.fabricText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fabricName {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  line-height: 1.15;
+}
+.fabricMeta {
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+.change {
+  margin-top: var(--s-2);
+  font-size: var(--fs-14);
+  color: var(--color-ink);
+  text-underline-offset: 3px;
+}
+
+.form {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+  /* Clear the sticky header when a failed send jumps to the first problem. */
+  [data-first-error] {
+    scroll-margin-top: 96px;
+  }
+  max-width: 720px;
+}
+.head {
+  display: grid;
+  gap: var(--s-3);
+}
+.title {
+  font-size: var(--fs-36);
+  line-height: 1.08;
+}
+.lead {
+  max-width: 60ch;
+  color: var(--color-ink-soft);
+}
+
+.group {
+  display: grid;
+  gap: var(--s-2);
+}
+.groupTitle {
+  font-family: var(--font-body);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.optional {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.hint {
+  font-size: var(--fs-14);
+  color: var(--color-muted);
+}
+.formError {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  font-size: var(--fs-14);
+  color: var(--color-danger);
+  svg {
+    flex: none;
+    margin-top: 2px;
+  }
+}
+
+/* The likely price, in a quiet panel that updates as they choose. */
+.estimate {
+  display: grid;
+  gap: 4px;
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+}
+.estimateLabel {
+  @include eyebrow;
+  color: var(--color-gold-ink);
+}
+.estimateValue {
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  line-height: 1.1;
+}
+.estimateNote {
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+
+.actions {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+  @include down(sm) {
+    justify-items: stretch;
+  }
+}
+
+/* Sent. */
+.done {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-4);
+  max-width: 560px;
+  margin: var(--s-8) auto;
+  text-align: center;
+}
+.doneIcon {
+  color: var(--color-accent);
+}
+.doneTitle {
+  font-size: var(--fs-36);
+  line-height: 1.1;
+  &:focus {
+    outline: none;
+  }
+}
+.doneText {
+  color: var(--color-ink-soft);
+}
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}

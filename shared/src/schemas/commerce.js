@@ -13,10 +13,12 @@ import {
   APPOINTMENT_STATUS,
   ORDER_STATUS,
   NIGERIAN_STATES,
+  STYLE_CATEGORIES,
 } from '../constants.js';
 import { rangeError } from '../measurements.js';
 import { objectId, phone, email, paginationQuery } from './common.js';
 import { name } from './auth.js';
+import { imageInput } from './catalogue.js';
 
 const optionalText = (max) =>
   z
@@ -277,3 +279,25 @@ export const manualPaymentInput = z.object({
 export const wishlistMergeInput = z.object({ styles: z.array(objectId).max(100) });
 export const customerOrdersQuery = paginationQuery.extend({ status: z.enum(['active', 'past']).optional() });
 export const mockPaymentInput = z.object({ outcome: z.enum(['success', 'failed']).default('success') });
+
+/* ── Your own style ── */
+/** A customer asking us to sew their own design in one of our fabrics. */
+export const styleRequestInput = z.object({
+  fabric: objectId,
+  category: z.enum(STYLE_CATEGORIES.values, { errorMap: () => ({ message: 'Choose the kind of garment' }) }),
+  gender: z.enum(['men', 'women', 'boys', 'girls'], { errorMap: () => ({ message: 'Choose who it’s for' }) }),
+  description: z.string().trim().min(10, 'Tell us a little about the style: a sentence or two is enough').max(1500, 'Keep it under 1,500 characters'),
+  photos: z.array(imageInput).max(4, 'Up to 4 photos').default([]),
+});
+
+/** The workshop's price for a request. */
+export const styleQuoteInput = z.object({
+  price: z.coerce.number().int('Whole naira only').min(1000, 'Enter the full price, at least ₦1,000').max(10_000_000),
+  turnaroundDays: z.coerce.number().int().min(1, 'At least a day').max(180, 'Up to 180 days'),
+  message: z.string().trim().max(1000).optional(),
+});
+
+/** Turning a request down, with the reason the customer will read. */
+export const styleDeclineInput = z.object({
+  message: z.string().trim().min(5, 'Tell the customer why, in a sentence').max(1000),
+});

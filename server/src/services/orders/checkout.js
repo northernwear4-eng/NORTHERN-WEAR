@@ -92,7 +92,7 @@ export async function startCheckout(user, input) {
     const style = styles.get(String(item.style));
     let priced;
     try {
-      priced = priceLine({ style, fabric: item.fabric, ownFabric: item.ownFabric?.toObject?.() || item.ownFabric, selections: item.selections, monogram: item.monogram });
+      priced = priceLine({ style, fabric: item.fabric, ownFabric: item.ownFabric?.toObject?.() || item.ownFabric, selections: item.selections, monogram: item.monogram, userId: user._id });
     } catch (err) {
       err.fields = { [`items.${i}`]: err.message };
       throw err;

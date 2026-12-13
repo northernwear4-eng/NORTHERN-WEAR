@@ -218,7 +218,8 @@ export function CartLine(props) {
         <div className={s.lineTop}>
           <div>
             {item.style ? (
-              <PrefetchLink to={`/styles/${item.style.slug}`} className={s.lineName}>
+              // A customer's own design has no public page: it lives in their account.
+              <PrefetchLink to={item.style.custom ? '/account/your-styles' : `/styles/${item.style.slug}`} className={s.lineName}>
                 {item.style.name}
               </PrefetchLink>
             ) : (

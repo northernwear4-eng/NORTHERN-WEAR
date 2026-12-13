@@ -31,7 +31,11 @@ import {
   wishlistMergeInput,
   customerOrdersQuery,
   mockPaymentInput,
+  styleRequestInput,
+  styleQuoteInput,
+  styleDeclineInput,
 } from '@northwear/shared/schemas';
+import { STYLE_REQUEST_STATUS } from '@northwear/shared/constants';
 import { asyncHandler as h } from '../utils/asyncHandler.js';
 import { validate } from '../middleware/validate.js';
 import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.js';
@@ -44,6 +48,7 @@ import * as orders from '../controllers/orders.controller.js';
 import * as appts from '../controllers/appointments.controller.js';
 import * as reviews from '../controllers/reviews.controller.js';
 import * as adm from '../controllers/adminOrders.controller.js';
+import * as styleReq from '../controllers/styleRequests.controller.js';
 
 const id = { params: z.object({ id: objectId }) };
 const refParam = { params: z.object({ ref: z.string().regex(/^[A-Z0-9_]{6,60}$/i) }) };
@@ -119,6 +124,12 @@ export function mountCommerce(router) {
   router.post('/reviews/upload-signature', requireAuth, uploadLimiter, h(reviews.uploadSignature));
   router.post('/reviews', requireAuth, validate({ body: reviewInput }), h(reviews.create));
 
+  /* Your own style: a customer's design, sewn in one of our fabrics once we've priced it */
+  router.post('/style-requests/upload-signature', requireAuth, uploadLimiter, h(styleReq.uploadSignature));
+  router.post('/style-requests', requireAuth, publicFormLimiter, validate({ body: styleRequestInput }), h(styleReq.create));
+  router.get('/style-requests/mine', requireAuth, h(styleReq.mine));
+  router.post('/style-requests/:id/cancel', requireAuth, validate(id), h(styleReq.cancel));
+
   /* Admin + staff */
   const a = Router();
   a.use(requireAuth, requireRole('admin', 'staff'));
@@ -146,6 +157,9 @@ export function mountCommerce(router) {
   a.get('/customers', validate({ query: paginationQuery }), h(adm.listCustomers));
   a.get('/customers/:id', validate(id), h(adm.getCustomer));
   a.get('/reviews', validate({ query: adminReviewQuery }), h(reviews.adminList));
+  a.get('/style-requests', validate({ query: z.object({ status: z.enum([...STYLE_REQUEST_STATUS.values, 'open', 'all']).default('open') }) }), h(styleReq.adminList));
+  a.post('/style-requests/:id/quote', validate({ ...id, body: styleQuoteInput }), h(styleReq.quote));
+  a.post('/style-requests/:id/decline', validate({ ...id, body: styleDeclineInput }), h(styleReq.decline));
   a.patch('/reviews/:id', validate({ ...id, body: reviewModerateInput }), h(reviews.moderate));
   a.delete('/reviews/:id', validate(id), h(reviews.remove));
 

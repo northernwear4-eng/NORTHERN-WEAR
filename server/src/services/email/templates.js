@@ -388,3 +388,39 @@ export function contactThanks({ name, topic, message, hours, whatsappUrl }) {
     text: `Thank you for your message about ${topic.toLowerCase()}. We usually reply within a working day.${whatsappUrl ? ` WhatsApp: ${whatsappUrl}` : ''}`,
   };
 }
+
+/* ── Your own style ── */
+
+/** To a customer: the workshop has priced the design they sent (or changed the price). */
+export function styleQuoted({ name, garment, fabric, price, turnaroundDays, message, repriced, url }) {
+  return {
+    subject: repriced ? `New price for your ${garment} in ${fabric}` : `Your ${garment} in ${fabric}: ${price}`,
+    html: layout({
+      preheader: `${price}, ready about ${turnaroundDays} days after we have your measurements.`,
+      heading: repriced ? 'We’ve updated your price' : `We can make it, ${firstName(name)}`,
+      body: `<p>Our tailors have looked at the design you sent us for a ${escape(garment.toLowerCase())} in ${escape(fabric)}.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:14px">${row('Price', `<strong>${escape(price)}</strong>, fabric and making included`)}${row('Ready in', `About ${escape(String(turnaroundDays))} days after we have your measurements`)}</table>
+${message ? `<p style="border-left:3px solid ${C.gold};padding-left:12px;color:${C.ink}"><em>From your tailor:</em> ${escape(message)}</p>` : ''}
+<p>Add it to your bag from your account and check out as usual. You can pay in full or a deposit, and give us your measurements at checkout.</p>`,
+      cta: { label: 'Add it to my bag', url },
+      footnote: 'Changed your mind? You can withdraw the design from the same page; nothing is charged until you check out.',
+    }),
+    text: `We can make your ${garment} in ${fabric} for ${price}, ready about ${turnaroundDays} days after we have your measurements.${message ? `\nFrom your tailor: ${message}` : ''}\nAdd it to your bag: ${url}`,
+  };
+}
+
+/** To a customer: the workshop can't make the design they sent, and why. */
+export function styleDeclined({ name, garment, fabric, message, url }) {
+  return {
+    subject: `About your ${garment} in ${fabric}`,
+    html: layout({
+      preheader: 'We looked at your design carefully.',
+      heading: `About your design, ${firstName(name)}`,
+      body: `<p>Thank you for sending us your design for a ${escape(garment.toLowerCase())} in ${escape(fabric)}. We’re sorry, but we can’t make this one.</p>
+<p style="border-left:3px solid ${C.gold};padding-left:12px;color:${C.ink}"><em>From your tailor:</em> ${escape(message)}</p>
+<p>If you’d like to try a different design or fabric, send us another, or book a fitting and we’ll talk it through in person.</p>`,
+      cta: { label: 'See my designs', url },
+    }),
+    text: `We can't make your ${garment} in ${fabric}. From your tailor: ${message}\n${url}`,
+  };
+}

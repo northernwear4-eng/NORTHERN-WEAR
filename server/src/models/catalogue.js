@@ -71,6 +71,11 @@ const styleSchema = new Schema(
     tryOnEnabled: { type: Boolean, default: false, index: true },
     featured: { type: Boolean, default: false },
     published: { type: Boolean, default: true, index: true },
+    /**
+     * Set on a style made for one customer from their own design (a priced StyleRequest).
+     * Such a style is never published: only that customer can put it in their bag.
+     */
+    customFor: { type: Schema.Types.ObjectId, ref: 'User', index: { sparse: true } },
   },
   { timestamps: true }
 );

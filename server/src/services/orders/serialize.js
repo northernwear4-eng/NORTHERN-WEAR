@@ -68,7 +68,8 @@ function itemView(i) {
     name: i.styleName,
     image: i.styleImage || null,
     style: i.style ? String(i.style._id || i.style) : null,
-    styleSlug: i.style?.slug || null,
+    // A customer's own design has no public page to link to.
+    styleSlug: (!i.style?.customFor && i.style?.slug) || null,
     styleName: i.styleName,
     styleImage: i.styleImage,
     fabric: i.fabric ? String(i.fabric._id || i.fabric) : null,
@@ -219,7 +220,7 @@ export const ORDER_POPULATE = [
   { path: 'assignedStaff', select: 'title photoUrl user', populate: { path: 'user', select: 'name' } },
   { path: 'appointment', select: 'type start end status location address' },
   { path: 'items.tryOnJob', select: 'resultImage purgedAt' },
-  { path: 'items.style', select: 'slug' },
+  { path: 'items.style', select: 'slug customFor' },
   { path: 'items.product', select: 'slug', options: { withDeleted: true } },
 ];
 export const ADMIN_ORDER_POPULATE = [

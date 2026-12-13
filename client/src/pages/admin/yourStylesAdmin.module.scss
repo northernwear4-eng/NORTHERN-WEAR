@@ -1,0 +1,187 @@
+/* Own styles (admin): a list of designs, each opening in a drawer to price or turn down. */
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  @include reset-button;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+  @include hover {
+    border-color: var(--color-line-strong);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-bg-alt);
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+.thumbSwatch {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+.rowBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rowTitle {
+  font-weight: 600;
+}
+.rowDesc {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+.rowSide {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.rowPrice {
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@include down(sm) {
+  .row {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .rowSide {
+    grid-column: 2;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+  }
+}
+
+/* The drawer */
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  a {
+    display: block;
+    border-radius: 10px;
+    overflow: hidden;
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--color-bg-alt);
+  }
+}
+.description {
+  margin: 4px 0;
+  white-space: pre-line;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  @include down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+.fabric {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  margin: 4px 0 0;
+  > span:last-child {
+    display: grid;
+  }
+}
+.customer {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: var(--fs-14);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    overflow-wrap: anywhere;
+    color: var(--color-ink-soft);
+  }
+}
+.estimate,
+.quoted {
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: 10px;
+  background: var(--color-bg-alt);
+  font-size: var(--fs-14);
+}
+.note {
+  display: block;
+  margin: 6px 0 0;
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--color-gold);
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+}
+.form {
+  display: grid;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-line);
+}
+.formTitle {
+  margin: 0;
+  font-size: var(--fs-18);
+}
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--s-3);
+  align-items: start;
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.declineToggle {
+  justify-self: start;
+  align-self: flex-start;
+}

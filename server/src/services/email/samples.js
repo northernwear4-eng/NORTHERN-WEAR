@@ -40,6 +40,18 @@ export const EMAIL_SAMPLES = {
     when: 'Each time an order moves to a new stage',
     data: { name: 'Aminu Danladi', orderNo: 'NW-1042', status: 'ready', statusLabel: 'Ready', description: 'Your garments are finished, pressed and waiting for you.', note: 'We added a spare button inside the left pocket.', url: `${site()}/account/orders`, balanceDue: '₦137,500', pickup: true },
   },
+  styleQuoted: {
+    group: 'Orders',
+    label: 'Your own style: priced',
+    when: 'When the workshop prices a design a customer sent (or changes the price)',
+    data: { name: 'Aminu Danladi', garment: 'Senator', fabric: 'Sky Shadda', price: '₦98,000', turnaroundDays: 14, message: 'We’ll do the chest embroidery in a tonal thread, as in your photo.', repriced: false, url: `${site()}/account/your-styles` },
+  },
+  styleDeclined: {
+    group: 'Orders',
+    label: 'Your own style: can’t be made',
+    when: 'When the workshop turns down a design a customer sent',
+    data: { name: 'Aminu Danladi', garment: 'Agbada', fabric: 'Blush Shadda', message: 'The beading in your photo needs a heavier cloth than shadda. Try it in our Champagne Austrian Brocade.', url: `${site()}/account/your-styles` },
+  },
   orderAssigned: {
     group: 'Orders',
     label: 'New work for a tailor (to the team)',

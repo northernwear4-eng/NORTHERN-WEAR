@@ -120,3 +120,15 @@ export function selectionLabels(style, selections = {}) {
   }
   return out;
 }
+
+/**
+ * A rough price for "your own style" before the workshop quotes: our making charge for
+ * that kind of garment plus the cloth it usually takes, at the fabric's price per yard.
+ * Returns { low, high } in naira, or null for garments we always price by hand (suits, caps).
+ */
+export function customStyleEstimate(category, pricePerYard) {
+  const rate = SEWING_RATES[category];
+  if (!rate || !(pricePerYard >= 0)) return null;
+  const [min, max] = rate.yards;
+  return { low: rate.price + min * pricePerYard, high: rate.price + max * pricePerYard };
+}

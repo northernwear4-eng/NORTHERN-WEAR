@@ -380,3 +380,30 @@ export const PRODUCT_SORT_LABELS = { featured: 'Featured', newest: 'Newest', pri
 export const PRODUCT_MAX_QTY = 100;
 /** Under this many left, the shop says "Only N left" and the admin list flags it. */
 export const LOW_STOCK_AT = 5;
+
+/* ── Your own style: a customer's design, sewn in one of our fabrics, priced by the workshop ── */
+export const STYLE_REQUEST_STATUS = makeEnum(['new', 'quoted', 'ordered', 'declined', 'cancelled']);
+export const STYLE_REQUEST_STATUS_LABELS = {
+  new: 'Waiting for a price',
+  quoted: 'Priced',
+  ordered: 'Ordered',
+  declined: 'We can’t make it',
+  cancelled: 'Withdrawn',
+};
+/** One garment, for "a ___ in Sky Shadda" (the category labels are plural, for menus). */
+export const GARMENT_LABELS = {
+  kaftan: 'Kaftan',
+  babban_riga: 'Babban Riga',
+  agbada: 'Agbada',
+  senator: 'Senator',
+  suit: 'Suit',
+  shirt: 'Shirt',
+  trouser: 'Trousers',
+  abaya: 'Abaya',
+  gown: 'Gown',
+  bridal: 'Bridal outfit',
+  kids: 'Children’s outfit',
+  cap: 'Cap',
+};
+/** Who a custom piece is for: men, women or children ('unisex' is for catalogue styles only). */
+export const WEARER_LABELS = { men: 'A man', women: 'A woman', boys: 'A boy', girls: 'A girl' };

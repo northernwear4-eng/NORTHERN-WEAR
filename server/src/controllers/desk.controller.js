@@ -5,8 +5,8 @@
  *   staff  orders, customers, bookings, reviews
  *   tutor  their own students and the work waiting to be graded
  */
-import { APPOINTMENT_TYPE_LABELS, CUSTOMER_APPOINTMENT_TYPES, ORDER_STATUS_LABELS, APPLICATION_STATUS_LABELS, CONTACT_TOPIC_LABELS } from '@northwear/shared/constants';
-import { Order, User, Staff, Application, Certificate, Enrollment, Cohort, Appointment, Review, Submission, Fabric, ContactMessage } from '../models/index.js';
+import { APPOINTMENT_TYPE_LABELS, CUSTOMER_APPOINTMENT_TYPES, ORDER_STATUS_LABELS, APPLICATION_STATUS_LABELS, CONTACT_TOPIC_LABELS, GARMENT_LABELS } from '@northwear/shared/constants';
+import { Order, User, Staff, Application, Certificate, Enrollment, Cohort, Appointment, Review, Submission, Fabric, ContactMessage, StyleRequest } from '../models/index.js';
 import { ok } from '../utils/respond.js';
 import { escapeRegex } from '../utils/paginate.js';
 
@@ -147,6 +147,10 @@ export async function notifications(req, res) {
             );
         }
       })(),
+      // Customers' own designs waiting for a price.
+      StyleRequest.find({ createdAt: { $gte: since }, status: 'new' }, 'category user fabric createdAt').populate('user', 'name').populate('fabric', 'name').sort({ createdAt: -1 }).limit(10).lean().then((list) =>
+        push(list.map((r) => ({ id: `style-request-${r._id}`, kind: 'style', title: `${r.user?.name || 'A customer'} wants their own design made`, body: `${GARMENT_LABELS[r.category] || 'Garment'} in ${r.fabric?.name || 'one of our fabrics'} · needs a price`, at: r.createdAt, to: `/admin/your-styles?request=${r._id}` })))
+      ),
       Review.find({ createdAt: { $gte: since }, approved: false }, 'rating createdAt user').populate('user', 'name').sort({ createdAt: -1 }).limit(10).lean().then((list) =>
         push(list.map((r) => ({ id: `review-${r._id}`, kind: 'review', title: `New ${r.rating}-star review to read`, body: r.user?.name ? `From ${r.user.name}` : 'Waiting for approval', at: r.createdAt, to: '/admin/reviews' })))
       )

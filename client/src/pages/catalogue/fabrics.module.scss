@@ -260,7 +260,10 @@
   }
   dd {
     margin: 2px 0 0;
-    text-transform: capitalize;
+    /* Values like "blue" or "damask" start with a capital; sentences stay as written. */
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 }
 .note {
@@ -354,4 +357,101 @@
       flex: 1 1 100%;
     }
   }
+}
+
+/* "Your own style": a quiet link under the buttons, and a closing card in the styles grid. */
+.ownLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--s-3);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-line);
+  @include hover {
+    text-decoration-color: currentColor;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.ownCard {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+  &:focus-visible {
+    @include focus-ring(4px);
+  }
+  @include hover {
+    .ownArt::after {
+      opacity: 0.25;
+    }
+    .ownText {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+.ownArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px dashed var(--color-line-strong, var(--color-line));
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    opacity: 0.35;
+    transition: opacity 0.3s var(--ease-out, ease);
+  }
+}
+.ownSwatch {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+.ownBadge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.ownBody {
+  display: grid;
+  gap: 2px;
+}
+.ownEyebrow {
+  @include eyebrow;
+}
+.ownTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-22);
+  line-height: 1.2;
+}
+.ownText {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-14);
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
 }

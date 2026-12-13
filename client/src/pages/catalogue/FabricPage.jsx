@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { ArrowDown, CalendarDays, ChevronRight } from 'lucide-react';
 import clsx from 'clsx';
 import { assetUrl } from '@/lib/api';
 import { imageUrl } from '@/lib/media';
@@ -51,6 +51,16 @@ function FabricGallery({ fabric: f }) {
       )}
     </div>
   );
+}
+
+/** Glide down to the styles (a jump for people who prefer less motion) and move focus there. */
+function goToStyles(e) {
+  e.preventDefault();
+  const heading = document.getElementById('fabric-styles');
+  if (!heading) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  heading.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  heading.focus({ preventScroll: true });
 }
 
 export default function FabricPage() {
@@ -121,18 +131,36 @@ export default function FabricPage() {
                 <dd>{f.inStock ? 'In the workshop now' : 'Made to order · adds about a week'}</dd>
               </div>
             </dl>
+            {/* The next step: pick what to have made in it, or come and see it first. */}
+            <div className={s.actions}>
+              {f.styles?.length > 0 ? (
+                <>
+                  <Button href="#fabric-styles" size="lg" iconRight={<ArrowDown size={16} />} onClick={goToStyles}>
+                    Choose a style in this fabric
+                  </Button>
+                  <Button to="/book" variant="secondary" size="lg" iconLeft={<CalendarDays size={16} />}>
+                    See it at a fitting
+                  </Button>
+                </>
+              ) : (
+                <Button to="/book" size="lg" iconLeft={<CalendarDays size={16} />}>
+                  Book a fitting to see it
+                </Button>
+              )}
+            </div>
             <p className={s.note}>Colours vary a little from screen to screen. Ask for a free swatch at your fitting.</p>
           </div>
         </div>
 
         {f.styles?.length > 0 && (
           <section className={s.styles} aria-labelledby="fabric-styles">
-            <h2 id="fabric-styles" className={s.sectionTitle}>
+            <h2 id="fabric-styles" className={s.sectionTitle} tabIndex={-1}>
               Styles you can have in {f.name}
             </h2>
+            <p className={s.sectionLead}>Pick one and it opens with {f.name} already chosen, ready to customise.</p>
             <div className={s.styleGrid}>
               {f.styles.map((st) => (
-                <StyleCard key={st.id} style={st} />
+                <StyleCard key={st.id} style={st} fabricId={f._id} />
               ))}
             </div>
           </section>

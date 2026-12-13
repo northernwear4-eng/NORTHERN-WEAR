@@ -273,7 +273,17 @@
 .sectionTitle {
   @include section-caps;
   text-align: center;
-  margin-bottom: var(--s-6);
+  margin-bottom: var(--s-3);
+  scroll-margin-top: 96px; // clear the sticky header when the button brings people here
+  &:focus {
+    outline: none; // focus is moved here for screen readers; the scroll shows sighted people
+  }
+}
+.sectionLead {
+  max-width: 46ch;
+  margin: 0 auto var(--s-6);
+  text-align: center;
+  color: var(--color-muted);
 }
 .styleGrid {
   display: grid;
@@ -332,4 +342,16 @@
   opacity: 1;
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/* The fabric page's next step, under the details. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  @include down(sm) {
+    > * {
+      flex: 1 1 100%;
+    }
+  }
 }

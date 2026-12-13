@@ -16,12 +16,15 @@ import s from './StyleCard.module.scss';
  * Catalogue card. Hover shows the second photo and warms the style page
  * (code + data), so the click feels instant; the photo morphs into the
  * detail page's hero with a view transition where the browser supports it.
+ * Pass `fabricId` (from a fabric's page) to open the style, and its try-on, with
+ * that fabric already chosen.
  */
-export const StyleCard = memo(function StyleCard({ style, onQuickView, priority, sizes = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw' }) {
+export const StyleCard = memo(function StyleCard({ style, onQuickView, priority, fabricId, sizes = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw' }) {
   const queryClient = useQueryClient();
-  const to = `/styles/${style.slug}`;
+  const path = `/styles/${style.slug}`;
+  const to = fabricId ? `${path}?fabric=${fabricId}` : path;
   const warm = () => {
-    preloadRoute(to);
+    preloadRoute(path);
     queryClient.prefetchQuery({ queryKey: qk.style(style.slug), queryFn: () => catalogueApi.style(style.slug), staleTime: 5 * 60_000 });
   };
   const [first, second] = style.images || [];
@@ -56,7 +59,7 @@ export const StyleCard = memo(function StyleCard({ style, onQuickView, priority,
             className={s.tryBtn}
             onMouseEnter={preloadStudio}
             onFocus={preloadStudio}
-            onClick={() => useTryOn.getState().openStudio({ styleSlug: style.slug })}
+            onClick={() => useTryOn.getState().openStudio({ styleSlug: style.slug, fabricId })}
             aria-label={`Try it on: ${style.name}`}
           >
             <Sparkles size={15} aria-hidden="true" /> <span>Try it on</span>

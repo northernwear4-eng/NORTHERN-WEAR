@@ -353,3 +353,14 @@
     top: calc(var(--header-h) + 16px);
   }
 }
+
+/* Fabric editor: the live swatch beside the picture upload. */
+.swatchPick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+  > :first-child {
+    margin-top: 28px; // level with the upload tile, under the field label
+  }
+}

@@ -43,7 +43,7 @@ export function serializeJob(job) {
     style: style
       ? { id: String(style._id), name: style.name, slug: style.slug, category: style.category, basePrice: style.basePrice, image: imageOf(style) }
       : { id: String(job.garment?.style) },
-    fabric: fabric ? { id: String(fabric._id), name: fabric.name, slug: fabric.slug, hex: fabric.hex, pattern: fabric.pattern } : null,
+    fabric: fabric ? { id: String(fabric._id), name: fabric.name, slug: fabric.slug, hex: fabric.hex, pattern: fabric.pattern, swatch: fabric.swatch?.url || null } : null,
     usedClosestFabric: !!job.garment?.usedClosestFabric,
     selections: job.selections || {},
     rating: job.rating ?? null,
@@ -58,5 +58,5 @@ export function serializeJob(job) {
 
 export const JOB_POPULATE = [
   { path: 'garment.style', select: 'name slug category basePrice images' },
-  { path: 'garment.fabric', select: 'name slug hex pattern' },
+  { path: 'garment.fabric', select: 'name slug hex pattern swatch' },
 ];

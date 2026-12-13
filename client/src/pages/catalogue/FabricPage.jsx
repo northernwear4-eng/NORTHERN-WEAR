@@ -1,18 +1,57 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
+import clsx from 'clsx';
+import { assetUrl } from '@/lib/api';
+import { imageUrl } from '@/lib/media';
 import { catalogueApi, qk } from '@/lib/endpoints';
 import { formatNaira } from '@/lib/format';
 import { Seo } from '@/components/layout/Seo';
 import { PrefetchLink } from '@/components/layout/PrefetchLink';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Img } from '@/components/ui/Img';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StyleCard } from '@/components/catalogue/StyleCard';
 import { FabricSwatch } from '@/components/tryon/FabricSwatch';
 import s from './fabrics.module.scss';
 
 export const fabricQuery = (slug) => ({ queryKey: qk.fabric(slug), queryFn: () => catalogueApi.fabric(slug), staleTime: 5 * 60_000 });
+
+/**
+ * The fabric's pictures: its photos first (the cloth on the roll, draped, made up),
+ * then the close-up of the weave, with thumbnails to switch between them. A fabric
+ * with no pictures shows its drawn swatch.
+ */
+function FabricGallery({ fabric: f }) {
+  const pictures = [...(f.images || []), ...(f.swatch?.url ? [f.swatch] : [])];
+  const [shown, setShown] = useState(0);
+  if (!pictures.length) {
+    return (
+      <div className={s.detailSwatch}>
+        <FabricSwatch fabric={f} size="100%" className={s.bigSwatch} />
+      </div>
+    );
+  }
+  const altFor = (p, i) => p.alt || (p === f.swatch ? `${f.name}, close up` : `${f.name}, photo ${i + 1}`);
+  return (
+    <div className={s.gallery}>
+      <Img src={assetUrl(pictures[shown].url)} alt={altFor(pictures[shown], shown)} ratio={1} sizes="(min-width: 768px) 50vw, 100vw" priority className={s.galleryMain} />
+      {pictures.length > 1 && (
+        <ul className={s.thumbs} aria-label="Photos of this fabric">
+          {pictures.map((p, i) => (
+            <li key={p.url}>
+              <button type="button" className={clsx(s.thumb, i === shown && s.thumbOn)} aria-pressed={i === shown} aria-label={`Show ${altFor(p, i)}`} onClick={() => setShown(i)}>
+                <img src={assetUrl(imageUrl(p.url, { w: 144, h: 144 }))} alt="" loading="lazy" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function FabricPage() {
   const { slug } = useParams();
@@ -46,9 +85,7 @@ export default function FabricPage() {
           <span aria-current="page">{f.name}</span>
         </nav>
         <div className={s.detail}>
-          <div className={s.detailSwatch}>
-            <FabricSwatch fabric={f} size="100%" className={s.bigSwatch} />
-          </div>
+          <FabricGallery key={f.slug} fabric={f} />
           <div className={s.detailInfo}>
             <p className={s.eyebrow}>{f.material}</p>
             <h1 className={s.detailName}>{f.name}</h1>

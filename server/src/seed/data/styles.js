@@ -51,7 +51,7 @@ export const styles = [
       trouser,
       cap,
     ],
-    fabrics: ['Ivory Swiss Voile', 'Champagne Austrian Brocade', 'Wine Austrian Brocade', 'Midnight Shadda', 'Olive Shadda'],
+    fabrics: ['Ivory Swiss Voile', 'Champagne Austrian Brocade', 'Wine Austrian Brocade', 'Midnight Shadda', 'Olive Shadda', 'Blush Shadda', 'Champagne Shadda', 'Silver Shadda', 'Sky Shadda', 'Lilac Check Shadda'],
     tryOnEnabled: true,
   },
   {
@@ -67,7 +67,7 @@ export const styles = [
       'The kaftan you will reach for every Friday. Ankle length, a little room through the body, and a neckline that sits flat under a cap.',
     details: ['Ankle length', 'Side seam pockets', 'Matching wando included'],
     optionGroups: kaftanGroups,
-    fabrics: ['Ivory Swiss Voile', 'Sky Cashmere Blend', 'Emerald Atiku', 'Chocolate Atiku', 'Ash Kampala', 'White Cotton Poplin'],
+    fabrics: ['Ivory Swiss Voile', 'Sky Cashmere Blend', 'Emerald Atiku', 'Chocolate Atiku', 'Ash Kampala', 'White Cotton Poplin', 'Blush Shadda', 'Champagne Shadda', 'Silver Shadda', 'Sky Shadda', 'Lilac Check Shadda'],
     tryOnEnabled: true,
   },
   {
@@ -83,7 +83,7 @@ export const styles = [
       'Knee-length top with a structured shoulder and straight trousers. Sharp enough for a board meeting, relaxed enough for a naming ceremony.',
     details: ['Knee-length top', 'Structured shoulder', 'Concealed placket'],
     optionGroups: [fit, ...kaftanGroups.slice(0, 4), trouser],
-    fabrics: ['Emerald Atiku', 'Chocolate Atiku', 'Charcoal Super 120s Wool', 'Sky Cashmere Blend', 'Midnight Shadda'],
+    fabrics: ['Emerald Atiku', 'Chocolate Atiku', 'Charcoal Super 120s Wool', 'Sky Cashmere Blend', 'Midnight Shadda', 'Blush Shadda', 'Champagne Shadda', 'Silver Shadda', 'Sky Shadda', 'Lilac Check Shadda'],
     tryOnEnabled: true,
   },
   {
@@ -98,7 +98,7 @@ export const styles = [
       'A wide, flowing outer robe over a fitted inner top and trousers. We weight the hem slightly so it drapes properly over the shoulder.',
     details: ['Three-piece set', 'Weighted hem', 'Embroidered front panel'],
     optionGroups: [kaftanGroups[2], trouser, cap],
-    fabrics: ['Olive Shadda', 'Midnight Shadda', 'Champagne Austrian Brocade', 'Indigo Adire'],
+    fabrics: ['Olive Shadda', 'Midnight Shadda', 'Champagne Austrian Brocade', 'Indigo Adire', 'Blush Shadda', 'Champagne Shadda', 'Silver Shadda', 'Sky Shadda', 'Lilac Check Shadda'],
     tryOnEnabled: true,
   },
   {

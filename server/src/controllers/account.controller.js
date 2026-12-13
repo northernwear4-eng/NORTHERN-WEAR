@@ -128,7 +128,7 @@ function designView(d) {
     name: d.name || style?.name || 'Saved design',
     available: !!style?.published,
     style: style ? { id: String(style._id), name: style.name, slug: style.slug, image: style.images?.[0] || null, category: style.category } : null,
-    fabric: fabric ? { id: String(fabric._id), name: fabric.name, hex: fabric.hex, pattern: fabric.pattern } : null,
+    fabric: fabric ? { id: String(fabric._id), name: fabric.name, hex: fabric.hex, pattern: fabric.pattern, swatch: fabric.swatch?.url || null } : null,
     selections,
     monogram: d.monogram || null,
     price: style ? computeStylePrice(style, selections) : null,
@@ -138,7 +138,7 @@ function designView(d) {
 }
 const DESIGN_POPULATE = [
   { path: 'style', select: STYLE_FIELDS },
-  { path: 'fabric', select: 'name hex pattern' },
+  { path: 'fabric', select: 'name hex pattern swatch' },
 ];
 
 export async function listDesigns(req, res) {

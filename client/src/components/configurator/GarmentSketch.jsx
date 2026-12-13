@@ -1,8 +1,13 @@
-import { memo, useId } from 'react';
+import { memo, useEffect, useId, useState } from 'react';
+import { assetUrl } from '@/lib/api';
+import { imageUrl } from '@/lib/media';
+import { fabricTile } from '@/lib/fabricTile';
+import { swatchPhoto } from '@/components/tryon/FabricSwatch';
 
 /**
  * A tailor's flat sketch of the garment, drawn in SVG: the silhouette for the
- * style's family, filled with the chosen fabric (colour + weave), with layers
+ * style's family, filled with the chosen fabric (its close-up picture, tiled, or else
+ * its colour + weave), with layers
  * for the options that change how it looks (neckline, collar, sleeves, lapels,
  * buttons, pockets, embroidery, cap, train) and the monogram.
  */
@@ -35,7 +40,40 @@ const poly = (pts) => `M${pts.map((p) => p.join(',')).join(' L')} Z`;
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /* ── fabric patterns ── */
-function FabricPattern({ id, hex, pattern }) {
+/** Side of one photo tile, in sketch units (the garment is about 360 wide). */
+const PHOTO_TILE = 120;
+
+/**
+ * The close-up photo as a seamless tile (see lib/fabricTile). undefined while it is
+ * being made, null if it can't be (we then tile the photo as it is).
+ */
+function usePhotoTile(photo) {
+  const [tile, setTile] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    setTile(undefined);
+    if (photo) fabricTile(assetUrl(imageUrl(photo, { w: 640, h: 640 }))).then((t) => live && setTile(t));
+    return () => {
+      live = false;
+    };
+  }, [photo]);
+  return tile;
+}
+
+function FabricPattern({ id, hex, pattern, photo, photoTile }) {
+  // A picture of the cloth, tiled at about the size a close-up covers on a real garment.
+  // While the seamless tile is being made the garment shows the cloth's colour; if it
+  // can't be made, the photo is tiled as it is.
+  if (photo) {
+    const t = PHOTO_TILE;
+    const href = photoTile || (photoTile === null ? assetUrl(imageUrl(photo, { w: 360, h: 360 })) : null);
+    return (
+      <pattern id={id} patternUnits="userSpaceOnUse" width={t} height={t}>
+        <rect width={t} height={t} fill={hex} />
+        {href && <image href={href} width={t} height={t} preserveAspectRatio="xMidYMid slice" />}
+      </pattern>
+    );
+  }
   const hi = mix(hex, '#ffffff', 0.38);
   const lo = mix(hex, '#000000', 0.28);
   const p = (pattern || 'plain').replace(/\s+/g, '-');
@@ -438,6 +476,8 @@ export const GarmentSketch = memo(function GarmentSketch({ category, fabric, sel
   const uid = useId().replace(/:/g, '');
   const family = familyOf(category);
   const hex = fabric?.hex || '#d9d0c0';
+  const photo = swatchPhoto(fabric);
+  const photoTile = usePhotoTile(photo);
   const threadKey = selections.thread;
   const thread =
     threadKey === 'gold' || threadKey === 'silver'
@@ -454,7 +494,7 @@ export const GarmentSketch = memo(function GarmentSketch({ category, fabric, sel
   return (
     <svg viewBox="0 0 400 520" className={className} role="img" aria-label={title || 'Sketch of your garment'}>
       <defs>
-        <FabricPattern id={`fab-${uid}`} hex={hex} pattern={fabric?.pattern} />
+        <FabricPattern id={`fab-${uid}`} hex={hex} pattern={fabric?.pattern} photo={photo} photoTile={photoTile} />
         <linearGradient id={`shade-${uid}`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0.2" />
           <stop offset="0.45" stopColor="#fff" stopOpacity="0" />

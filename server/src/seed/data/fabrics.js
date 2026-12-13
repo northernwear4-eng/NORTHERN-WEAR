@@ -22,7 +22,7 @@ const rows = [
   ['Gold Silk Satin', 'satin', 'gold', '#C9A45C', 'plain', 18000, 50, 'China'],
 ];
 
-export const fabrics = rows.map(([name, material, colourFamily, hex, pattern, pricePerYard, stock, origin]) => ({
+const drawn = rows.map(([name, material, colourFamily, hex, pattern, pricePerYard, stock, origin]) => ({
   name,
   material,
   colourFamily,
@@ -34,3 +34,35 @@ export const fabrics = rows.map(([name, material, colourFamily, hex, pattern, pr
   lowStockAt: 10,
   description: `${name}: ${pattern === 'plain' ? 'a clean, solid' : `a ${pattern}`} ${material} sourced from ${origin}.`,
 }));
+
+/*
+ * Shadda photographed on the roll. Each has a close-up cut from its photo as the swatch
+ * (what customers see on every chip and in the design sketch) and the full roll as its
+ * photo. The files live in client/public/media/fabrics, so the website serves them.
+ * The hex is the cloth's average colour, for the colour filter and thread matching.
+ * Prices and stock are starting values: set the real ones in Admin → Fabrics.
+ */
+const photo = (slug, name, alt) => ({
+  swatch: { url: `/media/fabrics/${slug}-swatch.jpg`, alt: `${name}, close up` },
+  images: [{ url: `/media/fabrics/${slug}.jpg`, alt }],
+});
+const photographed = [
+  ['Blush Shadda', 'blush-shadda', 'pink', '#CCA2A1', 'damask', 'a soft blush with a small woven triangle motif'],
+  ['Champagne Shadda', 'champagne-shadda', 'gold', '#AE8C7C', 'damask', 'a warm champagne with a linked-oval motif'],
+  ['Silver Shadda', 'silver-shadda', 'grey', '#ABA9BE', 'damask', 'a cool silver-grey with a small woven triangle motif'],
+  ['Sky Shadda', 'sky-shadda', 'blue', '#8192C1', 'damask', 'a periwinkle sky blue with a linked-oval motif'],
+  ['Lilac Check Shadda', 'lilac-check-shadda', 'purple', '#9B859A', 'check', 'a dusty lilac woven in a fine broken check'],
+].map(([name, slug, colourFamily, hex, pattern, look]) => ({
+  name,
+  material: 'shadda',
+  colourFamily,
+  hex,
+  pattern,
+  pricePerYard: 15000,
+  stock: 40,
+  lowStockAt: 10,
+  description: `Polished shadda damask in ${look}. The jacquard weave catches the light as you move, and the finish holds its shine and colour.`,
+  ...photo(slug, name, `A roll of ${name} with a fold turned back to show the weave`),
+}));
+
+export const fabrics = [...drawn, ...photographed];

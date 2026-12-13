@@ -11,6 +11,12 @@
   background-size: cover;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
+/* A real picture of the cloth: fill the chip, keep the middle of the shot. */
+.photo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 .selected {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;

@@ -181,7 +181,6 @@
   width: 100% !important;
   height: 100% !important;
   border-radius: var(--radius-card) !important;
-  background-size: auto, cover;
   transition: transform 600ms var(--ease-out);
 }
 .cardBody {
@@ -284,4 +283,53 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--s-5);
   }
+}
+
+/* Fabric page gallery: the picture large and square, thumbnails beneath. */
+.gallery {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.galleryMain {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.thumbs {
+  display: flex;
+  gap: var(--s-2);
+  margin: -4px; // room for the selected ring inside the scroller
+  padding: 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.thumb {
+  @include reset-button;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.7;
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @include hover {
+    opacity: 1;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+.thumbOn {
+  opacity: 1;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }

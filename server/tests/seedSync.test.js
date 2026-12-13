@@ -4,7 +4,7 @@
  */
 import { seed } from '../src/seed/index.js';
 import { syncSeed } from '../src/seed/sync.js';
-import { Application, BlogPost, FAQ, Job, Order, Programme, Setting, User } from '../src/models/index.js';
+import { Application, BlogPost, FAQ, Fabric, Job, Order, Programme, Setting, Style, User } from '../src/models/index.js';
 import { posts } from '../src/seed/data/journal.js';
 import { startDb, stopDb } from './setup.js';
 
@@ -25,6 +25,12 @@ test('adds what is missing, retires old rows, keeps real data, and is idempotent
   await BlogPost.updateOne({ title: story.title }, { $set: { body: 'Old wording about a paid apprenticeship.' } });
   await Application.deleteMany({});
   await User.deleteMany({ email: /@example\.com$/, roles: 'applicant' });
+  // ...from before the photographed shadda, on a style someone has since edited.
+  const shadda = await Fabric.find({ name: { $in: ['Blush Shadda', 'Sky Shadda'] } }, '_id').lean();
+  await Style.updateMany({}, { $pull: { allowedFabrics: { $in: shadda.map((f) => f._id) } } });
+  await Fabric.deleteMany({ _id: { $in: shadda.map((f) => f._id) } });
+  const olive = await Fabric.findOne({ name: 'Olive Shadda' }, '_id').lean();
+  await Style.updateOne({ name: 'Kano Babban Riga' }, { $pull: { allowedFabrics: olive._id } }); // taken off by hand
   // ...with real activity that must survive.
   const orders = await Order.countDocuments({});
   const customer = new User({ name: 'Real Customer', email: 'real.customer@example.org', roles: ['customer'] });
@@ -48,6 +54,15 @@ test('adds what is missing, retires old rows, keeps real data, and is idempotent
   expect(await Application.countDocuments({})).toBeGreaterThan(0);
   expect(await Order.countDocuments({})).toBe(orders);
   expect(await User.exists({ _id: customer._id })).toBeTruthy();
+  // The new fabrics arrive with their pictures and are offered where the seed lists them...
+  const blush = await Fabric.findOne({ name: 'Blush Shadda' }).lean();
+  expect(blush.swatch.url).toBe('/media/fabrics/blush-shadda-swatch.jpg');
+  expect(blush.images[0].url).toBe('/media/fabrics/blush-shadda.jpg');
+  const riga = await Style.findOne({ name: 'Kano Babban Riga' }).lean();
+  const offered = riga.allowedFabrics.map(String);
+  expect(offered).toContain(String(blush._id));
+  // ...but a fabric someone took off a style stays off.
+  expect(offered).not.toContain(String(olive._id));
 
   // Second run: nothing to do.
   expect(await syncSeed({ apply: true, log: quiet })).toEqual([]);

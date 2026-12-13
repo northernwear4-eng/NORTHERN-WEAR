@@ -57,6 +57,8 @@ export const fabricInput = z.object({
   stock: z.coerce.number().int().min(0).default(0),
   lowStockAt: z.coerce.number().int().min(0).default(10),
   images: z.array(imageInput).default([]),
+  // A close-up of the cloth. When set, it stands in for the drawn colour + pattern everywhere.
+  swatch: imageInput.nullable().optional(),
   published: z.boolean().default(true),
 });
 

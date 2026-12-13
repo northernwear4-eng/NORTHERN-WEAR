@@ -26,6 +26,7 @@ const toForm = (f) => ({
   stock: f?.stock ?? 0,
   lowStockAt: f?.lowStockAt ?? 10,
   images: f?.images || [],
+  swatch: f?.swatch?.url ? { url: f.swatch.url, publicId: f.swatch.publicId, alt: f.swatch.alt || '' } : null,
   published: f?.published ?? true,
 });
 
@@ -34,7 +35,8 @@ function FabricEditor({ fabric, onDone }) {
   const [confirm, setConfirm] = useState(false);
   const { register, handleSubmit, watch, setValue, setError, formState } = useForm({ resolver: zodResolver(fabricInput), defaultValues: toForm(fabric) });
   const errors = formState.errors;
-  const preview = { hex: watch('hex'), pattern: watch('pattern') };
+  const swatch = watch('swatch');
+  const preview = { hex: watch('hex'), pattern: watch('pattern'), swatch, images: watch('images') };
 
   const submit = handleSubmit((body) =>
     save.mutate({ id: fabric?._id, body }, { onError: (err) => !applyServerErrors(err, setError) && setError('root', { message: err.message }) })
@@ -44,9 +46,21 @@ function FabricEditor({ fabric, onDone }) {
     <form onSubmit={submit} className={s.form} noValidate>
       {errors.root && <p className={s.formError}>{errors.root.message}</p>}
       <section className={s.section}>
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <FabricSwatch fabric={preview} size={64} />
-          <p className={a.muted}>The swatch customers see. Add a close-up photo below to replace it.</p>
+        {/* The picture customers see on every swatch, the fabric page and the design sketch. */}
+        <div className={s.swatchPick}>
+          <FabricSwatch fabric={preview} size={72} />
+          <AdminImageField
+            single
+            folder="fabrics"
+            label="Fabric picture"
+            hint={
+              swatch
+                ? 'Customers see this on every swatch and in the design sketch.'
+                : 'Upload a flat close-up of the cloth in daylight, filling the frame. Until you do, we draw it from the colour and pattern below.'
+            }
+            value={swatch ? [swatch] : []}
+            onChange={(v) => setValue('swatch', v[0] || null, { shouldDirty: true })}
+          />
         </div>
         <Input label="Name" required error={errors.name?.message} {...register('name')} />
         <Input label="Web address" optional prefix="/fabrics/" error={errors.slug?.message} {...register('slug')} />
@@ -55,7 +69,7 @@ function FabricEditor({ fabric, onDone }) {
           <Input label="Colour family" placeholder="white, navy…" error={errors.colourFamily?.message} {...register('colourFamily')} />
         </div>
         <div className={s.row2}>
-          <Input label="Colour" type="color" error={errors.hex?.message} {...register('hex')} />
+          <Input label="Colour" type="color" hint="Used for filters and thread colours" error={errors.hex?.message} {...register('hex')} />
           <Select label="Pattern" options={FABRIC_PATTERNS.map((p) => ({ value: p, label: p[0].toUpperCase() + p.slice(1) }))} {...register('pattern')} />
         </div>
         <Input label="Origin" optional placeholder="Switzerland, Kano…" {...register('origin')} />
@@ -70,7 +84,7 @@ function FabricEditor({ fabric, onDone }) {
         <Input label="Warn me below" suffix="yards" type="number" inputMode="numeric" {...register('lowStockAt')} />
       </section>
       <section className={s.section}>
-        <AdminImageField folder="fabrics" value={watch('images')} onChange={(v) => setValue('images', v, { shouldDirty: true })} label="Photos" hint="A flat close-up in daylight shows the weave best." />
+        <AdminImageField folder="fabrics" value={watch('images')} onChange={(v) => setValue('images', v, { shouldDirty: true })} label="More photos" hint="Shown on the fabric’s page: draped, in the light, made up into a garment." />
         <Checkbox label="Published" description="Shown in the fabric library and on styles" {...register('published')} />
       </section>
       <div className={s.footer}>

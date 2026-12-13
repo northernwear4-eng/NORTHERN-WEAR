@@ -102,4 +102,24 @@ describe('admin catalogue', () => {
     const res = await api().post('/api/v1/admin/catalogue/fabrics').set(auth).send({ name: 'X', pricePerYard: -5 }).expect(422);
     expect(Object.keys(res.body.error.fields)).toEqual(expect.arrayContaining(['name', 'material', 'pricePerYard']));
   });
+
+  test('a fabric can carry a picture of the cloth, which customers see and staff can take away', async () => {
+    const auth = await signIn(['admin']);
+    const picture = { url: 'https://res.cloudinary.com/demo/image/upload/v1/catalogue/fabrics/ankara-close.jpg', publicId: 'catalogue/fabrics/ankara-close', alt: 'Ankara close up' };
+    const body = { name: 'Sunset Ankara', material: 'ankara', hex: '#C4572E', pattern: 'print', pricePerYard: 4500, stock: 20, swatch: picture };
+    const made = await api().post('/api/v1/admin/catalogue/fabrics').set(auth).send(body).expect(201);
+    expect(made.body.data.swatch).toMatchObject(picture);
+
+    // The library card and the fabric page both carry it.
+    const list = await api().get('/api/v1/fabrics').expect(200);
+    expect(list.body.data.find((f) => f.slug === 'sunset-ankara').swatch.url).toBe(picture.url);
+    const page = await api().get('/api/v1/fabrics/sunset-ankara').expect(200);
+    expect(page.body.data.swatch.url).toBe(picture.url);
+
+    // A bad picture is a field error; null takes it away and the drawn swatch comes back.
+    await api().put(`/api/v1/admin/catalogue/fabrics/${made.body.data._id}`).set(auth).send({ ...body, swatch: { url: '' } }).expect(422);
+    const cleared = await api().put(`/api/v1/admin/catalogue/fabrics/${made.body.data._id}`).set(auth).send({ ...body, swatch: null }).expect(200);
+    expect(cleared.body.data.swatch ?? null).toBeNull();
+    expect(cleared.body.data).toMatchObject({ hex: '#C4572E', pattern: 'print' });
+  });
 });

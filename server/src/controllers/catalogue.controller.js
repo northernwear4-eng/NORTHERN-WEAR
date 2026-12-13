@@ -106,6 +106,8 @@ export async function getStyle(req, res) {
   return ok(res, {
     ...style,
     id: String(style._id),
+    // Like the fabric library: say whether each is in the workshop, never how many yards.
+    allowedFabrics: (style.allowedFabrics || []).map(({ stock, ...f }) => ({ ...f, inStock: stock > 0 })),
     defaultFabric: style.defaultFabric ? String(style.defaultFabric) : null,
     tryOn: {
       available: style.tryOnEnabled && assets.length > 0,

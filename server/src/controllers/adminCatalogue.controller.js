@@ -56,7 +56,7 @@ export const collections = crud(Collection, { label: 'collection', sortable: { o
 
 /** Lightweight lists for pickers (style → fabrics, collection → styles). */
 export async function options(_req, res) {
-  const [s, f] = await Promise.all([Style.find({}, 'name slug category images tryOnEnabled').sort({ name: 1 }).lean(), Fabric.find({}, 'name slug hex material pattern').sort({ name: 1 }).lean()]);
+  const [s, f] = await Promise.all([Style.find({}, 'name slug category images tryOnEnabled').sort({ name: 1 }).lean(), Fabric.find({}, 'name slug hex material pattern swatch').sort({ name: 1 }).lean()]);
   return ok(res, { styles: s, fabrics: f });
 }
 

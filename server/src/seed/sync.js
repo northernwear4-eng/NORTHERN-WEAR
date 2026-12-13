@@ -61,6 +61,21 @@ export async function syncSeed({ apply = false, log = console.log } = {}) {
 
   const fabricByName = async () => Object.fromEntries((await M.Fabric.find({}, 'name').lean()).map((f) => [f.name, f]));
   const haveStyles = names(await M.Style.find({}, 'name').setOptions({ withDeleted: true }).lean());
+
+  // Offer the fabrics just added on the styles that already exist and list them in the seed.
+  // Only this run's new fabrics are linked, so a fabric someone took off a style stays off.
+  const addedNames = new Set(newFabrics.map((f) => f.name));
+  const links = styleRows
+    .filter((s) => haveStyles.has(s.name))
+    .map((s) => ({ name: s.name, fabrics: s.fabrics.filter((n) => addedNames.has(n)) }))
+    .filter((l) => l.fabrics.length);
+  for (const l of links) {
+    await step(`Offer ${l.fabrics.join(', ')} on "${l.name}"`, async () => {
+      const byName = await fabricByName();
+      const ids = l.fabrics.map((n) => byName[n]?._id).filter(Boolean);
+      await M.Style.updateOne({ name: l.name }, { $addToSet: { allowedFabrics: { $each: ids } } });
+    });
+  }
   const newStyles = styleRows.filter((s) => !haveStyles.has(s.name));
   if (newStyles.length) {
     await step(`Add ${newStyles.length} style(s) with their try-on garments: ${newStyles.map((s) => s.name).join(', ')}`, async () => {
